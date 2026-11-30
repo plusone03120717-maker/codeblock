@@ -29,6 +29,9 @@ export type NaviSection = {
   challenge?: boolean
   // こたえの例といっしょに出す、ひとことの説明
   answerNote?: string
+  // まちがいのヒント：判定に合わなかったとき、コードがこの形（正規表現）なら、ひとことを出す。
+  // エラーにならないまちがい（or "ゆき" のように、いつでも合ってしまう書き方）を教える（ステップ19）
+  hints?: { match: string; text: string }[]
 }
 
 export type NaviVideo = {

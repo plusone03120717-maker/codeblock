@@ -2120,11 +2120,120 @@
   "unit": 2,
   "title": "and と or",
   "fileName": "step19.py",
-  "video": null,
-  "planned": true,
-  "sections": [],
-  "learn": [],
-  "codeblock": []
+  "sections": [
+   {
+    "title": "and で 家であそぼう",
+    "start": 81,
+    "code": "kion = 20\ntenki = \"あめ\"\nif kion >= 15 and tenki == \"はれ\":\n    print(\"公園に行こう\")\nelse:\n    print(\"家であそぼう\")",
+    "expected": [],
+    "mustMatch": "\\bkion\\s*>=\\s*15\\s+and\\s+tenki\\s*==\\s*[\\\"']はれ[\\\"']\\s*:[\\s\\S]*\\nelse\\s*:",
+    "outputPattern": "^家であそぼう$",
+    "pauseAt": 155,
+    "note": "tenki を あめ にして、if の行の 15 のうしろ（: の前）に and tenki == \"はれ\" を足す。print のあとに else: と print(\"家であそぼう\") を足す。「家であそぼう」が出れば OK"
+   },
+   {
+    "title": "or で てるてるぼうず",
+    "start": 157,
+    "code": "kion = 20\ntenki = \"ゆき\"\nif kion >= 15 and tenki == \"はれ\":\n    print(\"公園に行こう\")\nelse:\n    print(\"家であそぼう\")\nif tenki == \"あめ\" or tenki == \"ゆき\":\n    print(\"てるてるぼうずを作ろう\")",
+    "expected": [
+     "家であそぼう",
+     "てるてるぼうずを作ろう"
+    ],
+    "mustMatch": "\\bor\\s+tenki\\s*==",
+    "pauseAt": 233,
+    "hints": [
+     {
+      "match": "\\bor\\s*[\\\"']",
+      "text": "or の右にも tenki == を書こう（\"ゆき\" だけだと、いつでも合ってしまう）"
+     }
+    ],
+    "note": "いちばん下に if tenki == \"あめ\" or tenki == \"ゆき\": と print(\"てるてるぼうずを作ろう\") を足して、tenki を ゆき に。2行出れば OK"
+   },
+   {
+    "title": "チャレンジ① 小学生",
+    "start": 330,
+    "pauseAt": 396,
+    "challenge": true,
+    "code": "nenrei = 12\nif nenrei >= 6 and nenrei <= 12:\n    print(\"小学生\")\nelse:\n    print(\"小学生ではない\")",
+    "expected": [],
+    "mustMatch": "(nenrei\\s*(>=\\s*6|>\\s*5)\\s+and\\s+nenrei\\s*(<=\\s*12|<\\s*13)|nenrei\\s*(<=\\s*12|<\\s*13)\\s+and\\s+nenrei\\s*(>=\\s*6|>\\s*5))\\s*:",
+    "outputPattern": "^小学生$",
+    "hints": [
+     {
+      "match": "\\band\\s+\\d",
+      "text": "and の右にも nenrei を書こう（nenrei <= 12 のように）"
+     }
+    ],
+    "note": "nenrei = 12 から書きはじめる。and を使って、6以上、かつ、12以下なら「小学生」、でなければ「小学生ではない」",
+    "answerNote": "12 も小学生なので、「以下」は <= だよ。< 12 だと、12 のときに「小学生ではない」になってしまう"
+   },
+   {
+    "title": "チャレンジ② お休み",
+    "start": 346,
+    "pauseAt": 396,
+    "challenge": true,
+    "code": "youbi = input(\"今日は何曜日？\")\nif youbi == \"土曜日\" or youbi == \"日曜日\":\n    print(\"お休み\")\nelse:\n    print(\"学校\")",
+    "expected": [],
+    "mustMatch": "youbi\\s*==\\s*[\\\"']土曜日[\\\"']\\s+or\\s+youbi\\s*==\\s*[\\\"']日曜日[\\\"']|youbi\\s*==\\s*[\\\"']日曜日[\\\"']\\s+or\\s+youbi\\s*==\\s*[\\\"']土曜日[\\\"']",
+    "outputPattern": "^お休み$",
+    "inputs": [
+     "日曜日"
+    ],
+    "hints": [
+     {
+      "match": "\\bor\\s*[\\\"']",
+      "text": "or の右にも youbi == を書こう（or \"日曜日\" だけだと、いつでも合ってしまう）"
+     }
+    ],
+    "note": "youbi の行から書く。or を使って、「土曜日」または「日曜日」なら「お休み」、でなければ「学校」",
+    "answerNote": "or の右にも youbi == を書くよ。土曜日と日曜日は、どちらを先に書いてもいいよ"
+   },
+   {
+    "title": "チャレンジ③ ちょうどいい長さ",
+    "start": 359,
+    "pauseAt": 396,
+    "challenge": true,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 5 and len(tweet) < 10:\n    print(\"ちょうどいい長さ\")\nelse:\n    print(\"長さをかえてね\")",
+    "expected": [],
+    "mustMatch": "len\\(\\s*tweet\\s*\\)\\s*(>=\\s*5|>\\s*4)\\s+and\\s+len\\(\\s*tweet\\s*\\)\\s*(<\\s*10|<=\\s*9)\\s*:|len\\(\\s*tweet\\s*\\)\\s*(<\\s*10|<=\\s*9)\\s+and\\s+len\\(\\s*tweet\\s*\\)\\s*(>=\\s*5|>\\s*4)\\s*:",
+    "outputPattern": "^ちょうどいい長さ$",
+    "inputs": [
+     "おなかすいた"
+    ],
+    "hints": [
+     {
+      "match": "\\band\\s+len\\(\\s*tweet\\s*\\)\\s*:",
+      "text": "and の右にも、くらべる数を書こう（len(tweet) < 10 のように）"
+     }
+    ],
+    "note": "tweet の行から書く。and を使って、5文字以上、かつ、10文字より少なければ「ちょうどいい長さ」、でなければ「長さをかえてね」",
+    "answerNote": "「おなかすいた」は6文字。5以上で、10より少ないので、両方合うよ"
+   }
+  ],
+  "video": {
+   "no": "⑲",
+   "id": "9cpgOSkPnQg",
+   "length": 436,
+   "end": 430
+  },
+  "learn": [
+   "and は「かつ」。両方の条件が合ったときだけ動く",
+   "or は「または」。どちらか1つでも合えば動く",
+   "and や or の右にも、なにとくらべるかを書く（or \"ゆき\" はいつでも合ってしまう）"
+  ],
+  "codeblock": [
+   "31-19"
+  ],
+  "review": {
+   "question": "kion = 10・tenki = \"はれ\" で、if kion >= 15 and tenki == \"はれ\": が「公園に行こう」、else: が「家であそぼう」のとき、出るのは？",
+   "choices": [
+    "公園に行こう",
+    "家であそぼう",
+    "公園に行こう と 家であそぼう"
+   ],
+   "answer": 1
+  },
+  "starter": "kion = 20\ntenki = \"はれ\"\nif kion >= 15:\n    print(\"公園に行こう\")"
  },
  {
   "step": 20,

@@ -6,6 +6,8 @@ export type CodeHint =
   | { kind: 'differs'; line: number; want: string; got: string; tip: string }
   // エラーが出たときは、まずエラーの行を直す（見くらべより先）
   | { kind: 'error'; line: number | null; text: string }
+  // エラーにならないまちがい（見出しの hints に合ったとき・ステップ19）
+  | { kind: 'mistake'; text: string }
 
 const noSpace = (s: string) => s.replace(/\s+/g, '')
 const indentOf = (s: string) => s.match(/^\s*/)?.[0].replace(/\t/g, '    ').length ?? 0
@@ -33,6 +35,14 @@ function tipFor(want: string, got: string): string {
     if (o === c ? count(got, o) % 2 !== 0 : count(got, o) !== count(got, c)) return `「${o}${c === o ? '' : ` と ${c}`}」の数が合っていないよ`
   }
   return '動画のコードと1文字ずつ見くらべてみよう'
+}
+
+// 見出しの hints（まちがいの形 → ひとこと）に合うものがあれば、そのひとこと（ステップ19）
+export function mistakeHint(section: NaviSection, studentCode: string): string | null {
+  for (const h of section.hints ?? []) {
+    if (new RegExp(h.match, 'm').test(studentCode)) return h.text
+  }
+  return null
 }
 
 export function codeHint(section: NaviSection, studentCode: string): CodeHint | null {

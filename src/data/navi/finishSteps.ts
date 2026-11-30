@@ -142,6 +142,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-19",
+    "unitNumber": 31,
+    "subNumber": 19,
+    "title": "ステップ19の仕上げ",
+    "description": "and・or で、ふたつの条件を合わせよう",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-23",
     "unitNumber": 31,
     "subNumber": 23,
@@ -4043,6 +4051,305 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-19": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "and のとき",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kokugo = 90\nsansu = 70\nif kokugo >= 80 and sansu >= 80:\n    print(\"どちらも ごうかく\")\nelse:\n    print(\"もう少し\")",
+      "choices": [
+        "どちらも ごうかく",
+        "どちらも ごうかく と もう少し",
+        "もう少し"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "もう少し",
+      "hint": "and は、両方の条件が合ったときだけ。sansu は 80 以上かな？",
+      "explanation": "kokugo は 80 以上だけど、sansu の 70 は 80 以上ではない。and は両方合わないと動かないので、else の「もう少し」だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "or のとき",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "nedan = 300\npoint = 5\nif nedan >= 500 or point >= 5:\n    print(\"おまけつき\")\nelse:\n    print(\"おまけなし\")",
+      "choices": [
+        "おまけつき",
+        "おまけなし",
+        "おまけつき と おまけなし"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "おまけつき",
+      "hint": "or は、どちらか1つでも合えば動くよ。",
+      "explanation": "nedan の 300 は 500 以上ではないけど、point の 5 は 5 以上。or は1つ合えば動くので「おまけつき」だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "まちがいを直そう",
+      "description": "tenki は「はれ」なのに「てるてるぼうずを作ろう」と出た。どう直す？",
+      "codeToRead": "tenki = \"はれ\"\nif tenki == \"あめ\" or \"ゆき\":\n    print(\"てるてるぼうずを作ろう\")",
+      "choices": [
+        "\"ゆき\" を \"はれ\" にする",
+        "or \"ゆき\" を or tenki == \"ゆき\" にする",
+        "if を elif にする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "or \"ゆき\" を or tenki == \"ゆき\" にする",
+      "hint": "or の右がわは、何とくらべているかな？",
+      "explanation": "or の右が \"ゆき\" だけだと、何ともくらべていないので、いつでも合ってしまう。or の右にも tenki == を書こう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "and で はんいを見る",
+      "description": "jikan が 9 以上、かつ、17 より小さいなら「あいている」、でなければ「しまっている」と表示しよう！（jikan には 20 が入っているよ）",
+      "expectedOutput": "しまっている",
+      "correctCode": "if jikan >= 9 and jikan < 17:\n    print(\"あいている\")\nelse:\n    print(\"しまっている\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "if",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": "jikan",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b2",
+          "text": ">=",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b3",
+          "text": "9",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b4",
+          "text": "and",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b5",
+          "text": "<",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b6",
+          "text": "17",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b7",
+          "text": ":",
+          "type": "colon",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl8",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "ind9",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b10",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b11",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b12",
+          "text": "\"あいている\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b13",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b14",
+          "text": "else",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b15",
+          "text": "\"しまっている\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b16",
+          "text": "or",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        }
+      ],
+      "prefixCode": "jikan = 20",
+      "rules": [
+        {
+          "requires": [
+            "and"
+          ],
+          "message": "「かつ」は and で書くよ！"
+        },
+        {
+          "forbids": [
+            "or"
+          ],
+          "message": "両方 合うときだけ動くのは and だよ！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "or で 2つの文字",
+      "description": "kudamono が「りんご」または「みかん」なら「ある」、でなければ「ない」と表示しよう！（kudamono には「ぶどう」が入っているよ）",
+      "expectedOutput": "ない",
+      "correctCode": "if kudamono == \"りんご\" or kudamono == \"みかん\":\n    print(\"ある\")\nelse:\n    print(\"ない\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "if",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": "kudamono",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b2",
+          "text": "==",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b3",
+          "text": "\"りんご\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b4",
+          "text": "or",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b5",
+          "text": "\"みかん\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b6",
+          "text": ":",
+          "type": "colon",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl7",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "ind8",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b9",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b10",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b11",
+          "text": "\"ある\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b12",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b13",
+          "text": "else",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b14",
+          "text": "\"ない\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b15",
+          "text": "and",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        }
+      ],
+      "prefixCode": "kudamono = \"ぶどう\"",
+      "rules": [
+        {
+          "requires": [
+            "or"
+          ],
+          "message": "「または」は or で書くよ！"
+        },
+        {
+          "forbids": [
+            "and"
+          ],
+          "message": "どちらか1つで動くのは or だよ！"
+        }
+      ]
+    }
+  ],
   "31-23": [
     {
       "id": 1,
@@ -7279,6 +7586,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "jikan = 7\nif jikan >= 8:\n    print(\"ねぼう\")\nelif jikan >= 6:\n    print(\"ちょうどいい\")  # 上から順に調べる"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-19",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "kion = 20\nif kion >= 15 and kion < 25:\n    print(\"ちょうどいい\")  # 両方 合えば 動く"
         }
       }
     ]

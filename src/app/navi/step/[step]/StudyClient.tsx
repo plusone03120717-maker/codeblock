@@ -14,7 +14,7 @@ import { EndPopup } from '@/components/navi/EndPopup'
 import { getNaviStep, nextReadyStep } from '@/data/navi/steps'
 import { sectionPassed, studentNote } from '@/lib/navi/judge'
 import { dueAt, isRequired, pauseTimes, requiredIndexes } from '@/lib/navi/checkpoints'
-import { codeHint, type CodeHint } from '@/lib/navi/hint'
+import { codeHint, mistakeHint, type CodeHint } from '@/lib/navi/hint'
 import { inStep, videoLabel, type NaviSection } from '@/lib/navi/types'
 import { friendlyError } from '@/lib/navi/friendlyError'
 import { fullWidthMessage } from '@/lib/navi/fullwidth'
@@ -56,7 +56,7 @@ export function StudyClient({ step: stepNo }: { step: number }) {
   const [endCard, setEndCard] = useState(false)
   const [hintOpen, setHintOpen] = useState<number | null>(null) // ヒント2段目：動画のコードを見せている見出し
   const [wrong, setWrong] = useState<{ section: number; hint: CodeHint | null } | null>(null) // ヒント3段目
-  const [answer, setAnswer] = useState<{ section: number; ok: boolean; error?: string } | null>(null) // チャレンジの「こたえの例」
+  const [answer, setAnswer] = useState<{ section: number; ok: boolean; error?: string; mistake?: string } | null>(null) // チャレンジの「こたえの例」
   // resume＝このあと動画のつづきを再生する・revealed＝まちがえて「こたえの例」をたしかめて進んだ（「クリア！」とは言わない。
   // 「こたえを見た」は悪いことのように聞こえるので「たしかめた」と言う・2026-10-25 依頼主）
   const [toast, setToast] = useState<{ titles: string[]; optional: boolean; all: boolean; resume: boolean; revealed: boolean } | null>(null)
@@ -244,19 +244,27 @@ export function StudyClient({ step: stepNo }: { step: number }) {
     const challengeOk = newly.find((i) => step.sections[i].challenge)
     if (challengeOk !== undefined) setAnswer({ section: challengeOk, ok: true })
     else if (target !== null && step.sections[target].challenge && reached(target))
-      setAnswer({ section: target, ok: false, error: r.error ? friendlyError(r.error) : undefined })
+      setAnswer({
+        section: target,
+        ok: false,
+        error: r.error ? friendlyError(r.error) : undefined,
+        mistake: r.error ? undefined : (mistakeHint(step.sections[target], code) ?? undefined),
+      })
     // 合わなかったとき：いま取り組んでいる見出しの、ちがう行を教える（ヒント3段目。チャレンジはこたえの例を見せるので出さない）
     if (target !== null && !newly.includes(target) && reached(target) && !step.sections[target].expectError && !step.sections[target].challenge) {
       const sec = step.sections[target]
       const guessed = (sec.note ?? '').includes('推測')
       const main = Object.keys(p.files)[0]
       const err = r.error
+      const mistake = err ? null : mistakeHint(sec, p.files[main] ?? '')
       if (err || !guessed) liveHint('diff')
       setWrong({
         section: target,
         hint: err
           ? { kind: 'error', line: err.file && !err.file.endsWith(main) ? null : err.line, text: friendlyError(err) }
-          : guessed
+          : mistake
+            ? { kind: 'mistake', text: mistake }
+            : guessed
             ? null
             : codeHint(sec, p.files[main] ?? ''),
       })
@@ -618,6 +626,7 @@ export function StudyClient({ step: stepNo }: { step: number }) {
                 ok={answer.ok || p.passed.includes(answer.section)}
                 revealed={(p.revealed ?? []).includes(answer.section)}
                 error={answer.error}
+                mistake={answer.mistake}
                 onNext={() => {
                   const i = answer.section
                   setAnswer(null)
@@ -835,8 +844,8 @@ export function StudyClient({ step: stepNo }: { step: number }) {
 
 // 止まったところ・動画のあとの案内（動画の下に出す。動画の画面のコードは見えたまま）
 // チャレンジの「こたえの例」。合っていたら確かめに、まちがっていたら見くらべて「こたえを見て次へ」で進める
-function AnswerCard(props: { section: NaviSection; ok: boolean; revealed: boolean; error?: string; onNext: () => void; onClose: () => void }) {
-  const { section, ok, revealed, error } = props
+function AnswerCard(props: { section: NaviSection; ok: boolean; revealed: boolean; error?: string; mistake?: string; onNext: () => void; onClose: () => void }) {
+  const { section, ok, revealed, error, mistake } = props
   const btn = 'whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13.5px] font-black'
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -861,6 +870,13 @@ function AnswerCard(props: { section: NaviSection; ok: boolean; revealed: boolea
         <div className="rounded-xl bg-white px-3.5 py-2 text-[14px] font-bold leading-relaxed text-[#2a2452] shadow-[inset_0_0_0_2px_#ffb27a]">
           <b className="text-[#c93c3c]">エラーが出ているよ。</b>
           {error}
+        </div>
+      )}
+      {!ok && !error && mistake && (
+        // エラーにならないまちがい（hints に合ったとき・ステップ19）
+        <div className="rounded-xl bg-white px-3.5 py-2 text-[14px] font-bold leading-relaxed text-[#2a2452] shadow-[inset_0_0_0_2px_#ffb27a]">
+          <b className="text-[#db6500]">ここを見てみよう：</b>
+          {mistake}
         </div>
       )}
       <div className="rounded-xl bg-[#23203b] px-4 py-3">
@@ -945,6 +961,11 @@ function CheckpointPanel(props: {
               <b className="text-[#c93c3c]">エラーが出ているよ。</b>
               {wrong.hint.text}
               {wrong.hint.line ? <span className="text-[#6d6893]">（色のついた行）</span> : null}
+            </>
+          ) : wrong.hint?.kind === 'mistake' ? (
+            <>
+              <b className="text-[#db6500]">ここを見てみよう：</b>
+              {wrong.hint.text}
             </>
           ) : wrong.hint === null ? (
             <>まだ{hasVideo ? '動画' : '見本'}と同じ結果じゃないみたい。「💡 ヒント」のコードと見くらべてみよう</>
