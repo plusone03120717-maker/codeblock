@@ -384,9 +384,18 @@ export function StudyClient({ step: stepNo }: { step: number }) {
   // チャレンジの見出しでは、チャレンジごとの新しいファイル（challenge1.py など）を開く
   const challengeNo =
     focus !== null && step.sections[focus].challenge && reached(focus) ? step.sections.slice(0, focus + 1).filter((s) => s.challenge).length : 0
+  // 作品の回（starterFromMain）は、チャレンジのファイルのはじめに、メインのファイルの今のコードを入れておく（1行目の案内のコメントはのぞく）。
+  // コピーさせると手順が多くてつまずくため（ステップ20・授業づくり担当の審査）。ファイルを作るのは、はじめて開いたときだけ
+  const mainCode = (p.files[step.fileName] ?? p.files[Object.keys(p.files)[0]] ?? '').replace(/^#[^\n]*\n/, '').replace(/\s+$/, '')
   const openFile =
     challengeNo > 0 && focus !== null
-      ? { name: `challenge${challengeNo}.py`, starter: `# ${step.sections[focus].title}：このファイルに書いて ▶ 実行しよう\n` }
+      ? {
+          name: `challenge${challengeNo}.py`,
+          starter:
+            step.sections[focus].starterFromMain && mainCode
+              ? `# ${step.sections[focus].title}：きょう作ったコードに書き足して ▶ 実行しよう\n${mainCode}\n`
+              : `# ${step.sections[focus].title}：このファイルに書いて ▶ 実行しよう\n`,
+        }
       : null
   const inputsHint = focus !== null ? step.sections[focus].inputs : nextSection >= 0 ? step.sections[nextSection].inputs : undefined
   const nextNote = focus !== null && reached(focus) ? studentNote(step.sections[focus]) : undefined

@@ -2240,11 +2240,132 @@
   "unit": 2,
   "title": "作品：つぶやきアプリを完成させる",
   "fileName": "step20.py",
-  "video": null,
-  "planned": true,
-  "sections": [],
-  "learn": [],
-  "codeblock": []
+  "video": {
+   "no": "⑳",
+   "id": "47ennPnVXWE",
+   "length": 452,
+   "end": 445
+  },
+  "sections": [
+   {
+    "title": "土台（長いときは短く）",
+    "start": 60,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)",
+    "expected": [],
+    "mustMatch": "if\\s+len\\(\\s*tweet\\s*\\)\\s*>=\\s*10\\s*:\\s*\\n[ \\t]+print\\(\\s*tweet\\[\\s*:\\s*6\\s*\\]\\s*\\+\\s*[\\\"']\\.\\.\\.[\\\"']\\s*\\)[\\s\\S]*\\nelse\\s*:",
+    "outputPattern": "^きょうは公園\\.\\.\\.$",
+    "inputs": [
+     "きょうは公園でサッカーしてる"
+    ],
+    "pauseAt": 130,
+    "note": "if len(tweet) >= 10: の中に print(tweet[:6] + \"...\")、else: の中に print(tweet)。「きょうは公園でサッカーしてる」と入れて「きょうは公園...」が出れば OK"
+   },
+   {
+    "title": "返事（ねてる・ねむい）",
+    "start": 131,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)",
+    "expected": [],
+    "mustMatch": "\\nelif\\s+tweet\\s*==\\s*[\\\"']ねてる[\\\"']\\s+or\\s+tweet\\s*==\\s*[\\\"']ねむい[\\\"']\\s*:\\s*\\n[ \\t]+print\\(",
+    "outputPattern": "^おやすみ$",
+    "inputs": [
+     "ねむい"
+    ],
+    "pauseAt": 187,
+    "note": "てんてんてんの print の行のあとに elif tweet == \"ねてる\" or tweet == \"ねむい\": と print(\"おやすみ\")。「ねむい」と入れて「おやすみ」が出れば OK",
+    "hints": [
+     {
+      "match": "or\\s*[\\\"']ねむい",
+      "text": "or の右にも tweet == を書こう"
+     }
+    ]
+   },
+   {
+    "title": "文字数（完成）",
+    "start": 214,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
+    "expected": [],
+    "mustMatch": "\\nprint\\(\\s*[\\\"']文字数は[\\\"']\\s*,\\s*len\\(\\s*tweet\\s*\\)\\s*\\)",
+    "outputPattern": "^文字数は 14$",
+    "inputs": [
+     "きょうは公園でサッカーしてる"
+    ],
+    "pauseAt": 273,
+    "note": "いちばん下に、左はしから print(\"文字数は\", len(tweet))。「きょうは公園でサッカーしてる」と入れて「文字数は 14」が出れば OK",
+    "hints": [
+     {
+      "match": "\\n[ \\t]+print\\(\\s*[\\\"']文字数は",
+      "text": "文字数の行は字下げしないで、左はしから書こう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ① なに食べる？",
+    "start": 333,
+    "pauseAt": 411,
+    "challenge": true,
+    "starterFromMain": true,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelif tweet == \"おなかすいた\":\n    print(\"なに食べる？\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
+    "expected": [],
+    "mustMatch": "^\\s*elif\\s+tweet\\s*==\\s*[\\\"']おなかすいた[\\\"']\\s*:",
+    "outputPattern": "^なに食べる？$",
+    "inputs": [
+     "おなかすいた"
+    ],
+    "note": "「おなかすいた」と入れたら「なに食べる？」と返そう。else の前に elif をもう1つ足す",
+    "answerNote": "else: の上に elif tweet == \"おなかすいた\": と print(\"なに食べる？\") を足す",
+    "hints": [
+     {
+      "match": "^\\s*if\\s+tweet\\s*==\\s*[\\\"']おなかすいた",
+      "text": "if ではなく elif で、else の前に足そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② 8文字以上で短く",
+    "start": 354,
+    "pauseAt": 411,
+    "challenge": true,
+    "starterFromMain": true,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 8:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
+    "expected": [],
+    "mustMatch": "len\\(\\s*tweet\\s*\\)\\s*(>=\\s*8|>\\s*7)\\s*:",
+    "outputPattern": "^あしたはえん\\.\\.\\.$",
+    "inputs": [
+     "あしたはえんそく"
+    ],
+    "note": "長いときを 8文字以上にかえよう。「あしたはえんそく」と入れて「あしたはえん...」が出れば OK",
+    "answerNote": "len(tweet) >= 10 の 10 を 8 にかえる（> 8 だと 8文字ちょうどは入らない）"
+   },
+   {
+    "title": "チャレンジ③ 自分の返事を2つ",
+    "start": 370,
+    "pauseAt": 411,
+    "challenge": true,
+    "starterFromMain": true,
+    "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelif tweet == \"つかれた\":\n    print(\"ゆっくり休んでね\")\nelif tweet == \"ゲームしてる\":\n    print(\"何のゲーム？\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
+    "expected": [],
+    "mustMatch": "^\\s*elif\\s[\\s\\S]*^\\s*elif\\s[\\s\\S]*^\\s*elif\\s[\\s\\S]*^else\\s*:",
+    "note": "自分で考えた返事を、else の前に elif で2つ足そう。ことばは10文字より短く。足したことばを入れて、エラーが出ずに最後まで動けば OK",
+    "answerNote": "これは例。自分のことばにかえよう（10文字以上のことばは、1つめの if で止まって返事が出ないよ）"
+   }
+  ],
+  "learn": [
+   "習ったこと（len・[:6]・if・elif・else・==・or）を組み合わせると、アプリが作れる",
+   "if・elif・else は上から順に調べて、はじめに合ったところだけが動く",
+   "字下げしていない行は if の外。どの道を通っても、いつでも動く"
+  ],
+  "codeblock": [
+   "31-20"
+  ],
+  "review": {
+   "question": "tweet が「ねむい」のとき、if len(tweet) >= 10: → elif tweet == \"ねむい\": → else: のどこが動く？",
+   "choices": [
+    "if の中",
+    "elif の中",
+    "else の中"
+   ],
+   "answer": 1
+  }
  },
  {
   "step": 21,
