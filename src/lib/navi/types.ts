@@ -32,6 +32,8 @@ export type NaviSection = {
   // まちがいのヒント：判定に合わなかったとき、コードがこの形（正規表現）なら、ひとことを出す。
   // エラーにならないまちがい（or "ゆき" のように、いつでも合ってしまう書き方）を教える（ステップ19）
   hints?: { match: string; text: string }[]
+  // チャレンジのファイルを、メインのファイルの今のコードから始める（作品の回で、きょう作ったアプリに書き足すとき・ステップ20）
+  starterFromMain?: boolean
 }
 
 export type NaviVideo = {

@@ -150,6 +150,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-20",
+    "unitNumber": 31,
+    "subNumber": 20,
+    "title": "ステップ20の仕上げ",
+    "description": "つぶやきアプリで、上から順に・if の外をたしかめよう",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-23",
     "unitNumber": 31,
     "subNumber": 23,
@@ -4350,6 +4358,309 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-20": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "上から順に",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "tweet = \"ねむい\"\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)",
+      "choices": [
+        "ねむい",
+        "おやすみ",
+        "ねむい と おやすみ"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "おやすみ",
+      "hint": "上から順に調べるよ。「ねむい」は10文字以上かな？ つぎの elif は？",
+      "explanation": "「ねむい」は3文字なので、if の条件は合わない。つぎの elif で「ねむい」と同じなので「おやすみ」。はじめに合ったところだけが動くので、else は動かないよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "if の外の行",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "tweet = \"きょうは公園でサッカーしてる\"\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
+      "choices": [
+        "きょうは公園... だけ",
+        "きょうは公園... と 文字数は 14",
+        "文字数は 14 だけ"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "きょうは公園...\n文字数は 14",
+      "hint": "いちばん下の行は、字下げしているかな？",
+      "explanation": "14文字なので if の中が動いて「きょうは公園...」。いちばん下の print は字下げしていないので if の外。どの道を通っても動くので「文字数は 14」も出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "まちがいを直そう",
+      "description": "長いつぶやきを入れると、文字数が出ない。どう直す？",
+      "codeToRead": "tweet = \"きょうは公園でサッカーしてる\"\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)\n    print(\"文字数は\", len(tweet))",
+      "choices": [
+        "いちばん下の print の字下げをなくす",
+        "else を elif にする",
+        ">= を > にする"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "いちばん下の print の字下げをなくす",
+      "hint": "文字数の行は、どこの中に入っているかな？",
+      "explanation": "文字数の行が字下げされて else の中に入っている。長いときは if の中が動いて else は通らないので、文字数が出ない。字下げをなくして if の外にしよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "or で 返事",
+      "description": "tweet が「ねてる」または「ねむい」なら「おやすみ」、でなければ tweet をそのまま表示しよう！（tweet には「おなかすいた」が入っているよ）",
+      "expectedOutput": "おなかすいた",
+      "correctCode": "if tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "if",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": "tweet",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b2",
+          "text": "==",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b3",
+          "text": "\"ねてる\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b4",
+          "text": "or",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b5",
+          "text": "\"ねむい\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b6",
+          "text": ":",
+          "type": "colon",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl7",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "ind8",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b9",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b10",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b11",
+          "text": "\"おやすみ\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b12",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b13",
+          "text": "else",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b14",
+          "text": "and",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        }
+      ],
+      "prefixCode": "tweet = \"おなかすいた\"",
+      "rules": [
+        {
+          "requires": [
+            "or"
+          ],
+          "message": "「または」は or で書くよ！"
+        },
+        {
+          "forbids": [
+            "and"
+          ],
+          "message": "どちらか1つで動くのは or だよ！"
+        },
+        {
+          "requires": [
+            "else"
+          ],
+          "message": "どちらでもないときは else で tweet を出そう！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "長いときだけ短く",
+      "description": "tweet が10文字以上なら、はじめの6文字と ... を、でなければ tweet をそのまま表示しよう！（tweet には「あしたはえんそくだよ」が入っているよ）",
+      "expectedOutput": "あしたはえん...",
+      "correctCode": "if len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "if",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": "len",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b2",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b3",
+          "text": "tweet",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b4",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b5",
+          "text": ">=",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b6",
+          "text": "10",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b7",
+          "text": ":",
+          "type": "colon",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl8",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "ind9",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b10",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b11",
+          "text": "[",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b12",
+          "text": "6",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b13",
+          "text": "]",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b14",
+          "text": "+",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b15",
+          "text": "\"...\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b16",
+          "text": "else",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b17",
+          "text": ">",
+          "type": "operator",
+          "color": "bg-orange-200"
+        }
+      ],
+      "prefixCode": "tweet = \"あしたはえんそくだよ\"",
+      "rules": [
+        {
+          "requiresPattern": ">=\\s*10",
+          "message": "10文字以上は >= 10 と書くよ！"
+        },
+        {
+          "requires": [
+            "else"
+          ],
+          "message": "短いときは else で tweet をそのまま出そう！"
+        }
+      ]
+    }
+  ],
   "31-23": [
     {
       "id": 1,
@@ -7602,6 +7913,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "kion = 20\nif kion >= 15 and kion < 25:\n    print(\"ちょうどいい\")  # 両方 合えば 動く"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-20",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "if len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)\nprint(len(tweet))  # if の外は いつでも 動く"
         }
       }
     ]
