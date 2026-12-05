@@ -38,6 +38,9 @@ export function friendlyError(err: PyError): string {
   }
   if (type === 'NameError') {
     const name = message.match(/name '(.+?)' is not defined/)
+    // import をわすれたとき（ステップ22の動画と同じ説明）
+    if (name && ['random', 'math', 'time'].includes(name[1]))
+      return `${where}：「${name[1]}」を使うには、いちばん上に import ${name[1]} と書こう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {

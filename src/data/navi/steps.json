@@ -2374,40 +2374,141 @@
   "fileName": "step21.py",
   "sections": [
    {
-    "title": "ランチのリストを作る",
-    "start": 100,
-    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nprint(lunch)",
-    "expected": [
-     "['ラーメン', 'カレー', 'ハンバーガー', 'うどん']"
-    ],
-    "mustUse": [
-     "["
-    ],
-    "note": "推測：メニューの中身は推測（ハンバーガーが3つ目なのは字幕どおり）。自分の好きなメニューにしてよい"
+    "title": "リストを作る",
+    "start": 54,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\n\nprint(lunch)",
+    "expected": [],
+    "mustMatch": "lunch\\s*=\\s*\\[",
+    "outputPattern": "^\\['ラーメン', 'カレー', 'ハンバーガー', 'うどん'\\]$",
+    "pauseAt": 99,
+    "note": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"] と print(lunch)。かくかっこの中に4つのメニューが出れば OK（出るときは ' ' になるけど同じ意味）",
+    "hints": [
+     {
+      "match": "[\\\"']\\s+[\\\"']",
+      "text": "メニューとメニューのあいだに、カンマ（,）を書こう"
+     },
+     {
+      "match": "lunch\\s*=\\s*\\[(?![^\\]]*ハンバーガー)",
+      "text": "動画と同じ4つのメニュー（ラーメン・カレー・ハンバーガー・うどん）にしよう。つぎの見出しで使うよ"
+     }
+    ]
    },
    {
-    "title": "番号で1つだけ出す",
-    "start": 182,
-    "code": "print(lunch[2])",
-    "expected": [
-     "ハンバーガー"
-    ],
-    "mustUse": [
-     "[2]"
+    "title": "番号で取り出す（lunch[2]）",
+    "start": 100,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\n\nprint(lunch)\nprint(lunch[2])",
+    "expected": [],
+    "mustMatch": "print\\(\\s*lunch\\[\\s*2\\s*\\]\\s*\\)",
+    "outputPattern": "^ハンバーガー$",
+    "pauseAt": 158,
+    "note": "番号はゼロから。print(lunch[2]) で、前から3つめの「ハンバーガー」が出れば OK",
+    "hints": [
+     {
+      "match": "lunch\\[\\s*3\\s*\\]",
+      "text": "ハンバーガーは 3つめ。番号は ゼロから数えるよ"
+     }
     ]
+   },
+   {
+    "title": "番号を選ぶアプリ",
+    "start": 159,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\n\nbango = int(input(\"何番？\"))\nprint(lunch[bango])",
+    "expected": [],
+    "mustMatch": "^(?=[\\s\\S]*int\\(\\s*input\\()(?=[\\s\\S]*lunch\\[\\s*([A-Za-z_]\\w*|int\\())",
+    "outputPattern": "^うどん$",
+    "inputs": [
+     "3"
+    ],
+    "pauseAt": 221,
+    "note": "上の print の2行は消して、bango = int(input(\"何番？\")) と print(lunch[bango])。3 を入れて「うどん」が出れば OK"
+   },
+   {
+    "title": "できたら⭐ 4を入れてみる",
+    "start": 222,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\n\nbango = int(input(\"何番？\"))\nprint(lunch[bango])",
+    "expected": [],
+    "inputs": [
+     "4"
+    ],
+    "expectError": true,
+    "optional": true,
+    "note": "4 を入れると IndexError（インデックスエラー）。メニューは4つでも、番号は3まで"
+   },
+   {
+    "title": "チャレンジ① きいろ",
+    "start": 284,
+    "pauseAt": 337,
+    "challenge": true,
+    "code": "iro = [\"あか\", \"あお\", \"きいろ\"]\nprint(iro[2])",
+    "expected": [],
+    "mustMatch": "iro\\s*=\\s*\\[[\\s\\S]*print\\(\\s*iro\\[\\s*(2|-1)\\s*\\]\\s*\\)",
+    "outputPattern": "^きいろ$",
+    "note": "iro = [\"あか\", \"あお\", \"きいろ\"] を書いて、「きいろ」だけを出そう",
+    "answerNote": "きいろは 3つめなので、番号は 2（うしろから数える iro[-1] でもいいよ）",
+    "hints": [
+     {
+      "match": "iro\\[\\s*[13]\\s*\\]",
+      "text": "きいろは 3つめ。番号は ゼロから数えるよ"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② みどりを書きこむ",
+    "start": 294,
+    "pauseAt": 337,
+    "challenge": true,
+    "code": "iro = [\"あか\", \"あお\", \"きいろ\", \"みどり\"]\nprint(iro[3])",
+    "expected": [],
+    "mustMatch": "iro\\s*=\\s*\\[[^\\]]*[\\\"']みどり[\\\"'][^\\]]*\\][\\s\\S]*iro\\[\\s*(3|-1)\\s*\\]",
+    "outputPattern": "^みどり$",
+    "note": "iro の行の、かくかっこの中のさいごに、カンマと「みどり」を書きこんで4つにしよう。そして「みどり」だけを出そう",
+    "answerNote": "\"きいろ\" のあとに , \"みどり\" を書きこむ。みどりは 4つめなので、番号は 3",
+    "hints": [
+     {
+      "match": "iro\\[\\s*2\\s*\\]",
+      "text": "みどりは 4つめ。番号は 3 だよ（ゼロから数える）"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ 番号で色が出るアプリ",
+    "start": 313,
+    "pauseAt": 337,
+    "challenge": true,
+    "code": "iro = [\"あか\", \"あお\", \"きいろ\"]\nbango = int(input(\"何番？\"))\nprint(iro[bango])",
+    "expected": [],
+    "mustMatch": "^(?=[\\s\\S]*int\\(\\s*input\\()(?=[\\s\\S]*iro\\[\\s*([A-Za-z_]\\w*|int\\())",
+    "outputPattern": "^あお$",
+    "inputs": [
+     "1"
+    ],
+    "note": "番号を入れると色が出るアプリを作ろう。1 を入れて「あお」が出れば OK",
+    "answerNote": "int(input( )) で番号を聞いて、iro[bango] のように、かくかっこの中に変数を書く"
    }
   ],
   "video": {
-   "no": "#10",
-   "id": "RDTkdNYG4qk",
-   "length": 241,
-   "end": 241
+   "no": "㉑",
+   "id": "gpefMFWvF_8",
+   "length": 377,
+   "end": 370
   },
   "learn": [
-   "リストは、たくさんのデータを入れるかご。[ ] とカンマで作る",
-   "lunch[2] のように番号（インデックス）で1つ取り出す。番号は0から"
+   "リストは、かくかっこの中にカンマで区切ってデータをならべる（lunch = [\"ラーメン\", \"カレー\"]）",
+   "番号はゼロから。lunch[2] のように、かくかっこと番号で1つ取り出す。かくかっこの中には変数も書ける",
+   "ない番号を使うと IndexError（インデックスエラー）になる"
   ],
-  "codeblock": []
+  "codeblock": [
+   "31-21"
+  ],
+  "review": {
+   "question": "iro = [\"あか\", \"あお\", \"きいろ\"] のとき、print(iro[3]) を実行すると？",
+   "choices": [
+    "きいろ",
+    "あか",
+    "エラー（IndexError）"
+   ],
+   "answer": 2
+  }
  },
  {
   "step": 22,
@@ -2416,28 +2517,120 @@
   "fileName": "step22.py",
   "sections": [
    {
-    "title": "おみくじアプリ（random.choice）",
-    "start": 241,
-    "code": "import random\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日のあなたの運勢は\", kekka, \"です\")",
+    "title": "おみくじを引く（random.choice）",
+    "start": 55,
+    "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(kekka)",
     "expected": [],
-    "mustUse": [
-     "import random",
-     "random.choice("
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "outputPattern": "^(大吉|中吉|小吉)$",
+    "pauseAt": 155,
+    "note": "いちばん上に import random。kekka = random.choice(omikuji) と print(kekka)。大吉・中吉・小吉 のどれかが出れば OK（動画とちがうくじが出てもよい）",
+    "hints": [
+     {
+      "match": "print\\(\\s*omikuji\\s*\\)",
+      "text": "print の かっこの中は kekka（選んだくじを入れた箱）だよ"
+     },
+     {
+      "match": "random\\.choice\\(\\s*\\)",
+      "text": "choice の かっこの中に、リストの名前 omikuji を書こう"
+     }
+    ]
+   },
+   {
+    "title": "運勢を出す（+ でつなぐ）",
+    "start": 195,
+    "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)",
+    "expected": [],
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "outputPattern": "^今日の運勢は ?(大吉|中吉|小吉)$",
+    "pauseAt": 236,
+    "note": "いちばん下の print を print(\"今日の運勢は\" + kekka) にしよう。「今日の運勢は大吉」のように出れば OK（くじは動画とちがってもよい）",
+    "hints": [
+     {
+      "match": "print\\(\\s*kekka\\s*\\)",
+      "text": "「今日の運勢は」と kekka を + でつなごう"
+     }
+    ]
+   },
+   {
+    "title": "できたら⭐ import random を消してみる",
+    "start": 237,
+    "code": "\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "いちばん上の import random を消して実行すると NameError（ネームエラー）。たしかめたら、もとにもどそう"
+   },
+   {
+    "title": "チャレンジ① じゃんけん",
+    "start": 300,
+    "pauseAt": 352,
+    "challenge": true,
+    "code": "import random\nte = [\"グー\", \"チョキ\", \"パー\"]\nprint(random.choice(te))",
+    "expected": [],
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*te\\s*\\))",
+    "outputPattern": "^(グー|チョキ|パー)$",
+    "note": "import random と te = [\"グー\", \"チョキ\", \"パー\"] を書いて、じゃんけんの手をランダムに出そう",
+    "answerNote": "kekka = random.choice(te) と print(kekka) の2行でもいいよ"
+   },
+   {
+    "title": "チャレンジ② おやつを選んでもらう",
+    "start": 312,
+    "pauseAt": 352,
+    "challenge": true,
+    "code": "import random\noyatsu = [\"ケーキ\", \"プリン\", \"ゼリー\"]\nkekka = random.choice(oyatsu)\nprint(\"きょうのおやつは\" + kekka)",
+    "expected": [],
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*oyatsu\\s*\\))",
+    "outputPattern": "^きょうのおやつは ?(ケーキ|プリン|ゼリー)$",
+    "note": "oyatsu = [\"ケーキ\", \"プリン\", \"ゼリー\"] から1つ選んで、「きょうのおやつはプリン」のように出そう",
+    "answerNote": "選んだおやつを kekka に入れて、\"きょうのおやつは\" + kekka でつなぐ",
+    "hints": [
+     {
+      "match": "print\\(\\s*([A-Za-z_]\\w*|random\\.choice\\(\\s*oyatsu\\s*\\))\\s*\\)\\s*$",
+      "text": "「きょうのおやつは」と + でつなごう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ 名前を聞いて運勢",
+    "start": 324,
+    "pauseAt": 352,
+    "challenge": true,
+    "code": "import random\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nnamae = input(\"名前は？\")\nkekka = random.choice(omikuji)\nprint(namae + \"さんの運勢は\" + kekka)",
+    "expected": [],
+    "inputs": [
+     "ゆい"
     ],
-    "note": "ランダムなので結果は毎回ちがう。「今日のあなたの運勢は 大吉 です」のように、くじのどれかが出れば合格。変数名 kekka と表示の形は推測"
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*input\\()(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "outputPattern": "^ゆい ?さんの運勢は ?(大吉|中吉|小吉)$",
+    "note": "名前を聞いて、その人の運勢を出そう。「ゆい」と入れて「ゆいさんの運勢は大吉」のように出れば OK",
+    "answerNote": "namae = input(\"名前は？\") で名前を聞いて、namae + \"さんの運勢は\" + kekka でつなぐ"
    }
   ],
   "video": {
-   "no": "#10",
-   "id": "RDTkdNYG4qk",
-   "length": 156,
-   "end": 394,
-   "start": 238
+   "no": "㉒",
+   "id": "gvZfuy52td4",
+   "length": 393,
+   "end": 387
   },
   "learn": [
-   "import random と random.choice( ) で、リストからランダムに1つ選べる"
+   "いちばん上に import random と書くと、ランダムの道具（道具箱）が使える",
+   "random.choice(omikuji) で、リストからランダムに1つ選べる。ドットは「の」（random の choice）",
+   "実行するたびに出るものがかわる。同じものが続けて出ることもある",
+   "import random を書きわすれると NameError（ネームエラー）になる"
   ],
-  "codeblock": []
+  "codeblock": [
+   "31-22"
+  ],
+  "review": {
+   "question": "import random を書かずに random.choice(omikuji) を実行すると？",
+   "choices": [
+    "くじが1つ出る",
+    "エラー（NameError）",
+    "いつも大吉が出る"
+   ],
+   "answer": 1
+  }
  },
  {
   "step": 23,
@@ -2478,7 +2671,7 @@
    ],
    "answer": 1
   },
-  "starter": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nprint(lunch)\nprint(lunch[2])\nimport random\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日のあなたの運勢は\", kekka, \"です\")"
+  "starter": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)"
  },
  {
   "step": 24,
