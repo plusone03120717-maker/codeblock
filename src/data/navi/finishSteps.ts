@@ -178,7 +178,15 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 23,
     "title": "ステップ23の仕上げ",
-    "description": "リストと番号、random でおみくじ",
+    "description": "出たくじで、if・elif・else でひとことを分けよう",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-24",
+    "unitNumber": 31,
+    "subNumber": 24,
+    "title": "ステップ24の仕上げ",
+    "description": "sum・max・min・len で、リストの数を計算しよう",
     "difficulty": "ふつう"
   },
   {
@@ -5090,120 +5098,120 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "番号で取り出す",
+      "title": "中吉のとき",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "lunch = [\"ラーメン\", \"カレー\", \"うどん\"]\nprint(lunch[0])",
+      "codeToRead": "kekka = \"中吉\"\nif kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelse:\n    print(\"のんびりいこう\")",
       "choices": [
-        "カレー",
-        "ラーメン",
-        "エラーになる"
+        "最高の一日になるよ！",
+        "いいことがありそう",
+        "のんびりいこう"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "ラーメン",
-      "hint": "番号は 0 から数えるよ。",
-      "explanation": "0番はいちばん左の「ラーメン」だよ。",
+      "expectedOutput": "いいことがありそう",
+      "hint": "kekka は「中吉」。上から順に、くらべてみよう",
+      "explanation": "kekka は「中吉」なので、if の「大吉」とは同じでない。つぎの elif の「中吉」と同じなので「いいことがありそう」が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "いちばん後ろ",
-      "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "omikuji = [\"大吉\", \"中吉\", \"小吉\"]\nprint(omikuji[2])",
+      "title": "リストにないくじ",
+      "description": "kekka に「凶」が入っていたら、何が出る？",
+      "codeToRead": "kekka = \"凶\"\nif kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelse:\n    print(\"のんびりいこう\")",
       "choices": [
-        "小吉",
-        "中吉",
-        "エラーになる"
+        "最高の一日になるよ！",
+        "何も出ない",
+        "のんびりいこう"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "小吉",
-      "hint": "0・1・2 と数えてみよう。",
-      "explanation": "0番が大吉、1番が中吉、2番が小吉だよ。",
+      "correctAnswer": 2,
+      "expectedOutput": "のんびりいこう",
+      "hint": "else は「それ以外ぜんぶ」だったね",
+      "explanation": "「凶」は大吉でも中吉でもないので、else のところが動いて「のんびりいこう」が出る。凶にべつのひとことを出したいときは、elif で分けよう。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "「うどん」を出したいのに「IndexError: list index out of range」が出た。どう直す？",
-      "codeToRead": "lunch = [\"ラーメン\", \"カレー\", \"うどん\"]\nprint(lunch[3])",
+      "title": "\" \" をわすれると",
+      "description": "このコードを実行すると、どうなる？",
+      "codeToRead": "kekka = \"大吉\"\nif kekka == 大吉:\n    print(\"最高の一日になるよ！\")",
       "choices": [
-        "[3] を [4] にする",
-        "lunch を \"lunch\" にする",
-        "[3] を [2] にする"
+        "最高の一日になるよ！ が出る",
+        "エラー（NameError）になる",
+        "何も出ない"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "[3] を [2] にする",
-      "hint": "3つのリストの番号は 0・1・2 だよ。",
-      "explanation": "番号は 0 から。3つめの「うどん」は [2] だよ。",
+      "correctAnswer": 1,
+      "expectedOutput": "エラー（NameError）になる",
+      "hint": "大吉 のまわりに、何か足りないものはないかな？",
+      "explanation": "\" \" がないと、パソコンは 大吉 を箱の名前だと思ってさがす。そんな箱はないので NameError になるよ。文字とくらべるときは \" \" でかこもう。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "リストを作る",
-      "description": "「りんご」と「みかん」が入ったリスト fruits を作って、表示しよう！",
-      "expectedOutput": "['りんご', 'みかん']",
-      "correctCode": "fruits = [\"りんご\", \"みかん\"]\nprint(fruits)",
+      "title": "大吉のひとこと",
+      "description": "kekka には「大吉」が入っているよ。大吉のときに「最高の一日になるよ！」と表示しよう！",
+      "expectedOutput": "最高の一日になるよ！",
+      "correctCode": "if kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "fruits",
+          "text": "if",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": "kekka",
           "type": "variable",
           "color": "bg-sky-200"
         },
         {
-          "id": "b1",
-          "text": "=",
+          "id": "b2",
+          "text": "==",
           "type": "operator",
           "color": "bg-orange-200"
         },
         {
-          "id": "b2",
-          "text": "[",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
           "id": "b3",
-          "text": "\"りんご\"",
+          "text": "\"大吉\"",
           "type": "string",
           "color": "bg-green-200"
         },
         {
           "id": "b4",
-          "text": ",",
-          "type": "separator",
-          "color": "bg-purple-200"
-        },
-        {
-          "id": "b5",
-          "text": "\"みかん\"",
-          "type": "string",
-          "color": "bg-green-200"
-        },
-        {
-          "id": "b6",
-          "text": "]",
-          "type": "bracket",
+          "text": ":",
+          "type": "colon",
           "color": "bg-gray-200"
         },
         {
-          "id": "nl7",
+          "id": "nl5",
           "text": "↵",
           "type": "newline",
           "color": "bg-pink-200"
         },
         {
-          "id": "b8",
+          "id": "ind6",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b7",
           "text": "print",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b9",
+          "id": "b8",
           "text": "(",
           "type": "bracket",
           "color": "bg-gray-200"
+        },
+        {
+          "id": "b9",
+          "text": "\"最高の一日になるよ！\"",
+          "type": "string",
+          "color": "bg-green-200"
         },
         {
           "id": "b10",
@@ -5213,26 +5221,152 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b11",
-          "text": "\"fruits\"",
-          "type": "string",
-          "color": "bg-green-200"
+          "text": "=",
+          "type": "operator",
+          "color": "bg-orange-200"
         }
       ],
+      "prefixCode": "kekka = \"大吉\"",
       "rules": [
         {
-          "forbids": [
-            "\"fruits\""
+          "requires": [
+            "=="
           ],
-          "message": "\" \" でかこむと、リストではなく文字のまま出るよ！"
+          "message": "くらべるときは = を2つ（==）にしよう！"
         }
       ]
     },
     {
       "id": 5,
-      "title": "番号で取り出す",
-      "description": "lunch から「ハンバーガー」を番号で取り出して、表示しよう！",
-      "expectedOutput": "ハンバーガー",
-      "correctCode": "print(lunch[2])",
+      "title": "それ以外のひとこと",
+      "description": "kekka には「小吉」が入っているよ。上の if のあとに else を足して、「のんびりいこう」と表示しよう！",
+      "expectedOutput": "のんびりいこう",
+      "correctCode": "else:\n    print(\"のんびりいこう\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "else",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b1",
+          "text": ":",
+          "type": "colon",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl2",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "ind3",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b5",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": "\"のんびりいこう\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b7",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b8",
+          "text": "elif",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        }
+      ],
+      "prefixCode": "kekka = \"小吉\"\nif kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")",
+      "rules": [
+        {
+          "requires": [
+            "else"
+          ],
+          "message": "それ以外のときは else: で分けよう！"
+        }
+      ]
+    }
+  ],
+  "31-24": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "いちばん小さい数",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kaisu = [35, 42, 28, 50]\nprint(min(kaisu))",
+      "choices": [
+        "50",
+        "28",
+        "155"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "28",
+      "hint": "min は「いちばん小さい」だったね",
+      "explanation": "min(kaisu) は、リストの中でいちばん小さい数。35・42・28・50 の中では 28 だよ。いちばん大きい数は max。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "len は何を数える？",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "tensu = [80, 60, 70]\nprint(len(tensu))",
+      "choices": [
+        "3",
+        "210",
+        "80"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "3",
+      "hint": "len は、リストに入っている数の「こ数」だよ",
+      "explanation": "len(tensu) は、リストに入っている数のこ数。80・60・70 の3つなので 3 だよ。合計（210）は sum。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "5日め",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kaisu = [35, 42, 28, 50, 45]\nprint(sum(kaisu))",
+      "choices": [
+        "155",
+        "200",
+        "45"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "200",
+      "hint": "45 も足した合計だよ",
+      "explanation": "35+42+28+50 は 155。そこに 45 を足して 200 だよ。リストをかえると、sum も計算しなおしてくれる。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "いちばん多い回数",
+      "description": "kaisu = [35, 42, 28, 50] のいちばん大きい数を表示しよう！",
+      "expectedOutput": "50",
+      "correctCode": "print(max(kaisu))",
       "availableBlocks": [
         {
           "id": "b0",
@@ -5248,25 +5382,25 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b2",
-          "text": "lunch",
-          "type": "variable",
-          "color": "bg-sky-200"
+          "text": "max",
+          "type": "function",
+          "color": "bg-yellow-200"
         },
         {
           "id": "b3",
-          "text": "[",
+          "text": "(",
           "type": "bracket",
           "color": "bg-gray-200"
         },
         {
           "id": "b4",
-          "text": "2",
-          "type": "number",
-          "color": "bg-yellow-100"
+          "text": "kaisu",
+          "type": "variable",
+          "color": "bg-sky-200"
         },
         {
           "id": "b5",
-          "text": "]",
+          "text": ")",
           "type": "bracket",
           "color": "bg-gray-200"
         },
@@ -5278,18 +5412,84 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b7",
-          "text": "3",
-          "type": "number",
-          "color": "bg-yellow-100"
+          "text": "min",
+          "type": "function",
+          "color": "bg-yellow-200"
         }
       ],
-      "prefixCode": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]",
+      "prefixCode": "kaisu = [35, 42, 28, 50]",
       "rules": [
         {
           "requires": [
-            "[2]"
+            "max"
           ],
-          "message": "番号は 0 から数えるよ！"
+          "message": "いちばん大きい数は max だよ！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "おこづかいの合計",
+      "description": "okozukai = [300, 500, 200] の合計を表示しよう！",
+      "expectedOutput": "1000",
+      "correctCode": "print(sum(okozukai))",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "sum",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b3",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "okozukai",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b5",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b7",
+          "text": "len",
+          "type": "function",
+          "color": "bg-yellow-200"
+        }
+      ],
+      "prefixCode": "okozukai = [300, 500, 200]",
+      "rules": [
+        {
+          "requires": [
+            "sum"
+          ],
+          "message": "合計は sum だよ！"
         }
       ]
     }
@@ -8398,10 +8598,26 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・ブロックをならべる問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "colors = [\"赤\", \"青\"]\nprint(colors[1])  # 青"
+          "good": "if kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelse:\n    print(\"のんびりいこう\")"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-24",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "kaisu = [35, 42, 28, 50]\nprint(sum(kaisu))  # 155"
         }
       }
     ]

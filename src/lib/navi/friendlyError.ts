@@ -44,6 +44,9 @@ export function friendlyError(err: PyError): string {
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
+    // sum のリストの数を " " でかこんだとき（ステップ24）。下の「数も " " でかこもう」とは逆なので、先に見る
+    if (message.includes("unsupported operand type(s) for +: 'int' and 'str'") && /\bsum\s*\(/.test(err.trace))
+      return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
@@ -81,6 +84,7 @@ export function errorKind(err: PyError): string {
   }
   if (type === 'NameError') return 'name'
   if (type === 'TypeError') {
+    if (message.includes("unsupported operand type(s) for +: 'int' and 'str'") && /\bsum\s*\(/.test(err.trace)) return 'numQuote'
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")) return 'concat'
     if (message.includes("can't multiply sequence") || (message.includes('unsupported operand') && message.includes("'str'"))) return 'strCalc'
     return 'type'
@@ -100,6 +104,7 @@ export const ERROR_TALK: Record<string, { label: string; talk: string }> = {
   colon: { label: ': のつけわすれ', talk: '「if や for の行のおわりに : はある？」' },
   syntax: { label: '書き方のまちがい', talk: '「💡 ヒントのコードと、1文字ずつくらべてみよう」' },
   name: { label: '名前のつづり・作りわすれ', talk: '「その名前、上の行で = で作ってある？ つづりは同じ？」' },
+  numQuote: { label: '数のリストに \" \"', talk: '「数のリストは \" \" なしで書くよ。リストの行を見てみよう」' },
   concat: { label: '文字と数を + でつないだ', talk: '「数も \" \" でかこむと、文字としてつなげられるよ」' },
   strCalc: { label: 'input の答えのまま計算', talk: '「input の答えは文字だよ。float( ) で数にしてから計算しよう」' },
   type: { label: '型のまちがい', talk: '「黄色い説明を、いっしょに読もう。何行目って書いてある？」' },
