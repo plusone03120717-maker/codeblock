@@ -4821,8 +4821,8 @@ export const finishStepMissions: Record<string, Mission[]> = {
         {
           "id": "b4",
           "text": ",",
-          "type": "comma",
-          "color": "bg-gray-200"
+          "type": "separator",
+          "color": "bg-purple-200"
         },
         {
           "id": "b5",
@@ -5017,8 +5017,8 @@ export const finishStepMissions: Record<string, Mission[]> = {
         {
           "id": "b3",
           "text": ".",
-          "type": "bracket",
-          "color": "bg-gray-200"
+          "type": "separator",
+          "color": "bg-purple-200"
         },
         {
           "id": "b4",

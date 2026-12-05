@@ -2521,7 +2521,7 @@
     "start": 55,
     "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(kekka)",
     "expected": [],
-    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
     "outputPattern": "^(大吉|中吉|小吉)$",
     "pauseAt": 155,
     "note": "いちばん上に import random。kekka = random.choice(omikuji) と print(kekka)。大吉・中吉・小吉 のどれかが出れば OK（動画とちがうくじが出てもよい）",
@@ -2541,7 +2541,7 @@
     "start": 195,
     "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)",
     "expected": [],
-    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
     "outputPattern": "^今日の運勢は ?(大吉|中吉|小吉)$",
     "pauseAt": 236,
     "note": "いちばん下の print を print(\"今日の運勢は\" + kekka) にしよう。「今日の運勢は大吉」のように出れば OK（くじは動画とちがってもよい）",
@@ -2568,7 +2568,7 @@
     "challenge": true,
     "code": "import random\nte = [\"グー\", \"チョキ\", \"パー\"]\nprint(random.choice(te))",
     "expected": [],
-    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*te\\s*\\))",
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*te\\s*\\))",
     "outputPattern": "^(グー|チョキ|パー)$",
     "note": "import random と te = [\"グー\", \"チョキ\", \"パー\"] を書いて、じゃんけんの手をランダムに出そう",
     "answerNote": "kekka = random.choice(te) と print(kekka) の2行でもいいよ"
@@ -2580,7 +2580,7 @@
     "challenge": true,
     "code": "import random\noyatsu = [\"ケーキ\", \"プリン\", \"ゼリー\"]\nkekka = random.choice(oyatsu)\nprint(\"きょうのおやつは\" + kekka)",
     "expected": [],
-    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*oyatsu\\s*\\))",
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.choice\\(\\s*oyatsu\\s*\\))",
     "outputPattern": "^きょうのおやつは ?(ケーキ|プリン|ゼリー)$",
     "note": "oyatsu = [\"ケーキ\", \"プリン\", \"ゼリー\"] から1つ選んで、「きょうのおやつはプリン」のように出そう",
     "answerNote": "選んだおやつを kekka に入れて、\"きょうのおやつは\" + kekka でつなぐ",
@@ -2601,7 +2601,7 @@
     "inputs": [
      "ゆい"
     ],
-    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*input\\()(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "mustMatch": "^(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*input\\()(?=[\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
     "outputPattern": "^ゆい ?さんの運勢は ?(大吉|中吉|小吉)$",
     "note": "名前を聞いて、その人の運勢を出そう。「ゆい」と入れて「ゆいさんの運勢は大吉」のように出れば OK",
     "answerNote": "namae = input(\"名前は？\") で名前を聞いて、namae + \"さんの運勢は\" + kekka でつなぐ"
