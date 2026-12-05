@@ -61,6 +61,16 @@ export function friendlyError(err: PyError): string {
     // sum のリストの数を " " でかこんだとき（ステップ24）。下の「数も " " でかこもう」とは逆なので、先に見る
     if (sumQuoted(err)) return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
     if (sumOutside(err)) return `${where}：リストの外に数があるよ。数は [ ] の中に書こう`
+    // random.randint(6) のように、数を1つだけ書いたとき（ステップ26の動画と同じ説明）
+    if (message.includes('missing 1 required positional argument') && /\brandint\s*\(/.test(err.trace))
+      return `${where}：randint の ( ) には、数を2つ書こう（れい：random.randint(1, 6)）`
+    // "あなたの番号は" + random.randint(1, 100) のように、文字と randint の数を + でつないだとき（ステップ26）
+    if (message.includes('can only concatenate str') && /\brandint\s*\(/.test(err.trace))
+      return `${where}：文字と、randint で作った数は、+ でつなげないよ。カンマで区切って、print("あなたの番号は", bango) のように書こう`
+    // "あなたの番号は" + bango のように、文字と数の名前を + でつないだとき（ステップ26）。名前は " " でかこむと名前の文字が出てしまうので、カンマを教える
+    const plusName = message.includes('can only concatenate str') ? err.trace.match(/["']\s*\+\s*([A-Za-z_]\w*)\s*\)/) : null
+    if (plusName)
+      return `${where}：文字と数は + でつなげないよ。カンマで区切って、print("…", ${plusName[1]}) のように書こう`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
