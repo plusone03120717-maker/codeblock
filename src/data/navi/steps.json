@@ -3008,7 +3008,7 @@
       "text": "pop は1行で書いて、つぎの行で print(kaisu) と書こう"
      },
      {
-      "match": "^(?![^\\n]*print)[^\\n]*kaisu\\.index\\(",
+      "match": "^\\s*kaisu\\.index\\(",
       "text": "index の答えは、print( ) で出そう"
      },
      {
@@ -3048,7 +3048,7 @@
     "answerNote": "print(sorted(tensu)) の1行でできるよ",
     "hints": [
      {
-      "match": "^(?![^\\n]*print)[^\\n]*\\bsorted\\(",
+      "match": "^\\s*sorted\\(",
       "text": "sorted は ならべた答えを出すだけ。print( ) の中に sorted(tensu) を書こう"
      },
      {
@@ -3057,7 +3057,7 @@
      },
      {
       "match": "\\w\\.sort(ed)?\\(",
-      "text": "sorted は sorted(kaisu) のように、かっこの中にリストを書こう"
+      "text": "sorted は sorted(tensu) のように、かっこの中にリストを書こう"
      }
     ]
    },
@@ -3101,8 +3101,12 @@
     "answerNote": "tensu.pop() で 64 を取り出して、つぎの行で print(tensu)",
     "hints": [
      {
-      "match": "(?<![\\s\\S])(?![\\s\\S]*print\\(\\s*tensu\\s*\\))",
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*print\\(\\s*tensu\\.pop\\()(?![\\s\\S]*print\\(\\s*tensu\\s*\\))",
       "text": "pop で取り出した数が出たよ。つぎの行で print(tensu) と書いて、リストを出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*print\\(\\s*tensu\\s*\\))",
+      "text": "pop のつぎの行で print(tensu) と書いて、リストを出そう"
      },
      {
       "match": "\\.pop\\(\\s*\\d",
