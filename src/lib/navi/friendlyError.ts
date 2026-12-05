@@ -7,6 +7,14 @@ export type PyError = {
   trace: string
 }
 
+// sum のリストの数を " " でかこんだとき（ステップ24）。sum(x) + "円" のように + で文字をつないだ行は、ふつうの「文字と数」のまちがい
+const sumQuoted = (err: PyError) =>
+  err.message.includes("unsupported operand type(s) for +: 'int' and 'str'") &&
+  /\bsum\s*\(/.test(err.trace) && !/\)\s*\+|\+\s*["']/.test(err.trace)
+// kaisu = [35, 42, 28, 50], 45 のように、数をリストの外に書いて sum したとき（ステップ24）
+const sumOutside = (err: PyError) =>
+  err.message.includes("unsupported operand type(s) for +: 'int' and 'list'") && /\bsum\s*\(/.test(err.trace)
+
 export function friendlyError(err: PyError): string {
   const { type, message } = err
   const where = err.line ? `${err.line}行目` : 'どこか'
@@ -45,8 +53,8 @@ export function friendlyError(err: PyError): string {
   }
   if (type === 'TypeError') {
     // sum のリストの数を " " でかこんだとき（ステップ24）。下の「数も " " でかこもう」とは逆なので、先に見る
-    if (message.includes("unsupported operand type(s) for +: 'int' and 'str'") && /\bsum\s*\(/.test(err.trace))
-      return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
+    if (sumQuoted(err)) return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
+    if (sumOutside(err)) return `${where}：リストの外に数があるよ。数は [ ] の中に書こう`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
@@ -84,7 +92,7 @@ export function errorKind(err: PyError): string {
   }
   if (type === 'NameError') return 'name'
   if (type === 'TypeError') {
-    if (message.includes("unsupported operand type(s) for +: 'int' and 'str'") && /\bsum\s*\(/.test(err.trace)) return 'numQuote'
+    if (sumQuoted(err)) return 'numQuote'
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")) return 'concat'
     if (message.includes("can't multiply sequence") || (message.includes('unsupported operand') && message.includes("'str'"))) return 'strCalc'
     return 'type'
