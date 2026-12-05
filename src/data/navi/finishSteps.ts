@@ -198,6 +198,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-26",
+    "unitNumber": 31,
+    "subNumber": 26,
+    "title": "ステップ26の仕上げ",
+    "description": "random.randint で、ランダムな数を作ろう",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-28",
     "unitNumber": 31,
     "subNumber": 28,
@@ -5630,6 +5638,93 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-26": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "出ない数",
+      "description": "このコードを実行したとき、出ることがない数はどれ？",
+      "codeToRead": "import random\nsaikoro = random.randint(1, 6)\nprint(saikoro)",
+      "choices": [
+        "1",
+        "6",
+        "7"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "7",
+      "hint": "randint(1, 6) は、1 から 6 のどれかだよ",
+      "explanation": "randint(1, 6) は、1 から 6 までのどれか。両はしの 1 と 6 も出るけれど、7 は出ないよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "両はしが同じ数",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "import random\nprint(random.randint(5, 5))",
+      "choices": [
+        "5",
+        "0 から 5 のどれか",
+        "エラーになる"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "5",
+      "hint": "いちばん小さい数も、いちばん大きい数も 5 だね",
+      "explanation": "randint(5, 5) は、5 から 5 までのどれか。5 しかないので、何回実行しても 5 だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "エラーを直そう",
+      "description": "実行したら「TypeError: Random.randint() missing 1 required positional argument: 'b'」と出た。どう直す？",
+      "codeToRead": "import random\nsaikoro = random.randint(6)\nprint(saikoro)",
+      "choices": [
+        "random.randint[6] にする",
+        "random.randint(1, 6) にする",
+        "import random を消す"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "random.randint(1, 6) にする",
+      "hint": "randint の ( ) の中には、数がいくつ要るかな？",
+      "explanation": "randint には、いちばん小さい数と、いちばん大きい数の2つが要るよ。random.randint(1, 6) と書こう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "サイコロ2つの合計",
+      "description": "サイコロを2つふって、2つの目の合計を出したい。正しいコードはどれ？",
+      "codeToRead": "import random\nsai1 = random.randint(1, 6)\nsai2 = random.randint(1, 6)",
+      "choices": [
+        "print(sai1, sai2)",
+        "print(random.randint(2, 12))",
+        "print(sai1 + sai2)"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "print(sai1 + sai2)",
+      "hint": "サイコロは1つずつふって、2つの目を足すよ",
+      "explanation": "sai1 と sai2 を + で足すと、2 から 12 のどれかになるよ。print(sai1, sai2) は2つの目がならぶだけで、足し算はしないよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "type": "quiz",
+      "title": "くじびきの番号",
+      "description": "「あなたの番号は 37」のように出したい。bango = random.randint(1, 100) のつぎの行に書くのはどれ？",
+      "codeToRead": "import random\nbango = random.randint(1, 100)",
+      "choices": [
+        "print(\"あなたの番号は\" + bango)",
+        "print(\"あなたの番号は\", bango)",
+        "print(\"あなたの番号は\", \"bango\")"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "print(\"あなたの番号は\", bango)",
+      "hint": "文字と数をならべるときは、+ とカンマのどっち？",
+      "explanation": "カンマで区切ると、文字と数をならべて出せるよ。+ でつなぐとエラーになり、\"bango\" と書くと bango という文字が出てしまうよ。",
+      "availableBlocks": []
+    }
+  ],
   "31-28": [
     {
       "id": 1,
@@ -8591,6 +8686,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "kaisu = [35, 42, 28, 50]\nkaisu.append(45)\nprint(kaisu)  # [35, 42, 28, 50, 45]"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-26",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・正しいコードをえらぶ問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "import random\nsaikoro = random.randint(1, 6)\nprint(\"サイコロの目は\", saikoro)"
         }
       }
     ]

@@ -3152,26 +3152,201 @@
   "fileName": "step26.py",
   "sections": [
    {
-    "title": "randint でランダムな数",
-    "start": 78,
-    "code": "import random\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\nprint(suji1)",
+    "title": "randint でサイコロの数を作る",
+    "start": 52,
+    "code": "import random\n\nsaikoro = random.randint(1, 6)\nprint(saikoro)",
     "expected": [],
-    "mustUse": [
-     "random.randint(1, 100)"
-    ],
-    "note": "ランダムなので、1〜100のどれかの数が出れば合格。変数名 suji1・suji2 は推測（字幕は「数字1」「数字2」）"
+    "outputPattern": "^(サイコロの目は )?[1-6]$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))",
+    "pauseAt": 147,
+    "note": "random.randint(1, 6) で、1 から 6 のどれかの数を作ろう。ランダムなので、何回か実行してみよう。1 から 6 のどれかが出れば OK",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "randint\\(\\s*\\d+\\s*\\)",
+      "text": "randint の ( ) には、いちばん小さい数と、いちばん大きい数の2つを、カンマで区切って書こう"
+     },
+     {
+      "match": "(?<![.\\w])randint\\(",
+      "text": "random.randint( ) のように、random と . をつけて書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))",
+      "text": "saikoro = random.randint(1, 6) と書こう"
+     },
+     {
+      "match": "print\\(\\s*[\\\"']saikoro[\\\"']\\s*\\)",
+      "text": "saikoro は名前なので、\" \" なしで print(saikoro) と書こう"
+     }
+    ]
+   },
+   {
+    "title": "カンマで出す・1 から 100 の数を2つ",
+    "start": 148,
+    "code": "import random\n\nsaikoro = random.randint(1, 6)\nprint(\"サイコロの目は\", saikoro)\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\nprint(suji1, suji2)",
+    "expected": [],
+    "outputPattern": "^([1-9]\\d?|100) ([1-9]\\d?|100)$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))(?=[\\s\\S]*print\\(\\s*[\\\"']サイコロの目は[\\\"']\\s*,\\s*saikoro\\s*\\))(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\)[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\))",
+    "pauseAt": 233,
+    "note": "print(\"サイコロの目は\", saikoro) にして、suji1・suji2 に 1 から 100 の数を作ろう。「サイコロの目は」の行と、2つの数の行が出れば OK",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "[\\\"']\\s*\\+\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "文字と数は + でつなげないよ。カンマで区切って、print(\"サイコロの目は\", saikoro) のように書こう"
+     },
+     {
+      "match": "randint\\(\\s*\\d+\\s*\\)",
+      "text": "randint の ( ) には、いちばん小さい数と、いちばん大きい数の2つを、カンマで区切って書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*[\\\"']サイコロの目は[\\\"']\\s*,\\s*saikoro)",
+      "text": "print(saikoro) の行を、print(\"サイコロの目は\", saikoro) にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\)[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\))",
+      "text": "suji1 と suji2 は、どちらも random.randint(1, 100) で作ろう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*print\\(\\s*suji1\\s*,\\s*suji2\\s*\\))",
+      "text": "print(suji1, suji2) で、2つの数をならべて出そう"
+     }
+    ]
+   },
+   {
+    "title": "できたら⭐ randint の数を1つにしてみる",
+    "start": 234,
+    "code": "import random\n\nsaikoro = random.randint(6)\nprint(\"サイコロの目は\", saikoro)\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\nprint(suji1, suji2)",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "random.randint(1, 6) を random.randint(6) に書きかえて実行すると、TypeError。たしかめたら、もとにもどそう"
+   },
+   {
+    "title": "チャレンジ① 1から10の数",
+    "start": 279,
+    "pauseAt": 336,
+    "challenge": true,
+    "code": "import random\n\nkazu = random.randint(1, 10)\nprint(kazu)",
+    "expected": [],
+    "mustMatch": "random\\.randint\\(\\s*1\\s*,\\s*10\\s*\\)",
+    "outputPattern": "^(\\D*\\s)?([1-9]|10)$",
+    "note": "1 から 10 までの数を、ランダムに1つ出そう。1 から 10 のどれかが出れば OK",
+    "answerNote": "random.randint(1, 10)。print(random.randint(1, 10)) の1行でもいいよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "randint\\(\\s*\\d+\\s*\\)",
+      "text": "randint の ( ) には、いちばん小さい数と、いちばん大きい数の2つを、カンマで区切って書こう"
+     },
+     {
+      "match": "(?<![.\\w])randint\\(",
+      "text": "random.randint( ) のように、random と . をつけて書こう"
+     },
+     {
+      "match": "randint\\(\\s*0\\s*,",
+      "text": "0 は出なくていいよ。1 から 10 なので randint(1, 10)"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② サイコロ2つの合計",
+    "start": 292,
+    "pauseAt": 336,
+    "challenge": true,
+    "code": "import random\n\nsai1 = random.randint(1, 6)\nsai2 = random.randint(1, 6)\nprint(sai1 + sai2)",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\)[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))(?=[\\s\\S]*\\+)",
+    "outputPattern": "^(\\D*\\s)?([2-9]|1[0-2])$",
+    "note": "サイコロを2つふって、2つの目の合計を出そう。2 から 12 のどれかが出れば OK",
+    "answerNote": "randint(1, 6) を2回使って、2つの数を + で足すよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "random\\.randint\\(\\s*\\d+\\s*,\\s*12\\s*\\)",
+      "text": "サイコロは1つずつふるよ。randint(1, 6) を2回使って、+ で足そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\+)",
+      "text": "2つの目を + で足してから、print で出そう"
+     },
+     {
+      "match": "randint\\(\\s*\\d+\\s*\\)",
+      "text": "randint の ( ) には、いちばん小さい数と、いちばん大きい数の2つを、カンマで区切って書こう"
+     },
+     {
+      "match": "(?<![.\\w])randint\\(",
+      "text": "random.randint( ) のように、random と . をつけて書こう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ くじびきの番号",
+    "start": 305,
+    "pauseAt": 336,
+    "challenge": true,
+    "code": "import random\n\nbango = random.randint(1, 100)\nprint(\"あなたの番号は\", bango)",
+    "expected": [],
+    "mustMatch": "random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\)",
+    "outputPattern": "^あなたの番号は\\s*([1-9]\\d?|100)$",
+    "note": "「あなたの番号は」のあとに、1 から 100 の数を出そう。「あなたの番号は 37」のように出れば OK",
+    "answerNote": "print(\"あなたの番号は\", bango) のように、カンマで区切ると、文字と数をならべて出せるよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "[\\\"']\\s*\\+\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "文字と数は + でつなげないよ。カンマで区切って、print(\"あなたの番号は\", bango) のように書こう"
+     },
+     {
+      "match": "randint\\(\\s*\\d+\\s*\\)",
+      "text": "randint の ( ) には、いちばん小さい数と、いちばん大きい数の2つを、カンマで区切って書こう"
+     },
+     {
+      "match": "(?<![.\\w])randint\\(",
+      "text": "random.randint( ) のように、random と . をつけて書こう"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#12",
-   "id": "YwO1IyAnFgQ",
-   "length": 204,
-   "end": 204
+   "no": "㉖",
+   "id": "3xEdksyueSE",
+   "length": 378,
+   "end": 371
   },
   "learn": [
-   "random.randint(1, 100) で、1〜100のランダムな数が作れる"
+   "import random のあと、random.randint(1, 6) で 1 から 6 のどれかの数が作れる",
+   "( ) の中は「いちばん小さい数, いちばん大きい数」。両はしの数も出る（0 や 7 は出ない）",
+   "print(\"サイコロの目は\", saikoro) のように、カンマで文字と数をならべて出す",
+   "randint の ( ) の中の数は2つ。1つだけだとエラーになる"
   ],
-  "codeblock": []
+  "codeblock": [
+   "31-26"
+  ],
+  "review": {
+   "question": "random.randint(1, 6) で、出ることがない数は？",
+   "choices": [
+    "1",
+    "6",
+    "7"
+   ],
+   "answer": 2
+  }
  },
  {
   "step": 27,

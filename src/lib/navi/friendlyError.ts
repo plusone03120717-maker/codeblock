@@ -55,12 +55,25 @@ export function friendlyError(err: PyError): string {
       const box = err.trace.match(new RegExp(`\\b${name[1]}\\s*\\(\\s*([A-Za-z_]\\w*)?`))
       if (box) return `${where}：${name[1]} は、リストの名前のあとに . をつけて書こう（れい：${box[1] ?? 'kaisu'}.${name[1]}( )）`
     }
+    // randint(1, 6) のように、random. をつけずに書いたとき（ステップ26）。名前のあとに ( があるときだけ
+    if (name && ['randint', 'choice'].includes(name[1]) && new RegExp(`\\b${name[1]}\\s*\\(`).test(err.trace))
+      return `${where}：${name[1]} は、random.${name[1]}( ) のように、random と . をつけて書こう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
     // sum のリストの数を " " でかこんだとき（ステップ24）。下の「数も " " でかこもう」とは逆なので、先に見る
     if (sumQuoted(err)) return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
     if (sumOutside(err)) return `${where}：リストの外に数があるよ。数は [ ] の中に書こう`
+    // random.randint(6) のように、数を1つだけ書いたとき（ステップ26の動画と同じ説明）
+    if (/randint\(\) missing \d required positional argument/.test(message))
+      return `${where}：randint の ( ) には、数を2つ書こう（れい：random.randint(1, 6)）`
+    // print("あなたの番号は" + bango) のように、print の中で文字と数の名前や randint を + でつないだとき（ステップ26）。
+    // input の中（ステップ27）はカンマが使えないので、print のときだけ。ステップ9 の str( ) の場面は print("…" + str(x)) でエラーにならない
+    const plusName = message.includes('can only concatenate str')
+      ? err.trace.match(/print\(\s*(["'][^"'\n]*["'])\s*\+\s*([A-Za-z_][\w.]*(?:\([^()\n]*\))?)\s*\)/)
+      : null
+    if (plusName)
+      return `${where}：文字と数は + でつなげないよ。カンマで区切って、print(${plusName[1]}, ${plusName[2]}) のように書こう`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
