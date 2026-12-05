@@ -4649,7 +4649,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "prefixCode": "tweet = \"あしたはえんそくだよ\"",
       "rules": [
         {
-          "requiresPattern": ">=\s*10",
+          "requiresPattern": ">=\\s*10",
           "message": "10文字以上は >= 10 と書くよ！"
         },
         {
