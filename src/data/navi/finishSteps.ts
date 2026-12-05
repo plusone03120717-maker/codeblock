@@ -158,6 +158,22 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-21",
+    "unitNumber": 31,
+    "subNumber": 21,
+    "title": "ステップ21の仕上げ",
+    "description": "リストを作って、番号で取り出そう",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-22",
+    "unitNumber": 31,
+    "subNumber": 22,
+    "title": "ステップ22の仕上げ",
+    "description": "random.choice で、リストからランダムに選ぼう",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-23",
     "unitNumber": 31,
     "subNumber": 23,
@@ -4661,6 +4677,415 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-21": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "番号はゼロから",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nprint(lunch[1])",
+      "choices": [
+        "ラーメン",
+        "カレー",
+        "ハンバーガー"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "カレー",
+      "hint": "番号は 0 から数えるよ。ラーメンが 0 なら、1 は？",
+      "explanation": "番号はゼロから。ラーメンが 0、カレーが 1、ハンバーガーが 2、うどんが 3。だから lunch[1] は「カレー」だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "ない番号",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "iro = [\"あか\", \"あお\", \"きいろ\"]\nprint(iro[3])",
+      "choices": [
+        "きいろ",
+        "あか",
+        "エラーになる"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "エラーになる",
+      "hint": "iro は 3つ。番号は いくつまで あるかな？",
+      "explanation": "3つのリストの番号は 0・1・2 まで。3番は ないので、IndexError（インデックスエラー）になるよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "まちがいを直そう",
+      "description": "3つのメニューが出るはずなのに、2つしか出ない。どう直す？",
+      "codeToRead": "lunch = [\"ラーメン\" \"カレー\", \"うどん\"]\nprint(lunch)",
+      "choices": [
+        "\"ラーメン\" のあとに カンマ（,）を書く",
+        "かくかっこを ( ) にする",
+        "print を 2回 書く"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "\"ラーメン\" のあとに カンマ（,）を書く",
+      "hint": "データとデータのあいだには、何が必要だったかな？",
+      "explanation": "カンマがないと、\"ラーメン\" と \"カレー\" がくっついて「ラーメンカレー」という1つのデータになる。出るのは ['ラーメンカレー', 'うどん'] の2つ。カンマで区切ろう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "「うどん」を取り出そう",
+      "description": "lunch から「うどん」だけを表示しよう！（lunch には [\"ラーメン\", \"カレー\", \"うどん\"] が入っているよ）",
+      "expectedOutput": "うどん",
+      "correctCode": "print(lunch[2])",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "lunch",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b3",
+          "text": "[",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "2",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b5",
+          "text": "]",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b7",
+          "text": "3",
+          "type": "number",
+          "color": "bg-yellow-100"
+        }
+      ],
+      "prefixCode": "lunch = [\"ラーメン\", \"カレー\", \"うどん\"]"
+    },
+    {
+      "id": 5,
+      "title": "リストを作ろう",
+      "description": "iro に「あか」「あお」「きいろ」の3つを入れたリストを作って、表示しよう！",
+      "expectedOutput": "['あか', 'あお', 'きいろ']",
+      "correctCode": "iro = [\"あか\", \"あお\", \"きいろ\"]\nprint(iro)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "iro",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b1",
+          "text": "=",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b2",
+          "text": "[",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b3",
+          "text": "\"あか\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b4",
+          "text": ",",
+          "type": "comma",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b5",
+          "text": "\"あお\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b6",
+          "text": "\"きいろ\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b7",
+          "text": "]",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl8",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "b9",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b10",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b11",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "["
+          ],
+          "message": "リストは かくかっこ [ ] で作るよ！"
+        }
+      ]
+    }
+  ],
+  "31-22": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "import をわすれると",
+      "description": "このコードを実行すると、どうなる？",
+      "codeToRead": "omikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(kekka)",
+      "choices": [
+        "大吉・中吉・小吉 のどれかが出る",
+        "エラー（NameError）になる",
+        "何も出ない"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "エラー（NameError）になる",
+      "hint": "いちばん上に、何か足りない行はないかな？",
+      "explanation": "import random がないので、パソコンは random という名前を知らない。だから NameError になるよ。いちばん上に import random を書こう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "出ることがないのは？",
+      "description": "このコードを何回も実行したとき、ぜったいに出ないのはどれ？",
+      "codeToRead": "import random\nte = [\"グー\", \"チョキ\", \"パー\"]\nprint(random.choice(te))",
+      "choices": [
+        "グー",
+        "パー",
+        "大吉"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "大吉",
+      "hint": "random.choice は、かっこの中のリストから選ぶよ",
+      "explanation": "random.choice(te) は、te のリスト（グー・チョキ・パー）の中から1つ選ぶ。リストにない「大吉」は出ないよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "何回も実行すると",
+      "description": "おみくじアプリを3回実行したら、3回とも「大吉」だった。どういうこと？",
+      "codeToRead": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)",
+      "choices": [
+        "コードがまちがっている",
+        "ランダムだから、同じものが続くこともある",
+        "パソコンがこわれた"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "ランダムだから、同じものが続くこともある",
+      "hint": "ランダムは「なにが出るか決まっていない」こと。続けて同じものが出ることは？",
+      "explanation": "実行するたびにパソコンが選びなおすので、同じくじが続けて出ることもある。それもランダムだからだよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "運勢を出そう",
+      "description": "kekka には「大吉」が入っているよ。「今日の運勢は大吉」と表示しよう！",
+      "expectedOutput": "今日の運勢は大吉",
+      "correctCode": "print(\"今日の運勢は\" + kekka)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "\"今日の運勢は\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b3",
+          "text": "+",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b4",
+          "text": "kekka",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b5",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": "\"大吉\"",
+          "type": "string",
+          "color": "bg-green-200"
+        }
+      ],
+      "prefixCode": "kekka = \"大吉\"",
+      "rules": [
+        {
+          "requires": [
+            "kekka"
+          ],
+          "message": "箱の kekka を使って、+ でつなごう！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "ぜんぶ大吉のおみくじ",
+      "description": "くじが ぜんぶ 大吉の おみくじだよ（omikuji = [\"大吉\", \"大吉\", \"大吉\"]）。だから、どれが選ばれても大吉。random.choice で1つ選んで kekka に入れ、表示しよう！",
+      "expectedOutput": "大吉",
+      "correctCode": "kekka = random.choice(omikuji)\nprint(kekka)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "kekka",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b1",
+          "text": "=",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b2",
+          "text": "random",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b3",
+          "text": ".",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "choice",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b5",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": "omikuji",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b7",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl8",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "b9",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b10",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b11",
+          "text": "kekka",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b12",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        }
+      ],
+      "prefixCode": "import random\nomikuji = [\"大吉\", \"大吉\", \"大吉\"]",
+      "rules": [
+        {
+          "requires": [
+            "random.choice"
+          ],
+          "message": "random.choice( ) で選ぼう！"
+        }
+      ]
+    }
+  ],
   "31-23": [
     {
       "id": 1,
@@ -7929,6 +8354,38 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "if len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelse:\n    print(tweet)\nprint(len(tweet))  # if の外は いつでも 動く"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-21",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "lunch = [\"ラーメン\", \"カレー\", \"うどん\"]\nprint(lunch[0])  # 番号は 0 から"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-22",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "import random\nkekka = random.choice([\"大吉\", \"中吉\", \"小吉\"])\nprint(kekka)  # 実行するたびにかわる"
         }
       }
     ]
