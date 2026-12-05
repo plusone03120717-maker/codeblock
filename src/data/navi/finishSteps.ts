@@ -4413,8 +4413,8 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 4,
       "title": "or で 返事",
-      "description": "tweet が「ねてる」または「ねむい」なら「おやすみ」、でなければ tweet をそのまま表示しよう！（tweet には「ねむい」が入っているよ）",
-      "expectedOutput": "おやすみ",
+      "description": "tweet が「ねてる」または「ねむい」なら「おやすみ」、でなければ tweet をそのまま表示しよう！（tweet には「おなかすいた」が入っているよ）",
+      "expectedOutput": "おなかすいた",
       "correctCode": "if tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)",
       "availableBlocks": [
         {
@@ -4508,7 +4508,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "color": "bg-blue-200"
         }
       ],
-      "prefixCode": "tweet = \"ねむい\"",
+      "prefixCode": "tweet = \"おなかすいた\"",
       "rules": [
         {
           "requires": [
@@ -4521,6 +4521,12 @@ export const finishStepMissions: Record<string, Mission[]> = {
             "and"
           ],
           "message": "どちらか1つで動くのは or だよ！"
+        },
+        {
+          "requires": [
+            "else"
+          ],
+          "message": "どちらでもないときは else で tweet を出そう！"
         }
       ]
     },
@@ -4643,10 +4649,14 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "prefixCode": "tweet = \"あしたはえんそくだよ\"",
       "rules": [
         {
+          "requiresPattern": ">=\s*10",
+          "message": "10文字以上は >= 10 と書くよ！"
+        },
+        {
           "requires": [
-            ">="
+            "else"
           ],
-          "message": "10文字ちょうども入れるには >= を使うよ！"
+          "message": "短いときは else で tweet をそのまま出そう！"
         }
       ]
     }

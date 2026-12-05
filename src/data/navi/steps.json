@@ -2265,7 +2265,7 @@
     "start": 131,
     "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelse:\n    print(tweet)",
     "expected": [],
-    "mustMatch": "\\nelif\\s+tweet\\s*==\\s*[\\\"']ねてる[\\\"']\\s+or\\s+tweet\\s*==\\s*[\\\"']ねむい[\\\"']\\s*:\\s*\\n[ \\t]+print\\(",
+    "mustMatch": "\\nelif\\s+tweet\\s*==\\s*[\\\"'](ねてる|ねむい)[\\\"']\\s+or\\s+tweet\\s*==\\s*[\\\"'](ねてる|ねむい)[\\\"']\\s*:\\s*\\n[ \\t]+print\\(",
     "outputPattern": "^おやすみ$",
     "inputs": [
      "ねむい"
@@ -2307,7 +2307,7 @@
     "code": "tweet = input(\"今どうしてる？\")\nif len(tweet) >= 10:\n    print(tweet[:6] + \"...\")\nelif tweet == \"ねてる\" or tweet == \"ねむい\":\n    print(\"おやすみ\")\nelif tweet == \"おなかすいた\":\n    print(\"なに食べる？\")\nelse:\n    print(tweet)\nprint(\"文字数は\", len(tweet))",
     "expected": [],
     "mustMatch": "^\\s*elif\\s+tweet\\s*==\\s*[\\\"']おなかすいた[\\\"']\\s*:",
-    "outputPattern": "^なに食べる？$",
+    "outputPattern": "^なに食べる[？?]$",
     "inputs": [
      "おなかすいた"
     ],

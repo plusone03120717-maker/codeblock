@@ -222,7 +222,14 @@ export function StudyClient({ step: stepNo }: { step: number }) {
     }
     setLastRun({ error: r.error ? friendlyError(r.error) : undefined, output: r.output })
     // チャレンジのファイルを動かしたときは、そのファイルのコードだけで見る（上のファイルの書き方で合格にしない）
-    const code = r.file && isChallengeFile(r.file) ? (p.files[r.file] ?? '') : Object.values(p.files).join('\n')
+    // メインのファイルのときは、チャレンジのファイルをつながない（きょうのコードが入ったチャレンジのファイルで elif の数がふえ、③が合格になるのを防ぐ・ステップ20）
+    const code =
+      r.file && isChallengeFile(r.file)
+        ? (p.files[r.file] ?? '')
+        : Object.entries(p.files)
+            .filter(([n]) => !isChallengeFile(n))
+            .map(([, c]) => c)
+            .join('\n')
     // challengeN.py を動かしたときは、N番目のチャレンジだけを見る（チャレンジ①のコードで、自由なチャレンジ③まで合格にしない・2026-10-27）
     const fileNo = Number(r.file?.match(/^challenge(\d+)\.py$/)?.[1] ?? 0)
     const ownChallenge = fileNo > 0 ? step.sections.map((s, i) => (s.challenge ? i : -1)).filter((i) => i >= 0)[fileNo - 1] : undefined
