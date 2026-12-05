@@ -3355,61 +3355,230 @@
   "fileName": "step27.py",
   "sections": [
    {
-    "title": "合計と質問（str でそろえる）",
-    "start": 204,
-    "code": "goukei = suji1 + suji2\nkotae = input(str(suji1) + \"+\" + str(suji2) + \"はいくつ？\")",
+    "title": "問題を出して、答えを聞く",
+    "start": 45,
+    "code": "import random\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\ngoukei = suji1 + suji2\nmondai = str(suji1) + \"たす\" + str(suji2) + \"は？\"\nkotae = input(mondai)\nif kotae == goukei:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", goukei)",
     "expected": [],
-    "inputs": [
-     "10"
-    ],
-    "mustUse": [
-     "str(suji1)"
-    ],
-    "note": "print(suji1) の行は消す。動画ではまず str( ) なしで書いてエラーを見せる（4:32）。「○+○はいくつ？」と聞かれて、エラーが出なければ合格。質問の形は推測"
+    "outputPattern": "^(正解[！!]?|ざんねん[。、]?\\s*答えは\\s*-?\\d+)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,)(?<![\\s\\S])(?=[\\s\\S]*goukei\\s*=\\s*suji1\\s*\\+\\s*suji2)(?=[\\s\\S]*str\\(\\s*suji1\\s*\\)\\s*\\+)(?=[\\s\\S]*\\+\\s*str\\(\\s*suji2\\s*\\))(?=[\\s\\S]*input\\(\\s*mondai\\s*\\))(?=[\\s\\S]*^\\s*if\\s+(?:kotae\\s*==\\s*goukei|goukei\\s*==\\s*kotae)\\s*:)(?=[\\s\\S]*^\\s*else\\s*:)",
+    "pauseAt": 159,
+    "note": "goukei で答えを計算して、mondai に問題の文を作り、input(mondai) で聞こう。if と else で、正解か調べるよ。合っている答えを入れても「ざんねん。答えは 〇」と出たら、ここまでは OK（つぎの見出しで直すよ）",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*goukei\\s*=\\s*suji1\\s*\\+\\s*suji2)",
+      "text": "答えを先に計算しておこう。goukei = suji1 + suji2 と書こう"
+     },
+     {
+      "match": "mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,",
+      "text": "問題の文は、str( ) と + でつないで、1つの文字にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*str\\(\\s*suji1\\s*\\)[\\s\\S]*str\\(\\s*suji2\\s*\\))",
+      "text": "問題の文は、数を str( ) で文字にしてから + でつなごう（str(suji1) + \"たす\" + str(suji2) + \"は？\"）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*input\\(\\s*mondai\\s*\\))",
+      "text": "kotae = input(mondai) で、問題を出して答えを聞こう"
+     },
+     {
+      "match": "^\\s*if\\s+[^=\\n]*[^=!<>]=[^=][^\\n]*:",
+      "text": "くらべるときは = を2つ（==）書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*if\\s+(?:kotae\\s*==\\s*goukei|goukei\\s*==\\s*kotae)\\s*:)",
+      "text": "if kotae == goukei: と書いて、答えが合っているか調べよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*else\\s*:)",
+      "text": "else: は字下げをやめて、いちばん左に書こう"
+     }
+    ]
    },
    {
-    "title": "if で正解・不正解",
-    "start": 311,
-    "code": "if goukei == kotae:\n    print(\"正解です\")\nelse:\n    print(\"不正解です\")",
-    "expected": [
-     "不正解です"
-    ],
-    "inputs": [
-     "10"
-    ],
-    "mustUse": [
-     "if goukei == kotae:"
-    ],
-    "note": "動画のとおり、正しい答えを入れても「不正解です」になる（kotae が文字のままだから）"
+    "title": "int で数にしてくらべる",
+    "start": 160,
+    "code": "import random\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\ngoukei = suji1 + suji2\nmondai = str(suji1) + \"たす\" + str(suji2) + \"は？\"\nkotae = int(input(mondai))\nif kotae == goukei:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", goukei)",
+    "expected": [],
+    "outputPattern": "^(正解[！!]?|ざんねん[。、]?\\s*答えは\\s*-?\\d+)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,)(?<![\\s\\S])(?=[\\s\\S]*goukei\\s*=\\s*suji1\\s*\\+\\s*suji2)(?=[\\s\\S]*int\\(\\s*input\\(\\s*mondai\\s*\\)\\s*\\))(?=[\\s\\S]*^\\s*if\\s+(?:kotae\\s*==\\s*goukei|goukei\\s*==\\s*kotae)\\s*:)",
+    "pauseAt": 232,
+    "note": "kotae = int(input(mondai)) にして、正しい答えを入れよう。「正解！」が出たら、わざとまちがえて「ざんねん。答えは 〇」も見てみよう",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*int\\(\\s*input\\()",
+      "text": "input の答えは文字だよ。int(input(mondai)) のように、int( ) で数にしよう"
+     },
+     {
+      "match": "^\\s*if\\s+[^=\\n]*[^=!<>]=[^=][^\\n]*:",
+      "text": "くらべるときは = を2つ（==）書こう"
+     },
+     {
+      "match": "int\\(\\s*input\\(\\s*mondai\\s*\\)\\s*(?!\\))",
+      "text": "int( の かっこを閉じよう。いちばんうしろに ) をもう1つ"
+     }
+    ]
    },
    {
-    "title": "int( ) で答えを数に",
-    "start": 400,
-    "code": "kotae = int(input(str(suji1) + \"+\" + str(suji2) + \"はいくつ？\"))",
-    "expected": [
-     "正解です"
-    ],
-    "mustUse": [
-     "int(input("
-    ],
-    "note": "kotae の行をこの1行に書きかえる。問題の数はランダムなので inputs は決められない。正しい答えを入れて「正解です」が出れば合格"
+    "title": "できたら⭐ 答えに文字を入れてみる",
+    "start": 233,
+    "code": "import random\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\ngoukei = suji1 + suji2\nmondai = str(suji1) + \"たす\" + str(suji2) + \"は？\"\nkotae = int(input(mondai))\nif kotae == goukei:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", goukei)",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "実行して、答えに「わからない」のような数ではない文字を入れると、ValueError。int( ) は数ではない文字を数にできないよ"
+   },
+   {
+    "title": "チャレンジ① ひき算アプリ",
+    "start": 289,
+    "pauseAt": 343,
+    "challenge": true,
+    "code": "import random\n\nsuji1 = random.randint(10, 20)\nsuji2 = random.randint(1, 10)\nseikai = suji1 - suji2\nmondai = str(suji1) + \"ひく\" + str(suji2) + \"は？\"\nkotae = int(input(mondai))\nif kotae == seikai:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai)",
+    "expected": [],
+    "outputPattern": "^(正解[！!]?|ざんねん[。、]?\\s*答えは\\s*-?\\d+)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,)(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*suji1\\s*=\\s*random\\.randint\\(\\s*10\\s*,\\s*20\\s*\\))(?=[\\s\\S]*suji2\\s*=\\s*random\\.randint\\(\\s*1\\s*,\\s*10\\s*\\))(?=[\\s\\S]*suji1\\s*-\\s*suji2)(?=[\\s\\S]*ひく)(?=[\\s\\S]*int\\(\\s*input\\()",
+    "note": "suji1 は 10 から 20、suji2 は 1 から 10 にして、ひき算の問題を出そう。「正解！」か「ざんねん。答えは 〇」が出れば OK",
+    "answerNote": "答えがマイナスにならないように、大きいほうの suji1 から suji2 をひくよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*suji1\\s*-\\s*suji2)(?=[\\s\\S]*suji1\\s*\\+\\s*suji2)",
+      "text": "ひき算は - だよ。suji1 - suji2 にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*suji1\\s*=\\s*random\\.randint\\(\\s*10\\s*,\\s*20\\s*\\))",
+      "text": "suji1 は random.randint(10, 20)、suji2 は random.randint(1, 10) にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*suji2\\s*=\\s*random\\.randint\\(\\s*1\\s*,\\s*10\\s*\\))",
+      "text": "suji1 は random.randint(10, 20)、suji2 は random.randint(1, 10) にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*suji1\\s*-\\s*suji2)",
+      "text": "答えは suji1 - suji2 で計算しよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*ひく)",
+      "text": "問題の文は「〇ひく〇は？」にしよう"
+     },
+     {
+      "match": "mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,",
+      "text": "問題の文は、str( ) と + でつないで、1つの文字にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*int\\(\\s*input\\()",
+      "text": "input の答えは文字だよ。int(input(mondai)) のように、int( ) で数にしよう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② かけ算アプリ",
+    "start": 304,
+    "pauseAt": 343,
+    "challenge": true,
+    "code": "import random\n\nsuji1 = random.randint(1, 9)\nsuji2 = random.randint(1, 9)\nseikai = suji1 * suji2\nmondai = str(suji1) + \"かける\" + str(suji2) + \"は？\"\nkotae = int(input(mondai))\nif kotae == seikai:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai)",
+    "expected": [],
+    "outputPattern": "^(正解[！!]?|ざんねん[。、]?\\s*答えは\\s*-?\\d+)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,)(?=(?:[\\s\\S]*?randint\\(\\s*1\\s*,\\s*9\\s*\\)){2})(?=[\\s\\S]*\\w\\s*\\*\\s*\\w)(?=[\\s\\S]*かける)(?=[\\s\\S]*int\\(\\s*input\\()",
+    "note": "1 から 9 の数を2つ作って、かけ算の問題を出そう。「正解！」か「ざんねん。答えは 〇」が出れば OK",
+    "answerNote": "かけ算の記号は * （アスタリスク）。ステップ2 で習ったね",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "[×✕xX]\\s*suji|suji\\w*\\s*[×✕xX]\\b",
+      "text": "かけ算の記号は * （アスタリスク）だよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?:[\\s\\S]*?randint\\(\\s*1\\s*,\\s*9\\s*\\)){2})",
+      "text": "1 から 9 の数は random.randint(1, 9)。2つ作ろう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\w\\s*\\*\\s*\\w)",
+      "text": "答えは * でかけ算しよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*かける)",
+      "text": "問題の文は「〇かける〇は？」にしよう"
+     },
+     {
+      "match": "mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,",
+      "text": "問題の文は、str( ) と + でつないで、1つの文字にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*int\\(\\s*input\\()",
+      "text": "input の答えは文字だよ。int(input(mondai)) のように、int( ) で数にしよう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ 3つの数の足し算",
+    "start": 320,
+    "pauseAt": 343,
+    "challenge": true,
+    "code": "import random\n\nsuji1 = random.randint(1, 10)\nsuji2 = random.randint(1, 10)\nsuji3 = random.randint(1, 10)\ngoukei = suji1 + suji2 + suji3\nmondai = str(suji1) + \"たす\" + str(suji2) + \"たす\" + str(suji3) + \"は？\"\nkotae = int(input(mondai))\nif kotae == goukei:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", goukei)",
+    "expected": [],
+    "outputPattern": "^(正解[！!]?|ざんねん[。、]?\\s*答えは\\s*-?\\d+)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,)(?=(?:[\\s\\S]*?randint\\(\\s*1\\s*,\\s*10\\s*\\)){3})(?=(?:[\\s\\S]*?str\\(){3})(?=[\\s\\S]*int\\(\\s*input\\()(?=[\\s\\S]*^\\s*\\w+\\s*=\\s*\\w+\\s*\\+\\s*\\w+\\s*\\+\\s*\\w+\\s*$)",
+    "note": "1 から 10 の数を3つ作って、3つの数の足し算の問題を出そう。「正解！」か「ざんねん。答えは 〇」が出れば OK",
+    "answerNote": "数が3つなので、str( ) も3つ使うよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*import\\s+random\\b)",
+      "text": "いちばん上の行に import random を書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?:[\\s\\S]*?randint\\(\\s*1\\s*,\\s*10\\s*\\)){3})",
+      "text": "1 から 10 の数は random.randint(1, 10)。3つ作ろう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?:[\\s\\S]*?str\\(){3})",
+      "text": "3つの数を、それぞれ str( ) で文字にしてつなごう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*\\w+\\s*=\\s*\\w+\\s*\\+\\s*\\w+\\s*\\+\\s*\\w+\\s*$)",
+      "text": "答えは3つの数を全部足そう（goukei = suji1 + suji2 + suji3）"
+     },
+     {
+      "match": "mondai\\s*=\\s*[^\\n]*str\\([^()\\n]*\\)\\s*,",
+      "text": "問題の文は、str( ) と + でつないで、1つの文字にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*int\\(\\s*input\\()",
+      "text": "input の答えは文字だよ。int(input(mondai)) のように、int( ) で数にしよう"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#12",
-   "id": "YwO1IyAnFgQ",
-   "length": 225,
-   "end": 426,
-   "start": 201
+   "no": "㉗",
+   "id": "SpFiPas25Tk",
+   "length": 380,
+   "end": 374
   },
   "learn": [
-   "random.randint(1, 100) で、1〜100のランダムな数が作れる",
-   "数と文字を + でつなぐときは、str( ) で型をそろえる",
-   "input の答えは文字。int( ) で数にしないと、正しくても「不正解」になる",
-   "問題と答えのリストを同じ番号で使うと、なぞなぞアプリが作れる"
+   "input の答えは、数に見えても文字（文字の \"119\" と数の 119 はちがう）",
+   "int(input(mondai)) のように、int( ) で数にしてから == でくらべる",
+   "数を文字とつなぐときは str( ) で文字にする（str(suji1) + \"たす\"）",
+   "答えに数ではない文字を入れると、int( ) で数にできずに ValueError になる"
   ],
-  "codeblock": [],
-  "starter": "import random\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)"
+  "codeblock": [
+   "31-27"
+  ],
+  "starter": "import random\n\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)",
+  "review": {
+   "question": "kotae = input(\"答えは？\") で 119 と入れたとき、kotae に入るのは？",
+   "choices": [
+    "数の 119",
+    "文字の \"119\"",
+    "何も入らない"
+   ],
+   "answer": 1
+  }
  },
  {
   "step": 28,

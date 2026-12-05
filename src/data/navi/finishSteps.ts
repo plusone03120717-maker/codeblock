@@ -206,6 +206,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-27",
+    "unitNumber": 31,
+    "subNumber": 27,
+    "title": "ステップ27の仕上げ",
+    "description": "input の答えを int( ) で数にして、くらべよう",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-28",
     "unitNumber": 31,
     "subNumber": 28,
@@ -5725,6 +5733,154 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "availableBlocks": []
     }
   ],
+  "31-27": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "文字と数をくらべる",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kotae = \"5\"\nif kotae == 5:\n    print(\"同じ\")\nelse:\n    print(\"ちがう\")",
+      "choices": [
+        "同じ",
+        "ちがう",
+        "エラーになる"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "ちがう",
+      "hint": "\"5\" は文字、5 は数だよ",
+      "explanation": "\"5\" は文字、5 は数なので、== でくらべると「ちがう」ものになるよ。だから「ちがう」が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "数にしてから足す",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "moji = \"5\"\nprint(int(moji) + 3)",
+      "choices": [
+        "53",
+        "エラーになる",
+        "8"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "8",
+      "hint": "int(moji) で、文字の \"5\" が数の 5 になるよ",
+      "explanation": "int(moji) で数の 5 になるので、5 + 3 で 8 が出るよ。int( ) がないと、文字と数は + でつなげずにエラーになるよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "いつも「ざんねん」を直そう",
+      "description": "正しい答えを入れても、いつも「ざんねん。答えは 〇」と出てしまう。どう直す？",
+      "codeToRead": "import random\nsuji1 = random.randint(1, 100)\nsuji2 = random.randint(1, 100)\ngoukei = suji1 + suji2\nmondai = str(suji1) + \"たす\" + str(suji2) + \"は？\"\nkotae = input(mondai)\nif kotae == goukei:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", goukei)",
+      "choices": [
+        "kotae = int(input(mondai)) にする",
+        "goukei = suji1 - suji2 にする",
+        "if kotae = goukei: にする"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "kotae = int(input(mondai)) にする",
+      "hint": "input の答えは、文字かな？数かな？",
+      "explanation": "input の答えは文字なので、数の goukei とくらべると、いつもちがうものになるよ。int(input(mondai)) で数にしてからくらべよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "文字の数を数にして足す",
+      "description": "moji = \"119\" を数にして、1 を足した数を表示しよう！",
+      "expectedOutput": "120",
+      "correctCode": "print(int(moji) + 1)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "int",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b3",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "moji",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b5",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": "+",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
+        {
+          "id": "b7",
+          "text": "1",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b8",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b9",
+          "text": "str",
+          "type": "function",
+          "color": "bg-yellow-200"
+        }
+      ],
+      "prefixCode": "moji = \"119\"",
+      "rules": [
+        {
+          "requires": [
+            "int"
+          ],
+          "message": "文字を数にするのは int だよ！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "quiz",
+      "title": "問題の文を作る",
+      "description": "suji1 = 4、suji2 = 7 のとき、「4たす7は？」という問題の文を作りたい。正しいのはどれ？",
+      "codeToRead": "suji1 = 4\nsuji2 = 7",
+      "choices": [
+        "mondai = suji1 + \"たす\" + suji2 + \"は？\"",
+        "mondai = str(suji1), \"たす\", str(suji2), \"は？\"",
+        "mondai = str(suji1) + \"たす\" + str(suji2) + \"は？\""
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "mondai = str(suji1) + \"たす\" + str(suji2) + \"は？\"",
+      "hint": "数を文字とつなぐときは、何で文字にするかな？",
+      "explanation": "数を文字と + でつなぐときは、str( ) で文字にしてからつなぐよ。str( ) がないとエラー、カンマで区切ると1つの文字にならないよ。",
+      "availableBlocks": []
+    }
+  ],
   "31-28": [
     {
       "id": 1,
@@ -8702,6 +8858,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "import random\nsaikoro = random.randint(1, 6)\nprint(\"サイコロの目は\", saikoro)"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-27",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックでコードを作る問題・正しいコードをえらぶ問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "kotae = int(input(mondai))\nif kotae == goukei:\n    print(\"正解！\")"
         }
       }
     ]

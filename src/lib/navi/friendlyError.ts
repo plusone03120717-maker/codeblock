@@ -74,6 +74,18 @@ export function friendlyError(err: PyError): string {
       : null
     if (plusName)
       return `${where}：文字と数は + でつなげないよ。カンマで区切って、print(${plusName[1]}, ${plusName[2]}) のように書こう`
+    // input(str(suji1), "たす") のように、input の ( ) にカンマで2つ以上入れたとき（ステップ27）
+    if (/input expected at most 1 argument|_navi_input\(\) takes from 0 to 1 positional argument/.test(message))
+      return `${where}：input の ( ) に入れられる文字は1つだけ。str( ) と + でつないでから入れよう`
+    // mondai = suji1 + "たす" … のように、数の名前を str( ) でかこまずに文字とつないだとき（ステップ27の動画と同じ説明）。
+    // print の行は、上（カンマで区切ろう）と下（いつもの説明）にまかせる
+    const bareNum = message.includes('can only concatenate str (not "int")') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")
+      ? err.trace.split('\n').filter((l) => !/\bprint\s*\(/.test(l))
+          .map((l) => l.match(/(?<![\w.("'])([A-Za-z_]\w*)\s*\+\s*["']|["']\s*\+\s*([A-Za-z_]\w*)\b(?!\s*[.(])/))
+          .find((m) => m)
+      : null
+    if (bareNum)
+      return `${where}：数を文字とつなぐときは、str( ) でかこもう（れい：str(${bareNum[1] ?? bareNum[2]})）`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
