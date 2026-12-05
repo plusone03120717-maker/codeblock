@@ -49,6 +49,12 @@ export function friendlyError(err: PyError): string {
     // import をわすれたとき（ステップ22の動画と同じ説明）
     if (name && ['random', 'math', 'time'].includes(name[1]))
       return `${where}：「${name[1]}」を使うには、いちばん上に import ${name[1]} と書こう`
+    // append(kaisu, 45) のように、リストの道具をドットなしで書いたとき（ステップ25の動画と同じ説明）
+    // 名前のあとに ( があるときだけ（index などを変数の名前に使ったときは、下のいつもの説明）
+    if (name && ['append', 'pop', 'index'].includes(name[1])) {
+      const box = err.trace.match(new RegExp(`\\b${name[1]}\\s*\\(\\s*([A-Za-z_]\\w*)?`))
+      if (box) return `${where}：${name[1]} は、リストの名前のあとに . をつけて書こう（れい：${box[1] ?? 'kaisu'}.${name[1]}( )）`
+    }
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
@@ -66,9 +72,17 @@ export function friendlyError(err: PyError): string {
   }
   if (type === 'ValueError' && (message.includes('invalid literal for int()') || message.includes('could not convert string to float')))
     return `${where}：数ではない文字を数にしようとしたよ。答えは半角の数字で入れよう`
+  // kaisu.index(4) のように、リストにない数の番号を調べたとき（ステップ25）
+  if (type === 'ValueError' && message.includes('is not in list'))
+    return `${where}：その数は、リストの中にないよ。index( ) のかっこには、リストの中にある数を書こう`
   if (type === 'ZeroDivisionError') return `${where}：0 でわり算はできないよ`
   if (type === 'IndexError') return `${where}：リストの番号が大きすぎるよ。番号は 0 から始まるよ`
   if (type === 'KeyError') return `${where}：辞書にない名前（キー）を使ったよ。つづりを確かめよう`
+  // kaisu.sorted() と書いたとき（ステップ25）。sorted はドットなしで、かっこの中にリストを書く
+  if (type === 'AttributeError' && message.includes("has no attribute 'sorted'")) {
+    const box = err.trace.match(/([A-Za-z_]\w*)\s*\.\s*sorted\b/)
+    return `${where}：sorted は sorted(${box ? box[1] : 'kaisu'}) のように、かっこの中にリストを書こう`
+  }
   if (type === 'AttributeError') return `${where}：その道具には、その名前の使い方がないよ。つづりを確かめよう`
   if (type === 'ModuleNotFoundError') {
     const mod = message.match(/No module named '(.+?)'/)

@@ -2942,54 +2942,207 @@
   "fileName": "step25.py",
   "sections": [
    {
-    "title": ".append( ) で追加",
-    "start": 285,
-    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nlunch.append(\"パスタ\")\nprint(lunch)",
+    "title": "sorted でならべる・append で足す",
+    "start": 52,
+    "code": "kaisu = [35, 42, 28, 50]\nprint(sorted(kaisu))\nprint(kaisu)\nkaisu.append(45)\nprint(kaisu)",
     "expected": [
-     "['ラーメン', 'カレー', 'ハンバーガー', 'うどん', 'パスタ']"
+     "[28, 35, 42, 50]",
+     "[35, 42, 28, 50]",
+     "[35, 42, 28, 50, 45]"
     ],
-    "mustUse": [
-     ".append("
-    ],
-    "note": "推測：前の回のランチのリスト（中身は推測）。足すメニューも推測"
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*\\bsorted\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\bkaisu\\.append\\(\\s*45\\s*\\))",
+    "pauseAt": 174,
+    "note": "sorted(kaisu) はならべた答えを出すだけで、kaisu の中はかわらないよ。kaisu.append(45) は1行で書いて、つぎの行で print(kaisu)。3行出れば OK",
+    "hints": [
+     {
+      "match": "print\\(\\s*\\w+\\.append\\(",
+      "text": "append は print の中に入れないよ。kaisu.append(45) を1行で書いて、つぎの行で print(kaisu)"
+     },
+     {
+      "match": "(?<![.\\w])(append|pop|index)\\(\\s*\\w+\\s*[,)]",
+      "text": "append・pop・index は、リストの名前のあとに . をつけて書こう（れい：kaisu.append(45)）"
+     },
+     {
+      "match": "\\w\\.sort(ed)?\\(",
+      "text": "sorted は sorted(kaisu) のように、かっこの中にリストを書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bsorted\\(\\s*kaisu\\s*\\))",
+      "text": "print(sorted(kaisu)) を書こう。かっこを2つ、とじるよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bkaisu\\.append\\(\\s*45\\s*\\))",
+      "text": "5日めの 45 は、kaisu.append(45) で足そう"
+     },
+     {
+      "match": "\\]\\s*,\\s*45|50\\s*,\\s*45\\s*\\]",
+      "text": "45 はリストの行に書かずに、kaisu.append(45) で足そう"
+     }
+    ]
    },
    {
-    "title": ".pop( ) で取り出す・.index( ) で番号",
-    "start": 350,
-    "code": "toridasu = lunch.pop(2)\nprint(lunch)\nprint(toridasu)\nprint(lunch.index(\"カレー\"))",
+    "title": "pop で取り出す・index で番号を調べる",
+    "start": 175,
+    "code": "kaisu = [35, 42, 28, 50]\nprint(sorted(kaisu))\nprint(kaisu)\nkaisu.append(45)\nprint(kaisu)\nkaisu.pop()\nprint(kaisu)\nprint(kaisu.index(50))",
     "expected": [
-     "['ラーメン', 'カレー', 'うどん', 'パスタ']",
-     "ハンバーガー",
-     "1"
+     "[28, 35, 42, 50]",
+     "[35, 42, 28, 50]",
+     "[35, 42, 28, 50, 45]",
+     "[35, 42, 28, 50]",
+     "3"
     ],
-    "mustUse": [
-     ".pop(",
-     ".index("
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*\\bsorted\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\bkaisu\\.append\\(\\s*45\\s*\\))(?=[\\s\\S]*\\bkaisu\\.pop\\(\\s*\\))(?=[\\s\\S]*\\bkaisu\\.index\\(\\s*50\\s*\\))",
+    "pauseAt": 261,
+    "note": "kaisu.pop() でいちばんうしろの 45 を取り出して、print(kaisu)。print(kaisu.index(50)) で 3 と出れば OK（番号は 0 から）",
+    "hints": [
+     {
+      "match": "(?<![.\\w])(append|pop|index)\\(\\s*\\w+\\s*[,)]",
+      "text": "append・pop・index は、リストの名前のあとに . をつけて書こう（れい：kaisu.append(45)）"
+     },
+     {
+      "match": "print\\(\\s*\\w+\\.append\\(",
+      "text": "append は print の中に入れないよ。kaisu.append(45) を1行で書いて、つぎの行で print(kaisu)"
+     },
+     {
+      "match": "print\\(\\s*kaisu\\.pop\\(",
+      "text": "pop は1行で書いて、つぎの行で print(kaisu) と書こう"
+     },
+     {
+      "match": "^\\s*kaisu\\.index\\(",
+      "text": "index の答えは、print( ) で出そう"
+     },
+     {
+      "match": "\\.pop\\(\\s*\\d",
+      "text": "いちばんうしろを取り出すときは、pop( ) のかっこの中はからっぽでいいよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bkaisu\\.pop\\(\\s*\\))",
+      "text": "いちばんうしろを取り出すのは kaisu.pop() だよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bkaisu\\.index\\(\\s*50\\s*\\))",
+      "text": "50 が何番かは、print(kaisu.index(50)) で調べよう"
+     }
+    ]
+   },
+   {
+    "title": "できたら⭐ append をドットなしで書いてみる",
+    "start": 262,
+    "code": "kaisu = [35, 42, 28, 50]\nprint(sorted(kaisu))\nprint(kaisu)\nappend(kaisu, 45)\nprint(kaisu)\nkaisu.pop()\nprint(kaisu)\nprint(kaisu.index(50))",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "kaisu.append(45) を append(kaisu, 45) に書きかえて実行すると、NameError。たしかめたら、もとにもどそう"
+   },
+   {
+    "title": "チャレンジ① テストの点を小さい順に",
+    "start": 311,
+    "pauseAt": 369,
+    "challenge": true,
+    "code": "tensu = [72, 95, 88, 64]\nprint(sorted(tensu))",
+    "expected": [
+     "[64, 72, 88, 95]"
+    ],
+    "mustMatch": "\\bsorted\\(\\s*tensu\\s*\\)",
+    "note": "tensu = [72, 95, 88, 64] を小さい順にならべよう。[64, 72, 88, 95] と出れば OK",
+    "answerNote": "print(sorted(tensu)) の1行でできるよ",
+    "hints": [
+     {
+      "match": "^\\s*sorted\\(",
+      "text": "sorted は ならべた答えを出すだけ。print( ) の中に sorted(tensu) を書こう"
+     },
+     {
+      "match": "print\\(\\s*\\[\\s*64",
+      "text": "答えのリストを書かずに、sorted( ) でならべよう"
+     },
+     {
+      "match": "\\w\\.sort(ed)?\\(",
+      "text": "sorted は sorted(tensu) のように、かっこの中にリストを書こう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② おこづかいに 400 を足す",
+    "start": 322,
+    "pauseAt": 369,
+    "challenge": true,
+    "code": "okozukai = [300, 500, 200]\nokozukai.append(400)\nprint(okozukai)",
+    "expected": [
+     "[300, 500, 200, 400]"
+    ],
+    "mustMatch": "\\bokozukai\\.append\\(\\s*400\\s*\\)",
+    "note": "okozukai = [300, 500, 200] に、4か月めの 400 を足して、リストを出そう。[300, 500, 200, 400] と出れば OK",
+    "answerNote": "okozukai.append(400) を1行で書いて、つぎの行で print(okozukai)",
+    "hints": [
+     {
+      "match": "print\\(\\s*\\w+\\.append\\(",
+      "text": "append は print の中に入れないよ。okozukai.append(400) を1行で書いて、つぎの行で print(okozukai)"
+     },
+     {
+      "match": "200\\s*,\\s*400\\s*\\]",
+      "text": "400 はリストの行に書かずに、append で足そう"
+     },
+     {
+      "match": "(?<![.\\w])(append|pop|index)\\(\\s*\\w+\\s*[,)]",
+      "text": "append・pop・index は、リストの名前のあとに . をつけて書こう（れい：okozukai.append(400)）"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ いちばんうしろを取り出す",
+    "start": 342,
+    "pauseAt": 369,
+    "challenge": true,
+    "code": "tensu = [72, 95, 88, 64]\ntensu.pop()\nprint(tensu)",
+    "expected": [],
+    "mustMatch": "\\btensu\\.pop\\(\\s*\\)",
+    "outputPattern": "^\\[72, 95, 88\\]$",
+    "note": "tensu = [72, 95, 88, 64] のいちばんうしろを pop で取り出して、リストを出そう。[72, 95, 88] と出れば OK",
+    "answerNote": "tensu.pop() で 64 を取り出して、つぎの行で print(tensu)",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*print\\(\\s*tensu\\.pop\\()(?![\\s\\S]*print\\(\\s*tensu\\s*\\))",
+      "text": "pop で取り出した数が出たよ。つぎの行で print(tensu) と書いて、リストを出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*print\\(\\s*tensu\\s*\\))",
+      "text": "pop のつぎの行で print(tensu) と書いて、リストを出そう"
+     },
+     {
+      "match": "\\.pop\\(\\s*\\d",
+      "text": "いちばんうしろを取り出すときは、pop( ) のかっこの中はからっぽでいいよ"
+     },
+     {
+      "match": "(?<![.\\w])(append|pop|index)\\(\\s*\\w+\\s*[,)]",
+      "text": "append・pop・index は、リストの名前のあとに . をつけて書こう（れい：tensu.pop()）"
+     }
     ]
    }
   ],
   "video": {
-   "no": "#11",
-   "id": "Zo6vVL8-dkE",
-   "length": 203,
-   "end": 485,
-   "start": 282
+   "no": "㉕",
+   "id": "GYLubQKsNSk",
+   "length": 420,
+   "end": 414
   },
   "learn": [
-   ".append( ) で追加、.pop( ) で取り出し",
-   ".index( ) で、その要素が何番目かわかる"
+   "sorted(kaisu) で、小さい順にならべた答えが出る（リストの中はかわらない）",
+   "kaisu.append(45) で、リストのうしろに足す",
+   "kaisu.pop() で、いちばんうしろの1つを取り出す",
+   "kaisu.index(50) で、何番にあるかがわかる（番号は 0 から）",
+   "append・pop・index は、リストの名前のあとに . をつけて書く"
   ],
   "codeblock": [
    "31-25"
   ],
   "review": {
-   "question": "tensu = [80, 65, 90] のとき、max(tensu) は？",
+   "question": "kaisu = [35, 42, 28, 50] のとき、kaisu.index(50) は？",
    "choices": [
-    "65",
-    "80",
-    "90"
+    "3",
+    "4",
+    "50"
    ],
-   "answer": 2
+   "answer": 0
   }
  },
  {
