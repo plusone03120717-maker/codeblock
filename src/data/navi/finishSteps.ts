@@ -194,7 +194,7 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 25,
     "title": "ステップ25の仕上げ",
-    "description": "sum・max・sorted と .append( )",
+    "description": "sorted・append・pop・index で、リストを変えよう",
     "difficulty": "ふつう"
   },
   {
@@ -5498,118 +5498,81 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "合計",
-      "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "tensu = [70, 90, 80]\nprint(sum(tensu))",
+      "title": "sorted のあとのリスト",
+      "description": "このコードを実行すると、さいごの行で何が出る？",
+      "codeToRead": "kaisu = [35, 42, 28, 50]\nprint(sorted(kaisu))\nprint(kaisu)",
       "choices": [
-        "90",
-        "240",
-        "[70, 90, 80]"
+        "[28, 35, 42, 50]",
+        "[35, 42, 28, 50]",
+        "[50, 42, 35, 28]"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "240",
-      "hint": "sum はぜんぶ足すよ。",
-      "explanation": "70 + 90 + 80 で 240 だよ。",
+      "expectedOutput": "[35, 42, 28, 50]",
+      "hint": "sorted は、リストの中をかえるかな？",
+      "explanation": "sorted(kaisu) は、ならべた答えを出すだけ。kaisu の中はかわらないので、さいごの print(kaisu) は、もとのままの [35, 42, 28, 50] だよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "ならべかえ",
+      "title": "append のあと",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "tensu = [70, 90, 80]\nprint(sorted(tensu))",
+      "codeToRead": "tensu = [80, 60]\ntensu.append(70)\nprint(tensu)",
       "choices": [
-        "[70, 80, 90]",
-        "[90, 80, 70]",
-        "[70, 90, 80]"
+        "[70, 80, 60]",
+        "[80, 60, 70]",
+        "[60, 70, 80]"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "[70, 80, 90]",
-      "hint": "sorted は小さい順？大きい順？",
-      "explanation": "sorted は小さい順にならべるよ。",
+      "correctAnswer": 1,
+      "expectedOutput": "[80, 60, 70]",
+      "hint": "append は、リストのどこに足すかな？",
+      "explanation": "append は、リストのうしろに足すよ。ならべかえはしないので [80, 60, 70] になる。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "実行したら TypeError が出た。どう直す？",
-      "codeToRead": "lunch = [\"カレー\", \"うどん\"]\nlunch.append[\"パスタ\"]",
+      "title": "何番にある？",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kaisu = [35, 42, 28, 50]\nprint(kaisu.index(28))",
       "choices": [
-        "\"パスタ\" の \" \" をとる",
-        "append を add にする",
-        "[ ] を ( ) にする"
+        "3",
+        "2",
+        "28"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "[ ] を ( ) にする",
-      "hint": ".append のあとのカッコの形を見てみよう。",
-      "explanation": ".append( ) は丸いカッコ。lunch.append(\"パスタ\") だよ。",
+      "correctAnswer": 1,
+      "expectedOutput": "2",
+      "hint": "番号は 0 から数えるよ",
+      "explanation": "35 が 0番、42 が 1番、28 が 2番。index は、その数が何番にあるかを教えてくれるので 2 だよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "いちばん大きい点数",
-      "description": "tensu の中で、いちばん大きい点数を表示しよう！",
-      "expectedOutput": "90",
-      "correctCode": "print(max(tensu))",
-      "availableBlocks": [
-        {
-          "id": "b0",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b1",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b2",
-          "text": "max",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b3",
-          "text": "tensu",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b4",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b5",
-          "text": "min",
-          "type": "function",
-          "color": "bg-yellow-200"
-        }
+      "type": "quiz",
+      "title": "エラーを直そう",
+      "description": "実行したら「NameError: name 'append' is not defined」と出た。どう直す？",
+      "codeToRead": "kaisu = [35, 42, 28, 50]\nappend(kaisu, 45)",
+      "choices": [
+        "2行目を kaisu.append(45) にする",
+        "append を Append にする",
+        "45 を \"45\" にする"
       ],
-      "prefixCode": "tensu = [80, 65, 90, 70]",
-      "rules": [
-        {
-          "requires": [
-            "max("
-          ],
-          "message": "いちばん大きい数は max( ) だよ！"
-        }
-      ]
+      "correctAnswer": 0,
+      "expectedOutput": "2行目を kaisu.append(45) にする",
+      "hint": "append は、sorted とちがう書き方だったね",
+      "explanation": "append は、リストの名前のあとに . をつけて、kaisu.append(45) と書くよ。ドットは「の」。kaisu の append だね。",
+      "availableBlocks": []
     },
     {
       "id": 5,
-      "title": "リストに追加",
-      "description": "lunch に「うどん」を追加して、lunch を表示しよう！",
-      "expectedOutput": "['ラーメン', 'カレー', 'うどん']",
-      "correctCode": "lunch.append(\"うどん\")\nprint(lunch)",
+      "title": "いちばんうしろを取り出す",
+      "description": "kaisu のいちばんうしろの 45 を取り出して、kaisu を表示しよう！",
+      "expectedOutput": "[35, 42, 28, 50]",
+      "correctCode": "kaisu.pop()\nprint(kaisu)",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "lunch",
+          "text": "kaisu",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -5617,11 +5580,11 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "id": "b1",
           "text": ".",
           "type": "separator",
-          "color": "bg-gray-200"
+          "color": "bg-purple-200"
         },
         {
           "id": "b2",
-          "text": "append",
+          "text": "pop",
           "type": "function",
           "color": "bg-yellow-200"
         },
@@ -5633,42 +5596,36 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b4",
-          "text": "\"うどん\"",
-          "type": "string",
-          "color": "bg-green-200"
-        },
-        {
-          "id": "b5",
           "text": ")",
           "type": "bracket",
           "color": "bg-gray-200"
         },
         {
-          "id": "nl6",
+          "id": "b5",
           "text": "↵",
           "type": "newline",
           "color": "bg-pink-200"
         },
         {
-          "id": "b7",
+          "id": "b6",
           "text": "print",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b8",
-          "text": "pop",
+          "id": "b7",
+          "text": "append",
           "type": "function",
           "color": "bg-yellow-200"
         }
       ],
-      "prefixCode": "lunch = [\"ラーメン\", \"カレー\"]",
+      "prefixCode": "kaisu = [35, 42, 28, 50, 45]",
       "rules": [
         {
           "requires": [
-            "append("
+            "pop("
           ],
-          "message": "追加するときは .append( ) だよ！"
+          "message": "いちばんうしろを取り出すのは .pop( ) だよ！"
         }
       ]
     }
@@ -8633,7 +8590,7 @@ export const finishStepTutorials: LessonTutorial[] = [
         "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "nums = [3, 1, 2]\nprint(min(nums))  # 1"
+          "good": "kaisu = [35, 42, 28, 50]\nkaisu.append(45)\nprint(kaisu)  # [35, 42, 28, 50, 45]"
         }
       }
     ]
