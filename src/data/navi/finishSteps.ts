@@ -5680,11 +5680,11 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "description": "実行したら「TypeError: Random.randint() missing 1 required positional argument: 'b'」と出た。どう直す？",
       "codeToRead": "import random\nsaikoro = random.randint(6)\nprint(saikoro)",
       "choices": [
-        "random.randint(1, 6) にする",
         "random.randint[6] にする",
+        "random.randint(1, 6) にする",
         "import random を消す"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 1,
       "expectedOutput": "random.randint(1, 6) にする",
       "hint": "randint の ( ) の中には、数がいくつ要るかな？",
       "explanation": "randint には、いちばん小さい数と、いちばん大きい数の2つが要るよ。random.randint(1, 6) と書こう。",
@@ -5697,11 +5697,11 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "description": "サイコロを2つふって、2つの目の合計を出したい。正しいコードはどれ？",
       "codeToRead": "import random\nsai1 = random.randint(1, 6)\nsai2 = random.randint(1, 6)",
       "choices": [
-        "print(sai1 + sai2)",
+        "print(sai1, sai2)",
         "print(random.randint(2, 12))",
-        "print(sai1, sai2)"
+        "print(sai1 + sai2)"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 2,
       "expectedOutput": "print(sai1 + sai2)",
       "hint": "サイコロは1つずつふって、2つの目を足すよ",
       "explanation": "sai1 と sai2 を + で足すと、2 から 12 のどれかになるよ。print(sai1, sai2) は2つの目がならぶだけで、足し算はしないよ。",

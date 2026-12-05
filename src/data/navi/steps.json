@@ -3156,7 +3156,7 @@
     "start": 52,
     "code": "import random\n\nsaikoro = random.randint(1, 6)\nprint(saikoro)",
     "expected": [],
-    "outputPattern": "^[1-6]$",
+    "outputPattern": "^(サイコロの目は )?[1-6]$",
     "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\b)(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))",
     "pauseAt": 147,
     "note": "random.randint(1, 6) で、1 から 6 のどれかの数を作ろう。ランダムなので、何回か実行してみよう。1 から 6 のどれかが出れば OK",
@@ -3207,7 +3207,7 @@
      },
      {
       "match": "(?<![\\s\\S])(?![\\s\\S]*[\\\"']サイコロの目は[\\\"']\\s*,\\s*saikoro)",
-      "text": "いちばん下の print を、print(\"サイコロの目は\", saikoro) にしよう"
+      "text": "print(saikoro) の行を、print(\"サイコロの目は\", saikoro) にしよう"
      },
      {
       "match": "(?<![\\s\\S])(?![\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\)[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\))",
@@ -3236,7 +3236,7 @@
     "code": "import random\n\nkazu = random.randint(1, 10)\nprint(kazu)",
     "expected": [],
     "mustMatch": "random\\.randint\\(\\s*1\\s*,\\s*10\\s*\\)",
-    "outputPattern": "^([1-9]|10)$",
+    "outputPattern": "^(\\D*\\s)?([1-9]|10)$",
     "note": "1 から 10 までの数を、ランダムに1つ出そう。1 から 10 のどれかが出れば OK",
     "answerNote": "random.randint(1, 10)。print(random.randint(1, 10)) の1行でもいいよ",
     "hints": [
@@ -3266,7 +3266,7 @@
     "code": "import random\n\nsai1 = random.randint(1, 6)\nsai2 = random.randint(1, 6)\nprint(sai1 + sai2)",
     "expected": [],
     "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\)[\\s\\S]*random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\))(?=[\\s\\S]*\\+)",
-    "outputPattern": "^([2-9]|1[0-2])$",
+    "outputPattern": "^(\\D*\\s)?([2-9]|1[0-2])$",
     "note": "サイコロを2つふって、2つの目の合計を出そう。2 から 12 のどれかが出れば OK",
     "answerNote": "randint(1, 6) を2回使って、2つの数を + で足すよ",
     "hints": [
@@ -3275,7 +3275,7 @@
       "text": "いちばん上の行に import random を書こう"
      },
      {
-      "match": "random\\.randint\\(\\s*2\\s*,\\s*12\\s*\\)",
+      "match": "random\\.randint\\(\\s*\\d+\\s*,\\s*12\\s*\\)",
       "text": "サイコロは1つずつふるよ。randint(1, 6) を2回使って、+ で足そう"
      },
      {
@@ -3300,7 +3300,7 @@
     "code": "import random\n\nbango = random.randint(1, 100)\nprint(\"あなたの番号は\", bango)",
     "expected": [],
     "mustMatch": "random\\.randint\\(\\s*1\\s*,\\s*100\\s*\\)",
-    "outputPattern": "^あなたの番号は ?([1-9]\\d?|100)$",
+    "outputPattern": "^あなたの番号は\\s*([1-9]\\d?|100)$",
     "note": "「あなたの番号は」のあとに、1 から 100 の数を出そう。「あなたの番号は 37」のように出れば OK",
     "answerNote": "print(\"あなたの番号は\", bango) のように、カンマで区切ると、文字と数をならべて出せるよ",
     "hints": [
