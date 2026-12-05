@@ -2639,37 +2639,123 @@
   "fileName": "step23.py",
   "sections": [
    {
-    "title": "課題：if で一言ずつ変える",
-    "start": 394,
-    "code": "if kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelse:\n    print(\"のんびりいこう\")",
+    "title": "くじに合ったひとこと（if・elif・else）",
+    "start": 48,
+    "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)\nif kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelse:\n    print(\"のんびりいこう\")",
     "expected": [],
-    "mustUse": [
-     "if kekka =="
-    ],
-    "note": "推測：動画が出す課題の答えの例。ランダムなので、出たくじに合った一言が出れば合格。一言は自由"
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*kekka\\s*==\\s*[\"']大吉[\"'])(?=[\\s\\S]*^\\s*elif\\b)(?=[\\s\\S]*^\\s*else\\s*:)",
+    "outputPattern": "^(最高の一日になるよ[!！]?|いいことがありそう|のんびりいこう)$",
+    "pauseAt": 194,
+    "note": "いちばん下に if・elif・else を足して、大吉・中吉・小吉 でちがうひとことを出そう。ひとことは動画と同じ文で書こう。出たくじに合ったひとことが出れば OK（くじは動画とちがってもよい）",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\belif\\b)[\\s\\S]*\\bif\\s+kekka",
+      "text": "elif と else も足して、中吉と小吉のひとことも出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*else\\s*:)[\\s\\S]*\\belif\\b",
+      "text": "さいごに else: を足して、小吉のひとことを出そう"
+     }
+    ]
+   },
+   {
+    "title": "できたら⭐ \" \" を消してみる",
+    "start": 195,
+    "code": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)\nif kekka == 大吉:\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelse:\n    print(\"のんびりいこう\")",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "if kekka == \"大吉\": の \" \" を消して実行すると NameError（ネームエラー）。文字とくらべるときは \" \" でかこもう。たしかめたら、もとにもどそう"
+   },
+   {
+    "title": "チャレンジ① 天気うらない",
+    "start": 246,
+    "pauseAt": 306,
+    "challenge": true,
+    "code": "import random\ntenki = [\"はれ\", \"あめ\"]\nkekka = random.choice(tenki)\nif kekka == \"はれ\":\n    print(\"そとであそぼう\")\nelse:\n    print(\"かさをわすれずに\")",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*tenki\\s*\\))(?=[\\s\\S]*==\\s*[\"'](はれ|あめ)[\"']\\s*:)(?=[\\s\\S]*^\\s*else\\s*:)",
+    "outputPattern": "^(そとであそぼう|かさをわすれずに)$",
+    "note": "tenki = [\"はれ\", \"あめ\"] から1つ選んで、はれなら「そとであそぼう」、あめなら「かさをわすれずに」と出そう",
+    "answerNote": "if kekka == \"はれ\": と else: の2つに分ける。あめは「それ以外」なので else でいいよ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*else\\s*:)[\\s\\S]*\\bif\\b",
+      "text": "あめのときは else: で分けよう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② じゃんけんで かつ",
+    "start": 261,
+    "pauseAt": 306,
+    "challenge": true,
+    "code": "import random\nte = [\"グー\", \"チョキ\", \"パー\"]\nkekka = random.choice(te)\nif kekka == \"グー\":\n    print(\"パーでかち\")\nelif kekka == \"チョキ\":\n    print(\"グーでかち\")\nelse:\n    print(\"チョキでかち\")",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*random\\.choice\\(\\s*te\\s*\\))(?=[\\s\\S]*パーでかち)(?=[\\s\\S]*グーでかち)(?=[\\s\\S]*チョキでかち)(?![\\s\\S]*==\\s*[\"']グー[\"']\\s*:\\s*\\n\\s+print\\(\\s*[\"'](グー|チョキ)でかち)(?![\\s\\S]*==\\s*[\"']チョキ[\"']\\s*:\\s*\\n\\s+print\\(\\s*[\"'](チョキ|パー)でかち)(?![\\s\\S]*==\\s*[\"']パー[\"']\\s*:\\s*\\n\\s+print\\(\\s*[\"'](パー|グー)でかち)",
+    "outputPattern": "^(パー|グー|チョキ)でかち[!！]?$",
+    "note": "パソコンの手が グーなら「パーでかち」、チョキなら「グーでかち」、パーなら「チョキでかち」と出そう",
+    "answerNote": "グー・チョキ を if と elif で、のこりのパーを else で分ける",
+    "hints": [
+     {
+      "match": "==\\s*[\"']グー[\"']\\s*:\\s*\\n\\s+print\\(\\s*[\"'](グー|チョキ)でかち",
+      "text": "グーに かつのは どれかな？"
+     },
+     {
+      "match": "==\\s*[\"']チョキ[\"']\\s*:\\s*\\n\\s+print\\(\\s*[\"'](チョキ|パー)でかち",
+      "text": "チョキに かつのは どれかな？"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ おみくじに凶を足す",
+    "start": 276,
+    "pauseAt": 306,
+    "challenge": true,
+    "code": "import random\nomikuji = [\"大吉\", \"中吉\", \"小吉\", \"凶\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)\nif kekka == \"大吉\":\n    print(\"最高の一日になるよ！\")\nelif kekka == \"中吉\":\n    print(\"いいことがありそう\")\nelif kekka == \"小吉\":\n    print(\"のんびりいこう\")\nelse:\n    print(\"きをつけてね\")",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*import\\s+random\\s*$)(?=[\\s\\S]*\\[[^\\]]*[\"']凶[\"'][^\\]]*\\])(?=[\\s\\S]*==\\s*[\"']凶[\"']\\s*:\\s*\\n[ \\t]+print\\(\\s*[\"']きをつけてね|(?=[\\s\\S]*==\\s*[\"']小吉[\"'])[\\s\\S]*^\\s*else\\s*:\\s*\\n[ \\t]+print\\(\\s*[\"']きをつけてね)",
+    "outputPattern": "^今日の運勢は ?(大吉|中吉|小吉|凶)$",
+    "note": "omikuji のリストに \"凶\" を足して、凶が出たら「きをつけてね」と出そう。「今日の運勢は凶」「きをつけてね」のように出れば OK",
+    "answerNote": "凶を足すと、else は 小吉と凶の どちらでも動く。小吉を elif kekka == \"小吉\": で分けて、else を凶にしよう",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\[[^\\]]*[\"']凶[\"'])",
+      "text": "omikuji のリストに \"凶\" を足そう"
+     },
+     {
+      "match": "==\\s*[\"'](大吉|中吉|小吉)[\"']\\s*:\\s*\\n[ \\t]+print\\(\\s*[\"']きをつけてね",
+      "text": "「きをつけてね」は、凶の ときに 出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*==\\s*[\"'](凶|小吉)[\"'])[\\s\\S]*^\\s*else\\s*:",
+      "text": "凶を足すと、else は 小吉と 凶の どちらでも 動くよ。小吉か凶を elif で分けよう"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#10",
-   "id": "RDTkdNYG4qk",
-   "length": 23,
-   "end": 414,
-   "start": 391
+   "no": "㉓",
+   "id": "xChW47_OCPw",
+   "length": 342,
+   "end": 336
   },
   "learn": [
-   "if を使うと、出たくじで一言を変えられる"
+   "ランダムに選んだものも、if kekka == \"大吉\": のように if でくらべられる",
+   "文字とくらべるときは == と \" \"。\" \" をわすれると NameError（ネームエラー）",
+   "いくつにも分けるときは if・elif・else。else は「それ以外ぜんぶ」"
   ],
   "codeblock": [
    "31-23"
   ],
   "review": {
-   "question": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\"] のとき、lunch[1] は？",
+   "question": "kekka が \"小吉\" のとき、if kekka == \"大吉\": … elif kekka == \"中吉\": … else: … のどこが動く？",
    "choices": [
-    "ラーメン",
-    "カレー",
-    "ハンバーガー"
+    "if のところ",
+    "elif のところ",
+    "else のところ"
    ],
-   "answer": 1
+   "answer": 2
   },
   "starter": "import random\n\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)"
  },
@@ -2680,56 +2766,174 @@
   "fileName": "step24.py",
   "sections": [
    {
-    "title": "sum で合計",
-    "start": 35,
-    "code": "tensu = [80, 65, 90, 70]\ntotal = sum(tensu)\nprint(total)",
+    "title": "sum・max・min・len でリストを計算する（5日めも足す）",
+    "start": 51,
+    "code": "kaisu = [35, 42, 28, 50, 45]\nprint(sum(kaisu))\nprint(max(kaisu))\nprint(min(kaisu))\nprint(len(kaisu))",
     "expected": [
-     "305"
+     "200",
+     "50",
+     "28",
+     "5"
     ],
-    "mustUse": [
-     "sum("
-    ],
-    "note": "推測：リストの名前と数は推測。自分の点数に変えてよい（変えたら結果も変わる）"
-   },
-   {
-    "title": "max と min",
-    "start": 112,
-    "code": "print(max(tensu))\nprint(min(tensu))",
-    "expected": [
-     "90",
-     "65"
-    ],
-    "mustUse": [
-     "max(",
-     "min("
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*\\bsum\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\bmax\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\bmin\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\blen\\(\\s*kaisu\\s*\\))",
+    "pauseAt": 187,
+    "note": "数のリストは \" \" なしで書こう。sum・max・min・len の4行を書いて、5日めの 45 を 50 のうしろ（] の前）に , 45 と足そう。200・50・28・5 と出れば OK",
+    "hints": [
+     {
+      "match": "=\\s*\\[\\s*[\\\"']\\d",
+      "text": "数のリストは、\" \" なしで書こう"
+     },
+     {
+      "match": "\\]\\s*,\\s*45",
+      "text": "45 は ] の前（50 のうしろ）に足そう"
+     },
+     {
+      "match": "print\\(\\s*(155|200|50|28|4|5)\\s*\\)",
+      "text": "答えの数を書かずに、sum( )・max( )・min( )・len( ) で計算しよう"
+     },
+     {
+      "match": "\\d\\s*\\+\\s*\\d",
+      "text": "足し算を書かずに、sum( ) で合計を出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bsum\\()",
+      "text": "合計は sum( ) で出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bmax\\()",
+      "text": "いちばん多い回数は max( ) で出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bmin\\()",
+      "text": "いちばん少ない回数は min( ) で出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\blen\\()",
+      "text": "print(len(kaisu)) を足そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\b45\\b)",
+      "text": "5日めの 45 を、50 のうしろに , 45 と足そう"
+     }
     ]
    },
    {
-    "title": "len で数・sorted で並べかえ",
+    "title": "できたら⭐ とじかっこを1つ消してみる",
     "start": 188,
-    "code": "print(len(tensu))\nprint(sorted(tensu))",
+    "code": "kaisu = [35, 42, 28, 50, 45]\nprint(sum(kaisu)\nprint(max(kaisu))\nprint(min(kaisu))\nprint(len(kaisu))",
+    "expected": [],
+    "expectError": true,
+    "optional": true,
+    "note": "print(sum(kaisu)) の ) を1つ消して実行すると、カッコが閉じていないエラー。たしかめたら、もとにもどそう"
+   },
+   {
+    "title": "チャレンジ① おこづかいの合計",
+    "start": 225,
+    "pauseAt": 280,
+    "challenge": true,
+    "code": "okozukai = [300, 500, 200]\nprint(sum(okozukai))",
     "expected": [
-     "4",
-     "[65, 70, 80, 90]"
+     "1000"
     ],
-    "mustUse": [
-     "len(",
-     "sorted("
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*\\bsum\\(\\s*okozukai\\s*\\))",
+    "note": "okozukai = [300, 500, 200] の合計を sum で出そう。1000 と出れば OK",
+    "answerNote": "print(sum(okozukai)) の1行でできるよ",
+    "hints": [
+     {
+      "match": "print\\(\\s*1000\\s*\\)",
+      "text": "1000 と書かずに、sum( ) で計算しよう"
+     },
+     {
+      "match": "=\\s*\\[\\s*[\\\"']\\d",
+      "text": "数のリストは、\" \" なしで書こう"
+     },
+     {
+      "match": "\\d\\s*\\+\\s*\\d",
+      "text": "足し算を書かずに、sum( ) で合計を出そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② いちばん高い点・低い点",
+    "start": 236,
+    "pauseAt": 280,
+    "challenge": true,
+    "code": "tensu = [72, 95, 88, 64]\nprint(max(tensu))\nprint(min(tensu))",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*print\\([^\\n]*\\bmax\\(\\s*tensu\\s*\\))(?=[\\s\\S]*print\\([^\\n]*\\bmin\\(\\s*tensu\\s*\\))",
+    "outputPattern": "^95( 64)?$",
+    "note": "tensu = [72, 95, 88, 64] のいちばん高い点と低い点を出そう。95 と 64 が出れば OK",
+    "answerNote": "max(tensu) と min(tensu) を、print で1つずつ出す。print(max(tensu), min(tensu)) の1行でもいいよ",
+    "hints": [
+     {
+      "match": "print\\(\\s*(95|64)\\s*\\)",
+      "text": "答えの数を書かずに、max( ) と min( ) で計算しよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bmax\\()",
+      "text": "いちばん高い点は max( ) で出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*\\bmin\\()",
+      "text": "いちばん低い点は min( ) で出そう"
+     },
+     {
+      "match": "^(?![^\\n]*print)[^\\n]*\\b(max|min)\\(\\s*tensu",
+      "text": "max( ) と min( ) の答えは、print( ) で出そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ なわとびの平均",
+    "start": 250,
+    "pauseAt": 280,
+    "challenge": true,
+    "code": "kaisu = [35, 42, 28, 50]\nprint(sum(kaisu) / len(kaisu))",
+    "expected": [],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*\\bsum\\(\\s*kaisu\\s*\\))(?=[\\s\\S]*\\blen\\(\\s*kaisu\\s*\\))[\\s\\S]*/",
+    "outputPattern": "^38\\.75$",
+    "note": "平均は、合計を日数でわった数。38.75 と出れば OK",
+    "answerNote": "sum(kaisu) / len(kaisu)。わり算は / だよ",
+    "hints": [
+     {
+      "match": "//",
+      "text": "わり算は / を1つだけ書こう"
+     },
+     {
+      "match": "/\\s*4\\b",
+      "text": "日数も len( ) で数えよう"
+     },
+     {
+      "match": "print\\(\\s*38\\.75\\s*\\)",
+      "text": "答えの数を書かずに、sum( ) と len( ) で計算しよう"
+     }
     ]
    }
   ],
   "video": {
-   "no": "#11",
-   "id": "Zo6vVL8-dkE",
-   "length": 285,
-   "end": 285
+   "no": "㉔",
+   "id": "5BoZQ4XvxXY",
+   "length": 316,
+   "end": 309
   },
   "learn": [
-   "sum で合計、max でいちばん大きい数、min でいちばん小さい数",
-   "len でリストの数、sorted で小さい順に並べかえ",
-   ".append( ) で追加、.pop( ) で取り出し"
+   "sum(kaisu) で、リストの数の合計",
+   "max(kaisu) でいちばん大きい数、min(kaisu) でいちばん小さい数",
+   "len(kaisu) で、リストに入っている数のこ数（ステップ13 の文字数と同じ len）",
+   "数のリストは \" \" なし。かっこの中にかっこがあるときは、とじかっこの数をそろえる"
   ],
-  "codeblock": []
+  "codeblock": [
+   "31-24"
+  ],
+  "review": {
+   "question": "kaisu = [35, 42, 28, 50] のとき、max(kaisu) は？",
+   "choices": [
+    "28",
+    "50",
+    "155"
+   ],
+   "answer": 1
+  }
  },
  {
   "step": 25,
