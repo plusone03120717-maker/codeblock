@@ -246,6 +246,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-32",
+    "unitNumber": 31,
+    "subNumber": 32,
+    "title": "ステップ32の仕上げ",
+    "description": "i + 1 で、1 から数える",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-33",
     "unitNumber": 31,
     "subNumber": 33,
@@ -6438,6 +6446,129 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-32": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "1 たして出すと",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "for i in range(3):\n    print(i + 1)",
+      "choices": [
+        "0・1・2",
+        "1・2・3",
+        "1・2・3・4"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "1・2・3",
+      "hint": "i には 0・1・2 が順に入るよ。出すときに 1 たすと？",
+      "explanation": "i は 0・1・2。1 たして出すから 1・2・3。range(3) だから3回だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "いちばんうしろの行",
+      "description": "このコードを実行すると、いちばんうしろに出る行は？",
+      "codeToRead": "for i in range(4):\n    print(i + 1, \"ばんめ\")",
+      "choices": [
+        "5 ばんめ",
+        "3 ばんめ",
+        "4 ばんめ"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "4 ばんめ",
+      "hint": "range(4) のとき、i のいちばんうしろの数はいくつ？",
+      "explanation": "range(4) で、i のいちばんうしろは 4 ひく 1 で 3。1 たして 4。だから「4 ばんめ」だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "答えがちがう！",
+      "description": "2の段を書いたら「2 × 1 = 1」「2 × 2 = 3」「2 × 3 = 5」…と出た。どう直す？",
+      "codeToRead": "for i in range(9):\n    print(\"2 ×\", i + 1, \"=\", 2 * i + 1)",
+      "choices": [
+        "前の i + 1 を (i + 1) にする",
+        "うしろを 2 * (i + 1) にする",
+        "range の数を1ふやす"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "うしろを 2 * (i + 1) にする",
+      "hint": "かけ算とたし算、どちらが先に計算されるかな？",
+      "explanation": "かけ算が先なので、i が 0 のとき 2 * 0 で 0、そのあと 1 たして 1 になるよ。2 * (i + 1) とかっこでかこむと、たし算が先になるよ（ステップ2）。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "range の数は？",
+      "description": "1 から 6 まで出したい。□ に入る数は？",
+      "codeToRead": "for i in range(□):\n    print(i + 1)",
+      "choices": [
+        "6",
+        "7",
+        "5"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "6",
+      "hint": "1 から 6 までは、何回くり返す？",
+      "explanation": "6回くり返すから range(6)。i は 0〜5 で、1 たして 1〜6 が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、3の段（3 × 1 = 3 から 3 × 9 = 27）を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "3 × 1 = 3\n3 × 2 = 6\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15\n3 × 6 = 18\n3 × 7 = 21\n3 × 8 = 24\n3 × 9 = 27",
+      "correctCode": "for i in range(9):\n    print(\"3 ×\", i + 1, \"=\", 3 * (i + 1))",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print(\"3 ×\", i + 1, \"=\", 3 * i + 1)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "for i in range(10):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b2",
+          "text": "print(\"3 ×\", i + 1, \"=\", 3 * (i + 1))",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b3",
+          "text": "for i in range(9):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "ind4",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl5",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "3 * (i + 1)"
+          ],
+          "message": "かけ算の i + 1 は かっこで かこもう！"
+        }
+      ]
+    }
+  ],
   "31-33": [
     {
       "id": 1,
@@ -9286,6 +9417,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "for i in range(10):\n    print(\"5 ×\", i, \"=\", 5 * i)"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-32",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "for i in range(9):\n    print(\"5 ×\", i + 1, \"=\", 5 * (i + 1))"
         }
       }
     ]

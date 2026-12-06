@@ -37,6 +37,9 @@ export function friendlyError(err: PyError): string {
     if (/\belse\s+if\b/.test(err.trace)) return `${where}：else if ではなく、elif と書こう`
     if (/\belseif\b/.test(err.trace) || message.includes("Did you mean 'elif'")) return `${where}：elseif ではなく、elif と書こう`
     if (message.includes("'elif' block follows an 'else' block")) return `${where}：else のあとに elif は書けないよ。elif は else より前に書こう`
+    // for i + 1 in range(5): のように、for のうしろに i + 1 を書いたとき（ステップ32）
+    if (message.includes('cannot assign to expression') && /^\s*for\b/m.test(err.trace))
+      return `${where}：for のうしろは i だけ。1 をたすのは print の中だよ（れい：print(i + 1)）`
     if (message.includes("expected ':'")) return `${where}の行のおわりに : （コロン）をつけよう`
     if (message.includes('unmatched')) return `${where}に、開いていないカッコの ) があるよ`
     // if word = "ひらけごま": のように、くらべるのに = を1つだけ書いたとき（ステップ17の動画と同じ説明）
@@ -65,6 +68,9 @@ export function friendlyError(err: PyError): string {
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
+    // print(i) + 1 のように、print のかっこの外で 1 をたしたとき（ステップ32）
+    if (message.includes("unsupported operand type(s) for +: 'NoneType' and") && /\bprint\s*\([^\n]*\)\s*\+/.test(err.trace))
+      return `${where}：+ でたすものは、print のかっこの中に書こう（れい：print(i + 1)）`
     // for i in 5: のように、range をわすれて数を書いたとき（ステップ30 の動画と同じ説明）
     if (message.includes("'int' object is not iterable") && /\bfor\b[^\n]*\bin\b/.test(err.trace))
       return `${where}：くり返す回数は range( ) でかこもう（れい：range(5)）`
