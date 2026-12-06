@@ -71,6 +71,13 @@ export function friendlyError(err: PyError): string {
     // print(i) + 1 のように、print のかっこの外で 1 をたしたとき（ステップ32）
     if (message.includes("unsupported operand type(s) for +: 'NoneType' and") && /\bprint\s*\([^\n]*\)\s*\+/.test(err.trace))
       return `${where}：+ でたすものは、print のかっこの中に書こう（れい：print(i + 1)）`
+    // for ryouri in range(lunch): のように、リストを range でかこんだとき（ステップ33）
+    if (message.includes("'list' object cannot be interpreted as an integer"))
+      return `${where}：リストは range( ) でかこまないよ（れい：for ryouri in lunch:）`
+    // print(lunch[ryouri]) のように、for で入った中身を番号にしたとき（ステップ33）
+    // ステップ21 の lunch[bango]（int わすれ）でも同じエラーになるので、両方に合う文にする
+    if (message.includes('list indices must be integers or slices, not str'))
+      return `${where}：[ ] の中は番号（数）だよ。input の答えなら int( ) でかこもう。for で入った中身なら、そのまま使えるよ（れい：print(ryouri)）`
     // for i in 5: のように、range をわすれて数を書いたとき（ステップ30 の動画と同じ説明）
     if (message.includes("'int' object is not iterable") && /\bfor\b[^\n]*\bin\b/.test(err.trace))
       return `${where}：くり返す回数は range( ) でかこもう（れい：range(5)）`
@@ -87,6 +94,12 @@ export function friendlyError(err: PyError): string {
       : null
     if (plusName)
       return `${where}：文字と数は + でつなげないよ。カンマで区切って、print(${plusName[1]}, ${plusName[2]}) のように書こう`
+    // print(kai + "回") のように、数の名前のうしろに文字を + でつないだとき（ステップ33）。上の plusName の逆の形
+    const namePlus = message.includes("unsupported operand type(s) for +: 'int' and 'str'")
+      ? err.trace.match(/print\(\s*([A-Za-z_]\w*)\s*\+\s*(["'][^"'\n]*["'])\s*\)/)
+      : null
+    if (namePlus)
+      return `${where}：数と文字は + でつなげないよ。カンマで区切って、print(${namePlus[1]}, ${namePlus[2]}) のように書こう`
     // print("クイズは全部で" + len(mondai) + "問") のように、print の中で len( ) の数を文字と + でつないだとき（ステップ29）。
     // その行の + をカンマにした形を見せる
     const lenPlus = message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")

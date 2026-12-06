@@ -4955,30 +4955,344 @@
   "fileName": "step33.py",
   "sections": [
    {
-    "title": "リストを for で1つずつ",
-    "start": 228,
-    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nfor i in lunch:\n    print(i)",
+    "title": "リストを1つずつ",
+    "start": 52,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nfor ryouri in lunch:\n    print(ryouri)",
     "expected": [
      "ラーメン",
      "カレー",
      "ハンバーガー",
      "うどん"
     ],
-    "mustUse": [
-     "in lunch"
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^for\\s+(?!lunch\\b)([A-Za-z_]\\w*)\\s+in\\s+lunch\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+    "pauseAt": 143,
+    "note": "lunch のリストの下に、for ryouri in lunch: と print(ryouri) を書こう。ラーメン・カレー・ハンバーガー・うどん が1行ずつ出れば OK。箱の名前は自分で決めてもいいよ",
+    "hints": [
+     {
+      "match": "^for\\s+lunch\\s+in\\s+lunch\\b",
+      "text": "動くけれど、リストの名前と箱の名前が同じだと、こんがらがるよ。箱はべつの名前にしよう（れい：for ryouri in lunch:）"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+[\\\"']",
+      "text": "リストの名前をかぎかっこでかこむと、ただの文字になって、1文字ずつ入るよ。かぎかっこを消そう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "リストは range でかこまないよ。for ryouri in lunch: のように、in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(",
+      "text": "range だと数が入るよ。in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+\\w+\\s*\\[",
+      "text": "lunch[0] のように番号をつけると、1つの料理が1文字ずつ入るよ。in のうしろは、リストの名前だけにしよう"
+     },
+     {
+      "match": "^[ \\t]+print\\([^\\n]*\\b[A-Za-z_]\\w*\\s*\\[\\s*[A-Za-z_]\\w*\\s*\\]",
+      "text": "for で入った中身は、そのまま使えるよ。print(ryouri) のように、箱の名前だけでいいよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*[\\\"'][A-Za-z_]\\w*[\\\"']\\s*[,)]",
+      "text": "箱の名前は、かぎかっこでかこまないよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*lunch\\s*[,)]",
+      "text": "print のかっこの中は、for のうしろに書いた箱の名前だよ（lunch はリストぜんぶ）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\b)",
+      "text": "for ryouri in lunch: と書こう。in のうしろにリストの名前を書くよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\s+(?!lunch\\b)([A-Za-z_]\\w*)\\s+in\\s+lunch\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+      "text": "for の中で、print(ryouri) のように、for のうしろの箱の名前を出そう"
+     }
+    ]
+   },
+   {
+    "title": "ふやしても直さない",
+    "start": 144,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\", \"カツどん\"]\nfor ryouri in lunch:\n    print(ryouri)",
+    "expected": [
+     "ラーメン",
+     "カレー",
+     "ハンバーガー",
+     "うどん",
+     "カツどん"
     ],
-    "note": "推測：リストの中身は推測（前の回のランチのリスト）"
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*print\\(\\s*[\\\"']カツどん)(?=[\\s\\S]*lunch\\s*=\\s*\\[[^\\]\\n]*[\\\"']カツどん[\\\"']\\s*,?\\s*\\])(?=[\\s\\S]*^for\\s+(?!lunch\\b)([A-Za-z_]\\w*)\\s+in\\s+lunch\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+    "pauseAt": 251,
+    "note": "lunch のリストの「うどん」のうしろに、カンマと \"カツどん\" を足そう。for の行はそのままで、5つ出れば OK",
+    "hints": [
+     {
+      "match": "print\\(\\s*[\\\"']カツどん",
+      "text": "print をふやさないで、リストの中に足そう。for がひとりでに5回くり返すよ"
+     },
+     {
+      "match": "\\]\\s*,?\\s*[\\\"']カツどん",
+      "text": "] のすぐ前に、カンマと \"カツどん\" を書こう"
+     },
+     {
+      "match": "[”“＂]",
+      "text": "カツどんを打ったら、半角にもどして \" でとじよう"
+     },
+     {
+      "match": "^for\\s+lunch\\s+in\\s+lunch\\b",
+      "text": "動くけれど、リストの名前と箱の名前が同じだと、こんがらがるよ。箱はべつの名前にしよう（れい：for ryouri in lunch:）"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+[\\\"']",
+      "text": "リストの名前をかぎかっこでかこむと、ただの文字になって、1文字ずつ入るよ。かぎかっこを消そう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "リストは range でかこまないよ。for ryouri in lunch: のように、in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(",
+      "text": "range だと数が入るよ。in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+\\w+\\s*\\[",
+      "text": "lunch[0] のように番号をつけると、1つの料理が1文字ずつ入るよ。in のうしろは、リストの名前だけにしよう"
+     },
+     {
+      "match": "^[ \\t]+print\\([^\\n]*\\b[A-Za-z_]\\w*\\s*\\[\\s*[A-Za-z_]\\w*\\s*\\]",
+      "text": "for で入った中身は、そのまま使えるよ。print(ryouri) のように、箱の名前だけでいいよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*[\\\"'][A-Za-z_]\\w*[\\\"']\\s*[,)]",
+      "text": "箱の名前は、かぎかっこでかこまないよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*lunch\\s*[,)]",
+      "text": "print のかっこの中は、for のうしろに書いた箱の名前だよ（lunch はリストぜんぶ）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*カツどん)",
+      "text": "lunch のリストのいちばんうしろに、カンマと \"カツどん\" を足そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\s+(?!lunch\\b)([A-Za-z_]\\w*)\\s+in\\s+lunch\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+      "text": "for の中で、print(ryouri) のように、for のうしろの箱の名前を出そう"
+     }
+    ]
+   },
+   {
+    "title": "できたら⭐ print の中を lunch にしてみる",
+    "start": 252,
+    "code": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\", \"カツどん\"]\nfor ryouri in lunch:\n    print(lunch)",
+    "expected": [],
+    "optional": true,
+    "outputPattern": "^\\['ラーメン', 'カレー', 'ハンバーガー', 'うどん'(?:, 'カツどん')?\\]$",
+    "mustMatch": "^for\\s+\\w+\\s+in\\s+lunch\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*lunch\\s*\\)",
+    "note": "print のかっこの中を lunch にして実行しよう。リストがまるごと、中身の数だけ出るよ。lunch はリストぜんぶ、ryouri は1つずつ入る箱。たしかめたら print(ryouri) にもどそう"
+   },
+   {
+    "title": "チャレンジ① じゃんけんの手",
+    "start": 326,
+    "pauseAt": 409,
+    "challenge": true,
+    "code": "te = [\"グー\", \"チョキ\", \"パー\"]\nfor x in te:\n    print(x)",
+    "expected": [
+     "グー",
+     "チョキ",
+     "パー"
+    ],
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*te\\s*=\\s*\\[)(?=[\\s\\S]*^for\\s+(?!te\\b)([A-Za-z_]\\w*)\\s+in\\s+te\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+    "note": "新しいファイルに te = [\"グー\", \"チョキ\", \"パー\"] を書いて、for で1つずつ出そう。箱の名前は自分で決めてね。グー・チョキ・パー が1行ずつ出れば OK",
+    "answerNote": "in のうしろはリストの名前 te。print の中は、for のうしろに書いた箱の名前だよ",
+    "hints": [
+     {
+      "match": "^for\\s+te\\s+in\\s+te\\b",
+      "text": "動くけれど、リストの名前と箱の名前が同じだと、こんがらがるよ。箱はべつの名前にしよう（れい：for x in te:）"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+[\\\"']",
+      "text": "リストの名前をかぎかっこでかこむと、ただの文字になって、1文字ずつ入るよ。かぎかっこを消そう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "リストは range でかこまないよ。for ryouri in lunch: のように、in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(",
+      "text": "range だと数が入るよ。in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+\\w+\\s*\\[",
+      "text": "lunch[0] のように番号をつけると、1つの料理が1文字ずつ入るよ。in のうしろは、リストの名前だけにしよう"
+     },
+     {
+      "match": "^[ \\t]+print\\([^\\n]*\\b[A-Za-z_]\\w*\\s*\\[\\s*[A-Za-z_]\\w*\\s*\\]",
+      "text": "for で入った中身は、そのまま使えるよ。print(ryouri) のように、箱の名前だけでいいよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*[\\\"'][A-Za-z_]\\w*[\\\"']\\s*[,)]",
+      "text": "箱の名前は、かぎかっこでかこまないよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*te\\s*[,)]",
+      "text": "print のかっこの中は、for のうしろに書いた箱の名前だよ（te はリストぜんぶ）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*te\\s*=\\s*\\[)",
+      "text": "いちばん上に、te = [\"グー\", \"チョキ\", \"パー\"] と書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\b)",
+      "text": "for を使おう。in のうしろは te だよ（れい：for x in te:）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\s+(?!te\\b)([A-Za-z_]\\w*)\\s+in\\s+te\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+      "text": "for の中で、print(x) のように、for のうしろの箱の名前を出そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② なわとびの記録",
+    "start": 342,
+    "pauseAt": 409,
+    "challenge": true,
+    "code": "kaisu = [35, 42, 28, 50]\nfor kai in kaisu:\n    print(kai, \"回\")",
+    "expected": [],
+    "outputPattern": "(?:^|\\s)50\\s*回$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^\\s*kaisu\\s*=\\s*\\[\\s*35\\s*,\\s*42\\s*,\\s*28\\s*,\\s*50\\s*\\])(?=[\\s\\S]*^for\\s+(?!kaisu\\b)([A-Za-z_]\\w*)\\s+in\\s+kaisu\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\([^\\n]*\\b\\1\\b[^\\n]*回)",
+    "note": "新しいファイルに kaisu = [35, 42, 28, 50] を書いて、for で1つずつ出そう。print の中は、箱の名前, \"回\"。35 回 から 50 回 まで4行出れば OK",
+    "answerNote": "数のリストでも、中身が1つずつ箱に入るよ。数と文字は、+ ではなく、カンマでならべよう",
+    "hints": [
+     {
+      "match": "^for\\s+kaisu\\s+in\\s+kaisu\\b",
+      "text": "動くけれど、リストの名前と箱の名前が同じだと、こんがらがるよ。箱はべつの名前にしよう（れい：for kai in kaisu:）"
+     },
+     {
+      "match": "\\b[A-Za-z_]\\w*\\s*\\+\\s*[\\\"']回",
+      "text": "数と文字は + でつなげないよ。カンマでならべよう（れい：print(kai, \"回\")）"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+[\\\"']",
+      "text": "リストの名前をかぎかっこでかこむと、ただの文字になって、1文字ずつ入るよ。かぎかっこを消そう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "リストは range でかこまないよ。for ryouri in lunch: のように、in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(",
+      "text": "range だと数が入るよ。in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+\\w+\\s*\\[",
+      "text": "lunch[0] のように番号をつけると、1つの料理が1文字ずつ入るよ。in のうしろは、リストの名前だけにしよう"
+     },
+     {
+      "match": "^[ \\t]+print\\([^\\n]*\\b[A-Za-z_]\\w*\\s*\\[\\s*[A-Za-z_]\\w*\\s*\\]",
+      "text": "for で入った中身は、そのまま使えるよ。print(ryouri) のように、箱の名前だけでいいよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*[\\\"'][A-Za-z_]\\w*[\\\"']\\s*[,)]",
+      "text": "箱の名前は、かぎかっこでかこまないよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*kaisu\\s*[,)]",
+      "text": "print のかっこの中は、for のうしろに書いた箱の名前だよ（kaisu はリストぜんぶ）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^\\s*kaisu\\s*=\\s*\\[\\s*35\\s*,\\s*42\\s*,\\s*28\\s*,\\s*50\\s*\\])",
+      "text": "いちばん上に、kaisu = [35, 42, 28, 50] と書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\b)",
+      "text": "for を使おう。in のうしろは kaisu だよ（れい：for kai in kaisu:）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*回)",
+      "text": "print のかっこの中に、カンマで \"回\" をならべよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\s+(?!kaisu\\b)([A-Za-z_]\\w*)\\s+in\\s+kaisu\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\([^\\n]*\\b\\1\\b[^\\n]*回)",
+      "text": "for の中で、print(kai, \"回\") のように、箱の名前と \"回\" を出そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ おみくじ",
+    "start": 367,
+    "pauseAt": 409,
+    "challenge": true,
+    "code": "import random\nomikuji = [\"大吉\", \"中吉\", \"小吉\"]\nfor kuji in omikuji:\n    print(kuji)\nkekka = random.choice(omikuji)\nprint(\"今日の運勢は\" + kekka)",
+    "expected": [],
+    "outputPattern": "^今日の運勢は\\s*(?:大吉|中吉|小吉)$",
+    "mustMatch": "(?<![\\s\\S])(?![\\s\\S]*^[ \\t]+[^\\n]*random\\.choice)(?=[\\s\\S]*^import\\s+random\\b)(?=[\\s\\S]*^for\\s+(?!omikuji\\b)([A-Za-z_]\\w*)\\s+in\\s+omikuji\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))(?=[\\s\\S]*^\\S[^\\n]*random\\.choice\\(\\s*omikuji\\s*\\))",
+    "note": "カードの行を新しいファイルに書いて、omikuji の行と、くじを引く2行のあいだに for の2行を入れよう。引く2行は字下げしないよ。大吉・中吉・小吉 のあとに「今日の運勢は〇〇」が1回出れば OK",
+    "answerNote": "くじを引く2行は for の外（字下げなし）。for の中に入れると、くじを引くのも3回になるよ（ステップ30）",
+    "hints": [
+     {
+      "match": "^[ \\t]+[^\\n]*random\\.choice",
+      "text": "くじを引く2行が for の中に入っているよ。字下げをやめて、for の外に書こう（ステップ30）"
+     },
+     {
+      "match": "^for\\s+omikuji\\s+in\\s+omikuji\\b",
+      "text": "動くけれど、リストの名前と箱の名前が同じだと、こんがらがるよ。箱はべつの名前にしよう（れい：for kuji in omikuji:）"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+[\\\"']",
+      "text": "リストの名前をかぎかっこでかこむと、ただの文字になって、1文字ずつ入るよ。かぎかっこを消そう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(\\s*[A-Za-z_]\\w*\\s*\\)",
+      "text": "リストは range でかこまないよ。for ryouri in lunch: のように、in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+range\\(",
+      "text": "range だと数が入るよ。in のうしろにリストの名前を書こう"
+     },
+     {
+      "match": "^for\\s+\\w+\\s+in\\s+\\w+\\s*\\[",
+      "text": "lunch[0] のように番号をつけると、1つの料理が1文字ずつ入るよ。in のうしろは、リストの名前だけにしよう"
+     },
+     {
+      "match": "^[ \\t]+print\\([^\\n]*\\b[A-Za-z_]\\w*\\s*\\[\\s*[A-Za-z_]\\w*\\s*\\]",
+      "text": "for で入った中身は、そのまま使えるよ。print(ryouri) のように、箱の名前だけでいいよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*[\\\"'][A-Za-z_]\\w*[\\\"']\\s*[,)]",
+      "text": "箱の名前は、かぎかっこでかこまないよ"
+     },
+     {
+      "match": "^[ \\t]+print\\(\\s*omikuji\\s*[,)]",
+      "text": "print のかっこの中は、for のうしろに書いた箱の名前だよ（omikuji はリストぜんぶ）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^import\\s+random\\b)",
+      "text": "いちばん上に import random を書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\b)",
+      "text": "omikuji の行の下に、くじをぜんぶ見せる for の2行を入れよう（れい：for kuji in omikuji:）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^for\\s+(?!omikuji\\b)([A-Za-z_]\\w*)\\s+in\\s+omikuji\\s*:[ \\t]*\\n(?:[ \\t]*\\n|[ \\t]+[^\\n]*\\n)*?[ \\t]+print\\(\\s*\\1\\s*\\))",
+      "text": "for の中で、print(kuji) のように、for のうしろの箱の名前を出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*random\\.choice\\(\\s*omikuji\\s*\\))",
+      "text": "for の下に、くじを引く2行（kekka = random.choice(omikuji) と print）を書こう"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#13",
-   "id": "khnY_Fg1gso",
-   "length": 67,
-   "end": 292,
-   "start": 225
+   "no": "㉝",
+   "id": "2_DQLcrtM3Q",
+   "length": 467,
+   "end": 460
   },
   "learn": [
-   "for i in リスト: で、リストの中身を1つずつ取り出せる"
+   "for 箱 in リスト: で、リストの中身が前から順に1つずつ箱に入る（中身の数だけくり返す）",
+   "for のうしろの箱の名前は自分で決めてよい（リストの名前とはべつに）",
+   "リストをふやしても、for の行は直さなくていい"
   ],
   "codeblock": [
    "31-33"
@@ -4991,7 +5305,9 @@
     "3だけ"
    ],
    "answer": 0
-  }
+  },
+  "starter": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]",
+  "starterNote": "lunch のリストの下に、for の2行を書こう"
  },
  {
   "step": 34,
