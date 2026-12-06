@@ -13,18 +13,58 @@ function post(msg) {
   self.postMessage(msg);
 }
 
+// 出力（stdout・stderr）は、OUT_GAP_MS の間に OUT_BURST 回までは、書いたらすぐ送る（ふつうのプログラムは今までと同じ見え方）。
+// それより多いと（while True: print(1) など。1行ずつ送ると1秒に数十万回になり、画面が固まる・2026-12-06）、
+// ためておいて、前に送ってから OUT_GAP_MS たったら、まとめて送る。
+// ためた分は、次の出力・input・終わり・アプリの窓を出す前・アプリの窓のボタンのあと・time.sleep の前に必ず送る
+const OUT_GAP_MS = 16;
+const OUT_BURST = 8;
+let outKind = null;
+let outBuf = "";
+let lastOutPost = 0;
+let burstStart = 0;
+let burstPosts = 0;
+
+function flushOut() {
+  if (!outBuf) return;
+  post({ type: outKind, text: outBuf });
+  outBuf = "";
+  lastOutPost = performance.now();
+}
+
+function writeOut(kind, text) {
+  if (outKind !== kind) {
+    flushOut();
+    outKind = kind;
+  }
+  outBuf += text;
+  const now = performance.now();
+  if (now - burstStart >= OUT_GAP_MS) {
+    burstStart = now;
+    burstPosts = 0;
+  }
+  if (burstPosts < OUT_BURST || now - lastOutPost >= OUT_GAP_MS) {
+    burstPosts++;
+    flushOut();
+  }
+}
+
 function requestInput(prompt) {
+  flushOut();
   return new Promise((resolve) => {
     pendingInput = resolve;
     post({ type: "input-request", prompt });
   });
 }
 
+// アプリの窓・メッセージの窓を出す前に、ためている出力を送る（その前の print より先に窓が出ないように）
 function tkRender(treeJson) {
+  flushOut();
   post({ type: "tk-render", tree: JSON.parse(treeJson) });
 }
 
 function tkMessage(kind, title, text) {
+  flushOut();
   post({ type: "tk-message", kind, title, text });
 }
 
@@ -34,19 +74,20 @@ async function boot() {
   });
   pyodide.setStdout({
     write: (buf) => {
-      post({ type: "stdout", text: decoder.decode(buf) });
+      writeOut("stdout", decoder.decode(buf));
       return buf.length;
     },
   });
   pyodide.setStderr({
     write: (buf) => {
-      post({ type: "stderr", text: decoder.decode(buf) });
+      writeOut("stderr", decoder.decode(buf));
       return buf.length;
     },
   });
   pyodide.globals.set("__navi_request_input", requestInput);
   pyodide.globals.set("__navi_tk_render", tkRender);
   pyodide.globals.set("__navi_tk_message", tkMessage);
+  pyodide.globals.set("__navi_flush_out", flushOut);
 
   // tkinter の代わり（アプリの窓）を読みこむ
   const shim = await (await fetch(new URL("./tkinter_shim.py", import.meta.url))).text();
@@ -75,6 +116,16 @@ def _navi_input(prompt=""):
     return run_sync(_bridge.request_input(str(prompt)))
 
 builtins.input = _navi_input
+
+# 待つ前に、ためている出力を送る（「3」「2」「1」と数えるプログラムで、数字がおくれて出ないように）
+import time as _navi_time
+_navi_sleep = _navi_time.sleep
+def _navi_sleep_flush(secs):
+    sys.stdout.flush()
+    sys.stderr.flush()
+    __navi_flush_out()
+    _navi_sleep(secs)
+_navi_time.sleep = _navi_sleep_flush
 `);
   post({ type: "ready" });
 }
@@ -96,7 +147,8 @@ async function run({ files, main }) {
   }
   const allCode = Object.values(files).join("\n");
   if (!pillowLoaded && /\bPIL\b/.test(allCode)) {
-    post({ type: "stdout", text: "（画像の道具を準備しています…）\n" });
+    writeOut("stdout", "（画像の道具を準備しています…）\n");
+    flushOut();
     await pyodide.loadPackage("pillow", { messageCallback: () => {}, errorCallback: () => {} });
     pillowLoaded = true;
   }
@@ -123,8 +175,10 @@ except ImportError:
 runpy.run_path(__navi_main, run_name="__main__")
 `);
     const appOpen = pyodide.runPython("import tkinter as _t; _t._app_open()");
+    flushOut();
     post({ type: "done", ok: true, appOpen });
   } catch (err) {
+    flushOut();
     post({ type: "done", ok: false, error: describeError(err, main) });
   }
 }
@@ -177,7 +231,9 @@ self.onmessage = async (e) => {
     try {
       pyodide.globals.set("__navi_event", pyodide.toPy(msg));
       await pyodide.runPythonAsync("import tkinter as _t; _t._dispatch(__navi_event)");
+      flushOut();
     } catch (err) {
+      flushOut();
       post({ type: "done", ok: false, error: describeError(err, "") });
     }
   }

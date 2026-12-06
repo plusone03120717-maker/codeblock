@@ -10,6 +10,7 @@ import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/lang
 import { tags as t } from '@lezer/highlight'
 import { indentWithTab } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
+import { autocompletion } from '@codemirror/autocomplete'
 import { friendlyError, type PyError } from '@/lib/navi/friendlyError'
 import { AppWindow, type TkNode } from './AppWindow'
 import { findFullWidth, fullWidthMessage } from '@/lib/navi/fullwidth'
@@ -18,6 +19,9 @@ type Line =
   | { kind: 'cmd' | 'out' | 'err' | 'info' | 'ok'; text: string }
   | { kind: 'explain'; text: string; trace: string }
   | { kind: 'answer'; prompt: string; text: string }
+// ターミナルに出している行（id は React の key。前の行を消しても、残りの行を描き直さないように）
+type Shown = Line & { id: number }
+type Chunk = { kind: 'out' | 'err'; text: string }
 
 // file：動かしたファイル（チャレンジのファイルを動かしたときは、その名前）
 // blocked：全角が見つかって、動かす前に止めた（先生の画面の「苦手」に数えるだけで、判定はしない）
@@ -72,6 +76,59 @@ const writeNum = (key: string, v: number) => {
   } catch {}
 }
 
+// 止まらないくり返し（while True: print(1) など）でも画面が固まらないように：
+// ・出力は FLUSH_MS ごとにまとめて表示する
+// ・ターミナルに残すのは後ろの MAX_TERM_LINES 行まで（前は消して、先頭に1行だけ知らせる）
+// ・答え合わせに使う出力は MAX_OUTPUT 字まで（ふつうのプログラムの出力は欠けない大きさ）
+const FLUSH_MS = 50
+const MAX_TERM_LINES = 1000
+const MAX_LINE_CHARS = 10000
+const MAX_OUTPUT = 200_000
+const TRIMMED_ID = 0
+const trimmedLine: Shown = { id: TRIMMED_ID, kind: 'info', text: '（前の行は見えなくしました）' }
+let lineSeq = 0
+const clipText = (s: string) => (s.length > MAX_LINE_CHARS ? '…' + s.slice(-MAX_LINE_CHARS) : s)
+const capLines = (lines: Shown[]): Shown[] => {
+  const body = lines[0]?.id === TRIMMED_ID ? lines.slice(1) : lines
+  return body.length > MAX_TERM_LINES ? [trimmedLine, ...body.slice(-MAX_TERM_LINES)] : lines
+}
+// ためた出力をターミナルの行に足す。1文字ずつ届くこともあるので、同じ種類なら前の行につなげる
+const addChunks = (prev: Shown[], chunks: Chunk[]): Shown[] => {
+  // 後ろから改行を数えて、見せる分だけ使う（消える行まで作らないように）
+  let need = MAX_TERM_LINES + 1
+  let start = chunks.length
+  let from = 0
+  while (start > 0 && need > 0) {
+    const text = chunks[start - 1].text
+    let pos = text.length
+    while (need > 0 && pos > 0) {
+      const i = text.lastIndexOf('\n', pos - 1)
+      if (i < 0) break
+      need--
+      pos = i
+    }
+    start--
+    if (need === 0) from = pos + 1
+  }
+  const dropped = need === 0
+  const next: Shown[] = dropped ? [trimmedLine] : prev.slice()
+  for (let c = start; c < chunks.length; c++) {
+    const { kind } = chunks[c]
+    const text = c === start ? chunks[c].text.slice(from) : chunks[c].text
+    let i = 0
+    while (i < text.length) {
+      const nl = text.indexOf('\n', i)
+      const end = nl < 0 ? text.length : nl + 1
+      const piece = text.slice(i, end)
+      i = end
+      const last = next[next.length - 1]
+      if (last && last.kind === kind && !last.text.endsWith('\n')) next[next.length - 1] = { ...last, text: clipText(last.text + piece) }
+      else next.push({ id: ++lineSeq, kind, text: clipText(piece) })
+    }
+  }
+  return capLines(next)
+}
+
 // ヒントで「ちがう行」に色をつける
 const setMark = StateEffect.define<number | null>()
 const markField = StateField.define<DecorationSet>({
@@ -122,7 +179,7 @@ const codeColors = HighlightStyle.define([
 export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, onFilesChange, banner, inputsHint, highlight, markLine, overlay, openFile, tools, roomy = true }: Props) {
   const [files, setFiles] = useState<Record<string, string>>(initialFiles)
   const [active, setActive] = useState(Object.keys(initialFiles)[0])
-  const [lines, setLines] = useState<Line[]>([])
+  const [lines, setLines] = useState<Shown[]>([])
   const [status, setStatus] = useState<'booting' | 'ready' | 'running' | 'app' | 'error'>('booting')
   const [inputPrompt, setInputPrompt] = useState<string | null>(null)
   // input() の答えを待ったら、ターミナルを広げたままにする（結果を動画と見くらべやすく）。コードを打ちはじめたらもどす
@@ -137,6 +194,9 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
   const filesRef = useRef(files)
   const activeRef = useRef(active)
   const outputRef = useRef('')
+  // まだターミナルに出していない出力（FLUSH_MS ごとにまとめて出す）
+  const pendingRef = useRef<Chunk[]>([])
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const ranFileRef = useRef('')
   const termEnd = useRef<HTMLDivElement>(null)
   const inputBox = useRef<HTMLInputElement>(null)
@@ -214,30 +274,48 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
     onFilesChangeRef.current?.(files)
   }, [files])
 
-  const push = useCallback((line: Line) => setLines((prev) => [...prev, line]), [])
+  const push = useCallback((line: Line) => setLines((prev) => capLines([...prev, { ...line, id: ++lineSeq }])), [])
 
-  // 出力は1文字ずつ届くことがあるので、同じ種類なら前の行につなげる
-  const appendStream = useCallback((kind: 'out' | 'err', text: string) => {
-    if (kind === 'out') outputRef.current += text
-    setLines((prev) => {
-      const last = prev[prev.length - 1]
-      if (last && last.kind === kind && !last.text.endsWith('\n')) {
-        return [...prev.slice(0, -1), { kind, text: last.text + text }]
-      }
-      return [...prev, { kind, text }]
-    })
+  // ためている出力を、今すぐターミナルに出す（終わり・input・エラー・とめる の前にも呼んで、順番をくずさない）
+  const flushStream = useCallback(() => {
+    if (flushTimer.current !== null) {
+      clearTimeout(flushTimer.current)
+      flushTimer.current = null
+    }
+    const chunks = pendingRef.current
+    if (chunks.length === 0) return
+    pendingRef.current = []
+    setLines((prev) => addChunks(prev, chunks))
   }, [])
+
+  const appendStream = useCallback(
+    (kind: 'out' | 'err', text: string) => {
+      if (kind === 'out') {
+        const out = outputRef.current + text
+        outputRef.current = out.length > MAX_OUTPUT ? out.slice(-MAX_OUTPUT) : out
+      }
+      const q = pendingRef.current
+      const last = q[q.length - 1]
+      if (last && last.kind === kind) last.text += text
+      else q.push({ kind, text })
+      if (flushTimer.current === null) flushTimer.current = setTimeout(flushStream, FLUSH_MS)
+    },
+    [flushStream],
+  )
 
   const startWorker = useCallback(() => {
     workerRef.current?.terminate()
     const w = new Worker('/py/worker.js', { type: 'module' })
     w.onmessage = (e: MessageEvent) => {
+      // とめたあとに届いた、前の係のメッセージは使わない（新しい実行にまざらないように）
+      if (workerRef.current !== w) return
       const m = e.data
       switch (m.type) {
         case 'ready':
           setStatus('ready')
           break
         case 'boot-error':
+          flushStream()
           setStatus('error')
           push({ kind: 'err', text: 'Python の準備に失敗しました。インターネットにつながっているか確かめて、ページを開き直してください\n' })
           break
@@ -246,8 +324,10 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
           break
         case 'stderr':
           appendStream('err', m.text)
+          flushStream()
           break
         case 'input-request':
+          flushStream()
           setInputPrompt(m.prompt)
           setInputValue('')
           setTermOpen(true)
@@ -260,6 +340,7 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
           setTkMessage({ title: m.title, text: m.text })
           break
         case 'done': {
+          flushStream()
           setInputPrompt(null)
           if (m.ok) {
             push({ kind: 'ok', text: m.appOpen ? 'アプリの窓をひらきました →' : 'おわりました' })
@@ -277,16 +358,23 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
       }
     }
     workerRef.current = w
-  }, [appendStream, push])
+  }, [appendStream, flushStream, push])
 
   useEffect(() => {
     startWorker()
-    return () => workerRef.current?.terminate()
+    return () => {
+      workerRef.current?.terminate()
+      workerRef.current = null
+      if (flushTimer.current !== null) clearTimeout(flushTimer.current)
+      flushTimer.current = null
+      pendingRef.current = []
+    }
   }, [startWorker])
 
   const run = useCallback(() => {
     if (!workerRef.current || status === 'booting' || status === 'running') return
     outputRef.current = ''
+    pendingRef.current = []
     setTk(null)
     setTkMessage(null)
     // ふだんは最初のファイル（step07.py など）を動かす。チャレンジのファイルを開いているときは、そのファイルだけ
@@ -317,12 +405,16 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
   }, [run])
 
   const stop = useCallback(() => {
+    // 先に係を止めてから、とめるまでに届いていた出力を出す
+    workerRef.current?.terminate()
+    workerRef.current = null
+    flushStream()
     push({ kind: 'info', text: 'とめました' })
     setInputPrompt(null)
     setTk(null)
     setStatus('booting')
     startWorker()
-  }, [push, startWorker])
+  }, [flushStream, push, startWorker])
 
   // チャレンジの見出しに来たら、そのチャレンジのファイルを開く（なければ作る）
   const openName = openFile?.name
@@ -343,6 +435,8 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
         doc: filesRef.current[active] ?? '',
         extensions: [
           basicSetup,
+          // 打っているだけでは候補を出さない（break + Enter で breakpoint が入るなど・2026-12-06）。Ctrl+Space で出すのはそのまま
+          autocompletion({ activateOnTyping: false }),
           python(),
           indentUnit.of('    '),
           // Ctrl + Enter は basicSetup の「下に空の行を足す」より先に効かせる（でないと実行されずに改行が入る）
@@ -517,7 +611,13 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
           <div className="flex h-[38px] flex-none items-center gap-4 border-b border-[#241f40] px-4 text-[13px] font-bold text-[#8a85ad]">
             <b className="-mb-[10px] border-b-2 border-[#ffd23f] pb-2 text-white">ターミナル</b>
             <span className="flex-1" />
-            <button onClick={() => setLines([])} className="hover:text-white">
+            <button
+              onClick={() => {
+                pendingRef.current = []
+                setLines([])
+              }}
+              className="hover:text-white"
+            >
               🗑 けす
             </button>
           </div>
@@ -534,23 +634,23 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
             </div>
           )}
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 font-mono leading-[1.7] text-[#cfcbe8]" style={{ fontSize: fontSize - 1 }}>
-            {lines.map((l, i) => {
+            {lines.map((l) => {
               if (l.kind === 'cmd')
                 return (
-                  <div key={i} className="whitespace-pre-wrap">
+                  <div key={l.id} className="whitespace-pre-wrap">
                     <span className="text-[#7ee2a8]">&gt;</span> {l.text}
                   </div>
                 )
               if (l.kind === 'answer')
                 return (
-                  <div key={i} className="whitespace-pre-wrap">
+                  <div key={l.id} className="whitespace-pre-wrap">
                     {l.prompt}
                     <span className="rounded bg-[rgba(255,210,63,.18)] px-1 text-white">{l.text}</span>
                   </div>
                 )
               if (l.kind === 'explain')
                 return (
-                  <div key={i} className="my-1 rounded-r-lg border-l-[3px] border-[#ffd23f] bg-[rgba(255,210,63,.1)] px-3 py-1 font-sans text-[13.5px] font-bold text-[#ffe6a8]">
+                  <div key={l.id} className="my-1 rounded-r-lg border-l-[3px] border-[#ffd23f] bg-[rgba(255,210,63,.1)] px-3 py-1 font-sans text-[13.5px] font-bold text-[#ffe6a8]">
                     {l.text}
                     {l.trace && (
                       <details className="mt-1 font-mono text-[12px] font-normal text-[#9d98c2]">
@@ -563,7 +663,7 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
               const color =
                 l.kind === 'err' ? 'text-[#ff9b9b]' : l.kind === 'info' ? 'text-[#9d98c2]' : l.kind === 'ok' ? 'text-[#9d98c2]' : ''
               return (
-                <div key={i} className={`whitespace-pre-wrap ${color}`}>
+                <div key={l.id} className={`whitespace-pre-wrap ${color}`}>
                   {l.kind === 'ok' ? `（${l.text}）` : l.text}
                 </div>
               )
