@@ -134,8 +134,12 @@ const ready = boot().catch((err) => {
   post({ type: "boot-error", message: String(err && err.message ? err.message : err) });
 });
 
+// エラーの行の文（字下げつき）を friendlyError に渡すため、動かしたファイルをおぼえておく（ステップ34）
+let lastFiles = {};
+
 async function run({ files, main }) {
   await ready;
+  lastFiles = files;
   const workdir = "/home/pyodide/navi";
   pyodide.FS.mkdirTree(workdir);
   // 前の実行のファイルとモジュールを片づけてから、今のファイルを書く
@@ -209,12 +213,16 @@ function describeError(err, main) {
     if (keep && l !== last) userTrace.push(l.replace(/\/home\/pyodide\/navi\//g, ""));
   }
   if (last) userTrace.push(last);
+  // Python のエラーの文は行の頭の字下げを消すので、ファイルから、エラーの行とその上の行をそのまま取る（ステップ34）
+  const src = file && typeof lastFiles[file] === "string" ? lastFiles[file].split("\n") : null;
   return {
     type: m ? m[1] : "Error",
     message: m ? m[2] : last,
     file: file || main,
     line,
     trace: userTrace.join("\n"),
+    lineText: src && line ? src[line - 1] : undefined,
+    prevLineText: src && line && line > 1 ? src[line - 2] : undefined,
   };
 }
 
