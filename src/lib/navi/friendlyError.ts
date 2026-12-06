@@ -8,6 +8,34 @@ export type PyError = {
   // エラーの行と、その上の行の文（字下げつき。worker がファイルから取る・ステップ34）
   lineText?: string
   prevLineText?: string
+  // エラーの行より上の行（ステップ37）
+  aboveText?: string
+}
+
+// Python のことば。名前としては使えないので、NameError にこの名前が出るのは全角の英字で打ったとき
+// （Python は全角の英字を半角の名前に読みかえるが、ことばにはならない・ステップ36）。
+// ふだんは PyEditor の実行前のチェックが全角を先に見つけるので、ここに来るのは import 先のファイルなどに全角があるとき。
+// Ｔｒｕｅ・Ｆａｌｓｅ・Ｎｏｎｅ は NameError ではなく ValueError になるので入れない
+const KEYWORDS = ['break', 'continue', 'pass', 'while', 'for', 'in', 'if', 'elif', 'else', 'import', 'def', 'return',
+  'and', 'or', 'not', 'is']
+
+// whlie・While・wile のように、while のつづりをまちがえたとき（ステップ37）。
+// Python 3.13 には「Did you mean 'while'」が出ないので、エラーの行の先頭のことばを見る
+function misspelledWhile(lineText: string | undefined): boolean {
+  // whlie n <= 5:  # コメント・whlie(n <= 5): も受ける
+  const w = lineText?.match(/^\s*([A-Za-z]+)(?:\s+|\()[^\n]*:\s*(#.*)?$/)?.[1]
+  if (!w || w === 'while' || !/^w/i.test(w)) return false
+  const a = w.toLowerCase()
+  const b = 'while'
+  // ならべかえ（whlie）・1文字ぬけ（wile）・1文字多い（whiile）・大文字（While）を受ける
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1)
+    }
+  return d[a.length][b.length] <= 2
 }
 
 // sum のリストの数を " " でかこんだとき（ステップ24）。sum(x) + "円" のように + で文字をつないだ行は、ふつうの「文字と数」のまちがい
@@ -44,6 +72,14 @@ export function friendlyError(err: PyError): string {
     if (message.includes('unexpected indent') && err.line && err.prevLineText && /^\s*#.*[^\s#]for\s+\w+\s+in\b.*:\s*$/.test(err.prevLineText))
       return `${err.line - 1}行目：for の行が、上のコメントの行とつながっているよ。for の前で Enter を押して、行を分けよう`
     if (message.includes('unexpected indent')) return `${where}の行のはじめに、いらないスペースがあるよ`
+    // 字下げの空白の数が、上の行とそろっていないとき（ステップ37：Backspace をとちゅうで止めた）
+    if (message.includes('unindent does not match'))
+      return `${where}の字下げの空白の数が、上の行とそろっていないよ。行のはじめの空白を Backspace で消して、Tab で入れ直そう`
+    // break・continue を、くり返しの外に書いたとき（ステップ36 の動画 S07・ステップ37 で while も）
+    if (message.includes("'break' outside loop"))
+      return `${where}：break は、くり返し（for や while）の 中でしか 使えないよ。for や while の 中に 字下げして 書こう`
+    if (message.includes("'continue' not properly in loop"))
+      return `${where}：continue は、くり返し（for や while）の 中でしか 使えないよ。for や while の 中に 字下げして 書こう`
     // elif のまちがい（ステップ18）。else if は expected ':' になり「コロンをつけよう」では直せないので、先に見る
     if (/\belse\s+if\b/.test(err.trace)) return `${where}：else if ではなく、elif と書こう`
     if (/\belseif\b/.test(err.trace) || message.includes("Did you mean 'elif'")) return `${where}：elseif ではなく、elif と書こう`
@@ -53,6 +89,9 @@ export function friendlyError(err: PyError): string {
       return `${where}：for のうしろは i だけ。1 をたすのは print の中だよ（れい：print(i + 1)）`
     if (message.includes("expected ':'")) return `${where}の行のおわりに : （コロン）をつけよう`
     if (message.includes('unmatched')) return `${where}に、開いていないカッコの ) があるよ`
+    // whlie・While のように、while のつづりをまちがえたとき（ステップ37）
+    if ((message.includes('invalid syntax') || message.includes("Did you mean 'while'")) && misspelledWhile(err.lineText))
+      return `${where}：while のつづりは w・h・i・l・e。小文字で書こう`
     // if word = "ひらけごま": のように、くらべるのに = を1つだけ書いたとき（ステップ17の動画と同じ説明）
     if (message.includes("Maybe you meant '=='")) return `${where}：くらべるときは = を2つ（==）書こう`
     // for dan in [1 2]: のように、カンマをわすれたとき（ステップ34）
@@ -76,8 +115,16 @@ export function friendlyError(err: PyError): string {
       return `${where}：${name[1]} は、random.${name[1]}( ) のように、random と . をつけて書こう`
     // for より上で print(i) のように、for の i を使ったとき（ステップ30）。i の箱は for の行が作る。
     // i はステップ30 から使う名前（ステップ1〜29 のコードには出てこない）
+    // while で数えていて print(i) や while i <= 5: と書いたとき（ステップ37）。
+    // エラーの行かその上に while があって、for i の行がないときは、上で作った箱の名前を使う
+    const upTo = `${err.aboveText ?? ''}\n${err.lineText ?? ''}`
+    if (name && name[1] === 'i' && /^\s*while\b/m.test(upTo) && !/^\s*for\s+i\s+in\b/m.test(upTo))
+      return `${where}：i の箱は、まだ作られていないよ。while で数えるときは、上の行で作った箱の名前（れい：n）を使おう`
     if (name && name[1] === 'i')
       return `${where}：i の箱は、for の行で作られるよ。for より上では、まだ箱がないんだ。for の行の名前も i になっているか確かめよう`
+    // ｂｒｅａｋ のように、Python のことばを全角の英字で打ったとき（ステップ36）。つづりは合っているので、全角を教える
+    if (name && KEYWORDS.includes(name[1]))
+      return `${where}の ${name[1]} が全角になっているよ。半角（英数字モード）で打ち直そう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
@@ -208,8 +255,8 @@ export const ERROR_TALK: Record<string, { label: string; talk: string }> = {
   mathSign: { label: '× ÷ を使った', talk: '「Python のかけ算は * 、わり算は / だよ。キーボードのどこにあるかな？」' },
   paren: { label: 'カッコの閉じわすれ', talk: '「( と ) の数を、指でかぞえてみよう」' },
   quote: { label: '" の閉じわすれ', talk: '「文字のはじめと おわりに " があるか、見てみよう」' },
-  indent: { label: '字下げ（行のはじめの空白）', talk: '「if や for の次の行は、Tab キーで字下げしよう」' },
-  colon: { label: ': のつけわすれ', talk: '「if や for の行のおわりに : はある？」' },
+  indent: { label: '字下げ（行のはじめの空白）', talk: '「if・for・while の次の行は、Tab キーで字下げしよう」' },
+  colon: { label: ': のつけわすれ', talk: '「if・for・while の行のおわりに : はある？」' },
   syntax: { label: '書き方のまちがい', talk: '「💡 ヒントのコードと、1文字ずつくらべてみよう」' },
   name: { label: '名前のつづり・作りわすれ', talk: '「その名前、上の行で = で作ってある？ つづりは同じ？」' },
   numQuote: { label: '数のリストに \" \"', talk: '「数のリストは \" \" なしで書くよ。リストの行を見てみよう」' },

@@ -223,6 +223,8 @@ function describeError(err, main) {
     trace: userTrace.join("\n"),
     lineText: src && line ? src[line - 1] : undefined,
     prevLineText: src && line && line > 1 ? src[line - 2] : undefined,
+    // エラーの行より上の行（ステップ37：while で数えていて print(i) と書いたかを見る）
+    aboveText: src && line && line > 1 ? src.slice(0, line - 1).join("\n") : undefined,
   };
 }
 
