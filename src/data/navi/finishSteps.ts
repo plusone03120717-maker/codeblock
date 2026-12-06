@@ -258,7 +258,7 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 33,
     "title": "ステップ33の仕上げ",
-    "description": "for と range でくりかえそう",
+    "description": "for でリストの中身を1つずつ",
     "difficulty": "ふつう"
   },
   {
@@ -6573,236 +6573,128 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "何が出る？①",
+      "title": "箱の名前が k でも",
       "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
-      "codeToRead": "for i in range(4):\n    print(i)",
+      "codeToRead": "for k in range(3):\n    print(k)",
       "choices": [
-        "1・2・3・4",
-        "0・1・2・3",
-        "4だけ"
+        "k・k・k",
+        "0・1・2",
+        "エラーになる"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "0・1・2・3",
-      "hint": "i は 0 から始まるよ。",
-      "explanation": "range(4) は 0・1・2・3 の4回。",
+      "expectedOutput": "0・1・2",
+      "hint": "for のうしろの名前は、for が作る箱の名前だよ",
+      "explanation": "for のうしろの名前は、for が作る箱の名前。i でなくても、0・1・2 が順に入るよ。かぎかっこがないから、k という文字は出ないよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "何が出る？②",
+      "title": "リストを1つずつ",
       "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
-      "codeToRead": "for i in range(3):\n    print(2 * i)",
+      "codeToRead": "iro = [\"あか\", \"あお\", \"きいろ\"]\nfor kore in iro:\n    print(kore)",
       "choices": [
-        "0・2・4",
-        "2・4・6",
-        "0・1・2"
+        "0・1・2",
+        "['あか', 'あお', 'きいろ'] が3回",
+        "あか・あお・きいろ"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "0・2・4",
-      "hint": "i が 0・1・2 のとき、2 * i はいくつ？",
-      "explanation": "2 × 0、2 × 1、2 × 2 で 0・2・4 だよ。",
+      "correctAnswer": 2,
+      "expectedOutput": "あか・あお・きいろ",
+      "hint": "in のうしろは、リストだね",
+      "explanation": "in のうしろがリストだから、中身が前から1つずつ kore に入るよ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "実行したら「IndentationError: expected an indented block」と出た。どう直す？",
-      "codeToRead": "for i in range(3):\nprint(i)",
+      "title": "リストが3回出た！",
+      "description": "[72, 95, 88] が3回出た。1つずつ出すには、どう直す？",
+      "codeToRead": "tensu = [72, 95, 88]\nfor ten in tensu:\n    print(tensu)",
       "choices": [
-        "range(3) を range(4) にする",
-        "i を \"i\" にする",
-        "print(i) の前に、半角4文字の字下げをつける"
+        "print(ten) にする",
+        "print(tensu[0]) にする",
+        "range(tensu) にする"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "print(i) の前に、半角4文字の字下げをつける",
-      "hint": "for の中の行はどう書いたかな？",
-      "explanation": "for の中でくりかえす行は、字下げ（インデント）をつけるよ。",
+      "correctAnswer": 0,
+      "expectedOutput": "print(ten) にする",
+      "hint": "1つずつ入るのは、どの名前の箱かな？",
+      "explanation": "tensu はリストぜんぶ。1つずつ入るのは、for のうしろに書いた箱の ten だよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "1・2・3 を出す",
-      "description": "for と range(3) を使って、1・2・3 を1行ずつ出そう！（i + 1 を使うよ）",
-      "expectedOutput": "1\n2\n3",
-      "correctCode": "for i in range(3):\n    print(i + 1)",
-      "availableBlocks": [
-        {
-          "id": "b0",
-          "text": "for",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b1",
-          "text": "i",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b2",
-          "text": "in",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b3",
-          "text": "range",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b4",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b5",
-          "text": "3",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b6",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl8",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind9",
-          "text": "    ",
-          "type": "indent",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b10",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b11",
-          "text": "+",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b12",
-          "text": "1",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b13",
-          "text": "4",
-          "type": "number",
-          "color": "bg-yellow-100"
-        }
+      "type": "quiz",
+      "title": "1文字ずつ出た！",
+      "description": "i・r・o と1文字ずつ出た。リストの中身を出すには、どう直す？",
+      "codeToRead": "iro = [\"あか\", \"あお\", \"きいろ\"]\nfor kore in \"iro\":\n    print(kore)",
+      "choices": [
+        "iro をかくかっこでかこむ",
+        "かぎかっこを消す",
+        "print の中を \"iro\" にする"
       ],
-      "rules": [
-        {
-          "requires": [
-            "for "
-          ],
-          "message": "for を使ってくりかえそう！"
-        }
-      ]
+      "correctAnswer": 1,
+      "expectedOutput": "かぎかっこを消す",
+      "hint": "かぎかっこでかこむと、何になるかな？",
+      "explanation": "かぎかっこでかこむと、ただの文字になるよ（ステップ4）。リストの名前は、かこまないで書こう。",
+      "availableBlocks": []
     },
     {
       "id": 5,
-      "title": "リストを1つずつ",
-      "description": "for を使って、lunch の中身を1つずつ表示しよう！",
-      "expectedOutput": "ラーメン\nカレー\nうどん",
-      "correctCode": "for i in lunch:\n    print(i)",
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「35 回」「42 回」「28 回」「50 回」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "35 回\n42 回\n28 回\n50 回",
+      "correctCode": "kaisu = [35, 42, 28, 50]\nfor kai in kaisu:\n    print(kai, \"回\")",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "for",
+          "text": "for kai in range(kaisu):",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
           "id": "b1",
-          "text": "i",
-          "type": "variable",
-          "color": "bg-sky-200"
+          "text": "print(kai, \"回\")",
+          "type": "function",
+          "color": "bg-yellow-200"
         },
         {
           "id": "b2",
-          "text": "in",
+          "text": "kaisu = [35, 42, 28, 50]",
+          "type": "variable",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b3",
+          "text": "print(kaisu, \"回\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b4",
+          "text": "for kai in kaisu:",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
-          "id": "b3",
-          "text": "lunch",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b4",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl5",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind6",
+          "id": "ind5",
           "text": "    ",
           "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b7",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b8",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b9",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b10",
-          "text": "range",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "id": "nl6",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
         }
       ],
-      "prefixCode": "lunch = [\"ラーメン\", \"カレー\", \"うどん\"]",
       "rules": [
         {
           "requires": [
-            "in lunch"
+            "in kaisu:",
+            "print(kai,"
           ],
-          "message": "for i in lunch: で、リストから1つずつ取り出せるよ！"
+          "message": "in の うしろは リストの 名前・print の 中は 箱の 名前！"
         }
       ]
     }
@@ -9445,10 +9337,10 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "for i in range(2):\n    print(\"やあ\")"
+          "good": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nfor ryouri in lunch:\n    print(ryouri)"
         }
       }
     ]

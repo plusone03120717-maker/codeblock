@@ -385,7 +385,7 @@ export function StudyClient({ step: stepNo }: { step: number }) {
       : {
           // 前の動画を分けたステップで、前の部分のコードのつづきを打つときは、そのコードを先に入れておく
           [step.fileName]: step.starter
-            ? `# ${step.title}：前のステップのコードのつづきから打とう\n${step.starter}\n`
+            ? `# ${step.title}：${step.starterNote ?? '前のステップのコードのつづきから打とう'}\n${step.starter}\n`
             : `# ${step.title} を見ながら、同じコードを打ってみよう\n`,
         }
   // チャレンジの見出しでは、チャレンジごとの新しいファイル（challenge1.py など）を開く
