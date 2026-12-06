@@ -58,9 +58,16 @@ export function friendlyError(err: PyError): string {
     // randint(1, 6) のように、random. をつけずに書いたとき（ステップ26）。名前のあとに ( があるときだけ
     if (name && ['randint', 'choice'].includes(name[1]) && new RegExp(`\\b${name[1]}\\s*\\(`).test(err.trace))
       return `${where}：${name[1]} は、random.${name[1]}( ) のように、random と . をつけて書こう`
+    // for より上で print(i) のように、for の i を使ったとき（ステップ30）。i の箱は for の行が作る。
+    // i はステップ30 から使う名前（ステップ1〜29 のコードには出てこない）
+    if (name && name[1] === 'i')
+      return `${where}：i の箱は、for の行で作られるよ。for より上では、まだ箱がないんだ。for の行の名前も i になっているか確かめよう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
+    // for i in 5: のように、range をわすれて数を書いたとき（ステップ30 の動画と同じ説明）
+    if (message.includes("'int' object is not iterable") && /\bfor\b[^\n]*\bin\b/.test(err.trace))
+      return `${where}：くり返す回数は range( ) でかこもう（れい：range(5)）`
     // sum のリストの数を " " でかこんだとき（ステップ24）。下の「数も " " でかこもう」とは逆なので、先に見る
     if (sumQuoted(err)) return `${where}：リストの数に " " がついているよ。数は " " なしで書こう`
     if (sumOutside(err)) return `${where}：リストの外に数があるよ。数は [ ] の中に書こう`
@@ -74,6 +81,23 @@ export function friendlyError(err: PyError): string {
       : null
     if (plusName)
       return `${where}：文字と数は + でつなげないよ。カンマで区切って、print(${plusName[1]}, ${plusName[2]}) のように書こう`
+    // print("クイズは全部で" + len(mondai) + "問") のように、print の中で len( ) の数を文字と + でつないだとき（ステップ29）。
+    // その行の + をカンマにした形を見せる
+    const lenPlus = message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")
+      ? err.trace.split('\n').find((l) => /\bprint\s*\(/.test(l) && /\+\s*len\s*\(|\blen\s*\([^()\n]*\)\s*\+/.test(l))
+      : undefined
+    if (lenPlus)
+      return `${where}：len( ) の数は、文字と + でつなげないよ。カンマで区切って、${lenPlus.trim().replace(/\s*\+\s*(len\s*\([^()\n]*\))/g, ', $1').replace(/(len\s*\([^()\n]*\))\s*\+\s*/g, '$1, ')} のように書こう`
+    // random.randint(0, mondai - 1) のように、リストから数をひいたとき（ステップ29）
+    if (message.includes("unsupported operand type(s) for -: 'list' and 'int'")) {
+      const ls = err.trace.match(/([A-Za-z_]\w*)\s*-\s*\d/)
+      return `${where}：リストから数はひけないよ。len(${ls ? ls[1] : 'mondai'}) - 1 のように、len( ) でこ数にしてからひこう`
+    }
+    // len[mondai] のように、len に [ ] をつけたとき（ステップ29）
+    if (message.includes("'builtin_function_or_method' object is not subscriptable") && /\blen\s*\[/.test(err.trace)) {
+      const ls = err.trace.match(/\blen\s*\[\s*([A-Za-z_]\w*)/)
+      return `${where}：len は len(${ls ? ls[1] : 'mondai'}) のように、( ) で書こう`
+    }
     // input(str(suji1), "たす") のように、input の ( ) にカンマで2つ以上入れたとき（ステップ27）
     if (/input expected at most 1 argument|_navi_input\(\) takes from 0 to 1 positional argument/.test(message))
       return `${where}：input の ( ) に入れられる文字は1つだけ。str( ) と + でつないでから入れよう`
@@ -86,6 +110,11 @@ export function friendlyError(err: PyError): string {
       : null
     if (bareNum)
       return `${where}：数を文字とつなぐときは、str( ) でかこもう（れい：str(${bareNum[1] ?? bareNum[2]})）`
+    // input(nazo + "は？") のように、リストの名前に番号をつけずに文字とつないだとき（ステップ28）
+    if (message.includes('can only concatenate list (not "str")')) {
+      const ls = err.trace.match(/([A-Za-z_]\w*)\s*\+\s*["']/)
+      return `${where}：リストと文字は + でつなげないよ。${ls ? ls[1] : 'nazo'}[ban] のように、番号をつけて1つ取り出そう`
+    }
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）

@@ -218,7 +218,31 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 28,
     "title": "ステップ28の仕上げ",
-    "description": "str・int で型をそろえて、足し算アプリ",
+    "description": "2つのリストを同じ番号で使って、なぞなぞアプリ",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-29",
+    "unitNumber": 31,
+    "subNumber": 29,
+    "title": "ステップ29の仕上げ",
+    "description": "len(mondai) - 1 で、問題をふやしても直さないクイズ",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-30",
+    "unitNumber": 31,
+    "subNumber": 30,
+    "title": "ステップ30の仕上げ",
+    "description": "for と range で、同じことをくり返す",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-31",
+    "unitNumber": 31,
+    "subNumber": 31,
+    "title": "ステップ31の仕上げ",
+    "description": "i を計算に使って、5の段",
     "difficulty": "ふつう"
   },
   {
@@ -5885,89 +5909,393 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "問題の文を作る",
+      "title": "同じ番号のペア",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "suji1 = 3\nsuji2 = 4\nprint(str(suji1) + \"+\" + str(suji2) + \"はいくつ？\")",
+      "codeToRead": "nazo = [\"動物のパン\", \"すわれないイス\", \"こわくないトラ\"]\nseikai = [\"パンダ\", \"アドバイス\", \"トランプ\"]\nprint(nazo[2], seikai[2])",
       "choices": [
-        "7はいくつ？",
-        "3+4はいくつ？",
+        "すわれないイス アドバイス",
+        "こわくないトラ トランプ",
         "エラーになる"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "3+4はいくつ？",
-      "hint": "str( ) で文字にしてから + でつないでいるよ。",
-      "explanation": "文字どうしの + はつなぐだけ。計算はしないので「3+4はいくつ？」だよ。",
+      "expectedOutput": "こわくないトラ トランプ",
+      "hint": "番号は 0 から数えるよ。2 は何こめかな？",
+      "explanation": "番号は 0 から数えるので、2 は3つめ。nazo[2] は「こわくないトラ」、seikai[2] は「トランプ」。同じ番号どうしのペアが出るよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "数にしてくらべる",
-      "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "kotae = int(\"7\")\nprint(kotae == 7)",
+      "title": "番号を 3 にすると",
+      "description": "このコードを何回も実行すると、どうなる？",
+      "codeToRead": "import random\nnazo = [\"動物のパン\", \"すわれないイス\", \"こわくないトラ\"]\nseikai = [\"パンダ\", \"アドバイス\", \"トランプ\"]\nban = random.randint(0, 3)\nprint(nazo[ban], seikai[ban])",
       "choices": [
-        "True",
-        "False",
-        "エラーになる"
+        "いつも、なぞなぞと答えが出る",
+        "ときどき IndexError になる",
+        "いつも IndexError になる"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "True",
-      "hint": "int( ) で数になっているかな？",
-      "explanation": "int(\"7\") で数の 7 になったので、7 と同じ。True だよ。",
+      "correctAnswer": 1,
+      "expectedOutput": "ときどき IndexError になる",
+      "hint": "randint(0, 3) は、0・1・2・3 のどれかを選ぶよ。リストにある番号は？",
+      "explanation": "リストの番号は 0・1・2 まで。3 が選ばれたときだけ IndexError になるよ。4回に1回くらいなので、何回か実行しないと気づかないこともあるよ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "実行したら TypeError が出た。どう直す？",
-      "codeToRead": "suji1 = 3\nprint(suji1 + \"はいくつ？\")",
+      "title": "答えがずれているのを直そう",
+      "description": "「動物のパンは？」に「パンダ」と入れたのに「ざんねん。答えは アドバイス」と出た。どう直す？",
+      "codeToRead": "nazo = [\"動物のパン\", \"すわれないイス\", \"こわくないトラ\"]\nseikai = [\"アドバイス\", \"パンダ\", \"トランプ\"]\nban = 0\nkotae = input(nazo[ban] + \"は？\")\nif kotae == seikai[ban]:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai[ban])",
       "choices": [
-        "\"はいくつ？\" を int( ) でかこむ",
-        "+ を * にする",
-        "suji1 を str(suji1) にする"
+        "seikai の \"アドバイス\" と \"パンダ\" を入れかえる",
+        "ban = 0 を ban = 1 にする",
+        "if kotae = seikai[ban]: にする"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "suji1 を str(suji1) にする",
-      "hint": "数と文字は、そのままでは + できないよ。",
-      "explanation": "str(suji1) で文字にそろえると、+ でつなげられるよ。",
+      "correctAnswer": 0,
+      "expectedOutput": "seikai の \"アドバイス\" と \"パンダ\" を入れかえる",
+      "hint": "問題のリストと答えのリストは、同じ順にならんでいるかな？",
+      "explanation": "答えのリストの順が、問題とずれているよ。同じ番号どうしがペアになるように、\"パンダ\" を 0番、\"アドバイス\" を 1番にならべかえよう。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "正解か調べる",
-      "description": "goukei と kotae が同じなら「正解です」と出そう！",
-      "expectedOutput": "正解です",
-      "correctCode": "if goukei == kotae:\n    print(\"正解です\")",
+      "title": "同じ番号で出す",
+      "description": "ban が 1 のとき、問題と答えをペアで表示しよう！",
+      "expectedOutput": "すわれないイス アドバイス",
+      "correctCode": "print(nazo[ban], seikai[ban])",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "if",
-          "type": "keyword",
-          "color": "bg-blue-200"
+          "text": "print",
+          "type": "function",
+          "color": "bg-yellow-200"
         },
         {
           "id": "b1",
-          "text": "goukei",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "nazo",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b3",
+          "text": "[",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "ban",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b5",
+          "text": "]",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b6",
+          "text": ",",
+          "type": "separator",
+          "color": "bg-purple-200"
+        },
+        {
+          "id": "b7",
+          "text": "seikai",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b8",
+          "text": "[",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b9",
+          "text": "ban",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b10",
+          "text": "]",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b11",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b12",
+          "text": "1",
+          "type": "number",
+          "color": "bg-yellow-100"
+        }
+      ],
+      "prefixCode": "nazo = [\"動物のパン\", \"すわれないイス\", \"こわくないトラ\"]\nseikai = [\"パンダ\", \"アドバイス\", \"トランプ\"]\nban = 1",
+      "rules": [
+        {
+          "requiresPattern": "nazo\\[\\s*ban\\s*\\][\\s\\S]*seikai\\[\\s*ban\\s*\\]",
+          "message": "nazo も seikai も、同じ番号 ban を使おう！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "quiz",
+      "title": "答えとくらべる行",
+      "description": "なぞなぞを出して、同じ番号の答えとくらべたい。（　）に入る正しい行はどれ？",
+      "codeToRead": "import random\nnazo = [\"動物のパン\", \"すわれないイス\", \"こわくないトラ\"]\nseikai = [\"パンダ\", \"アドバイス\", \"トランプ\"]\nban = random.randint(0, 2)\nkotae = input(nazo[ban] + \"は？\")\n（　）\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai[ban])",
+      "choices": [
+        "if kotae == seikai[0]:",
+        "if kotae == random.choice(seikai):",
+        "if kotae == seikai[ban]:"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "if kotae == seikai[ban]:",
+      "hint": "問題を選んだ番号は、どの名前に入っているかな？",
+      "explanation": "問題は nazo[ban] で出したので、答えも同じ番号 ban の seikai[ban] とくらべるよ。seikai[0] はいつも「パンダ」、choice はべつの答えを選んでしまうことがあるよ。",
+      "availableBlocks": []
+    }
+  ],
+  "31-29": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "いちばんうしろの番号",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "mondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]\nprint(len(mondai) - 1)",
+      "choices": [
+        "4",
+        "3",
+        "エラーになる"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "3",
+      "hint": "len(mondai) は、mondai に入っているもののこ数だよ",
+      "explanation": "mondai には4つ入っているので len(mondai) は 4。4 - 1 で 3 が出るよ。番号は 0 から数えるので、いちばんうしろの番号が 3 だね。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "答えを足しわすれると",
+      "description": "seikai に「チーター」を足しわすれた。何回も実行すると、エラーになるのはどのとき？",
+      "codeToRead": "import random\nmondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]\nseikai = [\"キリン\", \"ゾウ\", \"ウサギ\"]\nban = random.randint(0, len(mondai) - 1)\nkotae = input(mondai[ban] + \"のは？\")\nif kotae == seikai[ban]:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai[ban])",
+      "choices": [
+        "ban が 0 のとき",
+        "ban が 3 のとき",
+        "いつもエラーになる"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "ban が 3 のとき",
+      "hint": "len が数えるのは mondai だけ。seikai には何番まであるかな？",
+      "explanation": "len(mondai) は 4 なので、ban は 0〜3。seikai は 0〜2 番までしかないので、ban が 3 のときだけ seikai[ban] で IndexError になるよ。4つめの問題が出たときしかエラーにならないので、気づきにくいよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "ときどきエラーを直そう",
+      "description": "問題を出すと、ときどき IndexError になる。どう直す？",
+      "codeToRead": "import random\nmondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]\nseikai = [\"キリン\", \"ゾウ\", \"ウサギ\", \"チーター\"]\nban = random.randint(0, len(mondai))\nkotae = input(mondai[ban] + \"のは？\")\nif kotae == seikai[ban]:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai[ban])",
+      "choices": [
+        "random.randint(0, len(mondai) - 1) にする",
+        "random.randint(1, len(mondai)) にする",
+        "seikai を len(seikai) にする"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "random.randint(0, len(mondai) - 1) にする",
+      "hint": "番号は 0 から。4つなら、いちばんうしろの番号はいくつ？",
+      "explanation": "len(mondai) は 4 なので、randint(0, 4) になり、ないはずの 4番が選ばれることがあるよ。番号は 0 から数えるので、- 1 をつけて randint(0, len(mondai) - 1) にしよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "答えを足す場所を直そう",
+      "description": "「足が速いのは？」に「チーター」と入れたのに「ざんねん。答えは ウサギ」と出た。どう直す？",
+      "codeToRead": "mondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]\nseikai = [\"チーター\", \"キリン\", \"ゾウ\", \"ウサギ\"]\nban = 3\nkotae = input(mondai[ban] + \"のは？\")\nif kotae == seikai[ban]:\n    print(\"正解！\")\nelse:\n    print(\"ざんねん。答えは\", seikai[ban])",
+      "choices": [
+        "seikai の \"チーター\" を、いちばんうしろに動かす",
+        "ban = 3 を ban = 0 にする",
+        "mondai の \"足が速い\" を消す"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "seikai の \"チーター\" を、いちばんうしろに動かす",
+      "hint": "問題は mondai のいちばんうしろに足したよ。答えはどこに足したかな？",
+      "explanation": "問題はうしろに足したのに、答えの \"チーター\" をいちばん前に足したので、番号がずれているよ。問題と答えは、いつもセットで、同じ順（同じ場所）に足そう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、いちばんうしろの問題と答えを表示しよう！（ban は len を使って決めるよ）",
+      "expectedOutput": "足が速いのは？ チーター",
+      "correctCode": "mondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]\nseikai = [\"キリン\", \"ゾウ\", \"ウサギ\", \"チーター\"]\nban = len(mondai) - 1\nprint(mondai[ban] + \"のは？\", seikai[ban])",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print(mondai[ban] + \"のは？\", seikai[ban])",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "ban = len(mondai) - 1",
           "type": "variable",
           "color": "bg-sky-200"
         },
         {
           "id": "b2",
-          "text": "==",
-          "type": "operator",
-          "color": "bg-orange-200"
+          "text": "seikai = [\"キリン\", \"ゾウ\", \"ウサギ\", \"チーター\"]",
+          "type": "variable",
+          "color": "bg-sky-200"
         },
         {
           "id": "b3",
-          "text": "kotae",
+          "text": "mondai = [\"首が長い\", \"鼻が長い\", \"耳が長い\", \"足が速い\"]",
           "type": "variable",
           "color": "bg-sky-200"
         },
         {
           "id": "b4",
-          "text": ":",
-          "type": "colon",
+          "text": "ban = len(mondai)",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "nl5",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "len(mondai) - 1"
+          ],
+          "message": "いちばんうしろの番号は len(mondai) - 1 だよ！"
+        }
+      ]
+    }
+  ],
+  "31-30": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "i に入る数",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "for i in range(3):\n    print(i)",
+      "choices": [
+        "0・1・2",
+        "1・2・3",
+        "0・1・2・3"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "0・1・2",
+      "hint": "i には 0 から順に数が入るよ。range(3) は何回くり返す？",
+      "explanation": "range(3) は 3回くり返して、i には 0・1・2 が順に入るよ。i の箱は for の行が作って、数を入れてくれるので、イコールはいらないんだ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "何行出る？",
+      "description": "このコードを実行すると、全部で何行出る？",
+      "codeToRead": "for i in range(4):\n    print(\"ジャンプ\")\nprint(\"おしまい\")",
+      "choices": [
+        "2行",
+        "5行",
+        "8行"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "5行",
+      "hint": "くり返すのは、字下げした行だけだよ",
+      "explanation": "字下げした「ジャンプ」は 4回。字下げしていない「おしまい」は for の外なので、くり返しがおわってから1回だけ。4 + 1 で 5行だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "エラーを直そう①",
+      "description": "実行したら「SyntaxError: expected ':'」と出た。どう直す？",
+      "codeToRead": "for i in range(4)\n    print(i)",
+      "choices": [
+        "print(i) の字下げを消す",
+        "range(4) のうしろに : をつける",
+        "range(4) を range(5) にする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "range(4) のうしろに : をつける",
+      "hint": "if の行のおわりには、何をつけたかな？",
+      "explanation": "for の行のおわりにも、if と同じようにコロン（:）をつけるよ。for i in range(4): と書くと、0・1・2・3 が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "エラーを直そう②",
+      "description": "実行したら「TypeError: 'int' object is not iterable」と出た。どう直す？",
+      "codeToRead": "for i in 4:\n    print(i)",
+      "choices": [
+        "4 を \"4\" にする",
+        "for を if にする",
+        "4 を range(4) にする"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "4 を range(4) にする",
+      "hint": "くり返す回数は、何でかこむんだったかな？",
+      "explanation": "4 は、ただの数1つ。i に順に入れる数がならんでいないので、エラーになるよ。range(4) でかこむと 0・1・2・3 の4つがならんで、1つずつ i に入るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「がんばれ！」を3回出したあとに「ゴール！」を1回出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "がんばれ！\nがんばれ！\nがんばれ！\nゴール！",
+      "correctCode": "for i in range(3):\n    print(\"がんばれ！\")\nprint(\"ゴール！\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print(\"ゴール！\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "for i in range(3):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b2",
+          "text": "print(\"がんばれ！\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b3",
+          "text": "for i in 3:",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "ind4",
+          "text": "    ",
+          "type": "indent",
           "color": "bg-gray-200"
         },
         {
@@ -5975,117 +6303,137 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "text": "↵",
           "type": "newline",
           "color": "bg-pink-200"
-        },
-        {
-          "id": "ind6",
-          "text": "    ",
-          "type": "indent",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b8",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b9",
-          "text": "\"正解です\"",
-          "type": "string",
-          "color": "bg-green-200"
-        },
-        {
-          "id": "b10",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b11",
-          "text": "=",
-          "type": "operator",
-          "color": "bg-orange-200"
         }
       ],
-      "prefixCode": "goukei = 7\nkotae = int(\"7\")",
       "rules": [
         {
           "requires": [
-            "=="
+            "range(3)"
           ],
-          "message": "くらべるときは == （= が2つ）だよ！"
+          "message": "くり返す回数は range( ) でかこもう！"
         }
       ]
+    }
+  ],
+  "31-31": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "i を計算に使うと",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "for i in range(3):\n    print(2 * i)",
+      "choices": [
+        "0・2・4",
+        "2・4・6",
+        "0・1・2"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "0・2・4",
+      "hint": "i には 0・1・2 が順に入るよ。2 をかけると？",
+      "explanation": "i は 0・1・2。それぞれに 2 をかけて、0・2・4 が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "いちばんうしろの行",
+      "description": "このコードを実行すると、いちばんうしろに出る行は？",
+      "codeToRead": "for i in range(4):\n    print(\"10 ×\", i, \"=\", 10 * i)",
+      "choices": [
+        "10 × 4 = 40",
+        "10 × 3 = 30",
+        "10 × i = 10 * i"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "10 × 3 = 30",
+      "hint": "range(4) のとき、i のいちばんうしろの数はいくつ？",
+      "explanation": "range(4) で、i のいちばんうしろは 4 ひく 1 で 3。10 × 3 = 30 が出るよ。かぎかっこの外の i と 10 * i は、中の数におきかわるよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "エラーを直そう",
+      "description": "実行したら「SyntaxError: invalid character '×'」と出た。どう直す？",
+      "codeToRead": "for i in range(10):\n    print(\"5 ×\", i, \"=\", 5 × i)",
+      "choices": [
+        "かぎかっこの中の × を * にする",
+        "i をかぎかっこでかこむ",
+        "うしろの 5 × i の × を * にする"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "うしろの 5 × i の × を * にする",
+      "hint": "かぎかっこの中の × と、外の × は、どうちがうかな？",
+      "explanation": "かぎかっこの中の × は、見せるだけの文字なので使えるよ。計算するかけ算は * で書くので、うしろの × だけを * にしよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "式の数を出そう",
+      "description": "「4 × i = 0」「4 × i = 4」…と出た。「4 × 1 = 4」のように数を出すには？",
+      "codeToRead": "for i in range(10):\n    print(\"4 × i =\", 4 * i)",
+      "choices": [
+        "うしろの 4 * i をかぎかっこでかこむ",
+        "i をかぎかっこの外に出して \"4 ×\", i, \"=\" にする",
+        "range(10) を range(4) にする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "i をかぎかっこの外に出して \"4 ×\", i, \"=\" にする",
+      "hint": "かぎかっこの中の i は、箱の中身かな？ ただの文字かな？",
+      "explanation": "かぎかっこの中の i は、ただの文字。箱の中身を出すときは、かぎかっこでかこまないよ（ステップ4）。\"4 ×\", i, \"=\" のようにカンマでならべよう。",
+      "availableBlocks": []
     },
     {
       "id": 5,
-      "title": "答えを数にする",
-      "description": "kotae には文字の \"7\" が入っているよ。数にして 3 を足して表示しよう！",
-      "expectedOutput": "10",
-      "correctCode": "print(int(kotae) + 3)",
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、2の段（2 × 0 = 0 から 2 × 9 = 18）を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "2 × 0 = 0\n2 × 1 = 2\n2 × 2 = 4\n2 × 3 = 6\n2 × 4 = 8\n2 × 5 = 10\n2 × 6 = 12\n2 × 7 = 14\n2 × 8 = 16\n2 × 9 = 18",
+      "correctCode": "for i in range(10):\n    print(\"2 ×\", i, \"=\", 2 * i)",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "print",
+          "text": "print(\"2 ×\", i, \"=\", 2 × i)",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
           "id": "b1",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
+          "text": "for i in range(9):",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "b2",
-          "text": "int",
+          "text": "print(\"2 ×\", i, \"=\", 2 * i)",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
           "id": "b3",
-          "text": "kotae",
-          "type": "variable",
-          "color": "bg-sky-200"
+          "text": "for i in range(10):",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
-          "id": "b4",
-          "text": ")",
-          "type": "bracket",
+          "id": "ind4",
+          "text": "    ",
+          "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b5",
-          "text": "+",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b6",
-          "text": "3",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b7",
-          "text": "str",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "id": "nl5",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
         }
       ],
-      "prefixCode": "kotae = \"7\"",
       "rules": [
         {
           "requires": [
-            "int("
+            "2 * i"
           ],
-          "message": "文字を整数にするには int( ) だよ！"
+          "message": "計算のかけ算は * だよ！"
         }
       ]
     }
@@ -8886,10 +9234,58 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックでコードを作る問題・正しいコードをえらぶ問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "a = 2\nprint(str(a) + \"こ\")  # 2こ"
+          "good": "ban = random.randint(0, 2)\nprint(nazo[ban], seikai[ban])"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-29",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "ban = random.randint(0, len(mondai) - 1)"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-30",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "for i in range(5):\n    print(i)\nprint(\"おわり！\")"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-31",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "for i in range(10):\n    print(\"5 ×\", i, \"=\", 5 * i)"
         }
       }
     ]
