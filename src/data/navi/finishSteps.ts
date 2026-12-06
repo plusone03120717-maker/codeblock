@@ -262,6 +262,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-34",
+    "unitNumber": 31,
+    "subNumber": 34,
+    "title": "ステップ34の仕上げ",
+    "description": "for の中に for で、九九",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-35",
     "unitNumber": 31,
     "subNumber": 35,
@@ -6699,6 +6707,135 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-34": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "for の中に for",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "for a in [1, 2]:\n    for b in [\"あ\", \"い\"]:\n        print(a, b)",
+      "choices": [
+        "1 あ・2 い",
+        "1 あ・2 あ・1 い・2 い",
+        "1 あ・1 い・2 あ・2 い"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "1 あ・1 い・2 あ・2 い",
+      "hint": "1つめの a に 1 が入ったとき、2つめの for は何回まわる？",
+      "explanation": "1つめの a に 1 が入ると、2つめの b に「あ」「い」がぜんぶ入るよ。そのあと a に 2 が入って、また「あ」「い」。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "★ は何こ？",
+      "description": "このコードを実行すると、★ は何こ出る？",
+      "codeToRead": "for a in range(3):\n    for b in range(4):\n        print(\"★\")",
+      "choices": [
+        "7こ",
+        "12こ",
+        "4こ"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "12こ",
+      "hint": "1つめの for が1回まわるたびに、2つめの for は何回まわる？",
+      "explanation": "1つめの for が3回、そのたびに2つめの for が4回。3 × 4 で 12こだよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "IndentationError が出た！",
+      "description": "実行したら IndentationError（インデンテーションエラー）が出た。どう直す？",
+      "codeToRead": "for dan in [1, 2]:\n    for i in range(9):\n    print(dan, \"×\", i + 1, \"=\", dan * (i + 1))",
+      "choices": [
+        "print の行を、もう1つ字下げする",
+        "for i の行の字下げを消す",
+        "print の行の字下げを消す"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "print の行を、もう1つ字下げする",
+      "hint": "print は、どの for の中に入れたいのかな？",
+      "explanation": "print が2つめの for と同じはしにそろうと、2つめの for の中がからっぽになるよ。print は字下げを2つにしよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "同じ組み合わせしか出ない！",
+      "description": "「グー と グー」「チョキ と チョキ」「パー と パー」しか出ない。ぜんぶの組み合わせを出すには、どう直す？",
+      "codeToRead": "te = [\"グー\", \"チョキ\", \"パー\"]\nfor a in te:\n    for a in te:\n        print(a, \"と\", a)",
+      "choices": [
+        "te のリストを2つ作る",
+        "2つめの箱を b にして、print(a, \"と\", b) にする",
+        "print を2つにする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "2つめの箱を b にして、print(a, \"と\", b) にする",
+      "hint": "2つの for の箱の名前を見てみよう",
+      "explanation": "2つの for の箱が同じ名前だと、2つめの for が、1つめの箱の中身をかきかえてしまうよ。箱の名前は、べつべつにしよう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「赤 1」「赤 2」「青 1」「青 2」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "赤 1\n赤 2\n青 1\n青 2",
+      "correctCode": "for x in [\"赤\", \"青\"]:\n    for y in range(2):\n        print(x, y + 1)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print(x, y + 1)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "for x in range(2):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b2",
+          "text": "for y in range(2):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b3",
+          "text": "print(x, y)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b4",
+          "text": "for x in [\"赤\", \"青\"]:",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "ind5",
+          "text": "    ",
+          "type": "indent",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl6",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "        print(x, y + 1)"
+          ],
+          "message": "2つめの for の 中は 字下げ 2つ！"
+        }
+      ]
+    }
+  ],
   "31-35": [
     {
       "id": 1,
@@ -9341,6 +9478,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "lunch = [\"ラーメン\", \"カレー\", \"ハンバーガー\", \"うどん\"]\nfor ryouri in lunch:\n    print(ryouri)"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-34",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "for dan in [1, 2, 3, 4, 5, 6, 7, 8, 9]:\n    for i in range(9):\n        print(dan, \"×\", i + 1, \"=\", dan * (i + 1))"
         }
       }
     ]

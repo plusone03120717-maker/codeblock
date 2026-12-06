@@ -5,6 +5,9 @@ export type PyError = {
   file: string
   line: number | null
   trace: string
+  // エラーの行と、その上の行の文（字下げつき。worker がファイルから取る・ステップ34）
+  lineText?: string
+  prevLineText?: string
 }
 
 // sum のリストの数を " " でかこんだとき（ステップ24）。sum(x) + "円" のように + で文字をつないだ行は、ふつうの「文字と数」のまちがい
@@ -31,7 +34,14 @@ export function friendlyError(err: PyError): string {
     if (message.includes('was never closed')) return `${where}のカッコ ( が閉じていないよ。 ) を足そう`
     if (message.includes('unterminated string literal') || message.includes('EOL while scanning'))
       return `${where}の " " が片方だけになっているよ。文字のおわりにも " をつけよう`
+    // for の中に for で、print の字下げが1つだけのとき（ステップ34）。字下げはあるが、すぐ上の for の中に入っていない
+    const blockOf = message.match(/expected an indented block after '(\w+)' statement/)
+    if (blockOf && err.lineText && /^[ \t]+\S/.test(err.lineText))
+      return `${where}：すぐ上の ${blockOf[1]} の中に入れるには、字下げをもう1つ（Tab をもう1回）ふやそう`
     if (message.includes('expected an indented block')) return `${where}の行のはじめに、半角スペース4つ（字下げ）が必要だよ`
+    // Backspace を押しすぎて、for の行が上のコメントの行とつながったとき（ステップ34）。for の行がコメントになり、次の行が unexpected indent になる
+    if (message.includes('unexpected indent') && err.line && err.prevLineText && /^\s*#.*\bfor\s+\w+\s+in\b.*:\s*$/.test(err.prevLineText))
+      return `${err.line - 1}行目：for の行が、上のコメントの行とつながっているよ。for の前で Enter を押して、行を分けよう`
     if (message.includes('unexpected indent')) return `${where}の行のはじめに、いらないスペースがあるよ`
     // elif のまちがい（ステップ18）。else if は expected ':' になり「コロンをつけよう」では直せないので、先に見る
     if (/\belse\s+if\b/.test(err.trace)) return `${where}：else if ではなく、elif と書こう`
@@ -44,6 +54,8 @@ export function friendlyError(err: PyError): string {
     if (message.includes('unmatched')) return `${where}に、開いていないカッコの ) があるよ`
     // if word = "ひらけごま": のように、くらべるのに = を1つだけ書いたとき（ステップ17の動画と同じ説明）
     if (message.includes("Maybe you meant '=='")) return `${where}：くらべるときは = を2つ（==）書こう`
+    // for dan in [1 2]: のように、カンマをわすれたとき（ステップ34）
+    if (message.includes('Perhaps you forgot a comma')) return `${where}：ならべたもののあいだに、カンマ（,）をわすれていないかな`
     if (message.includes('invalid syntax')) return `${where}の書き方がPythonのきまりと合っていないよ。動画のコードと1文字ずつ見くらべよう`
     return `${where}の書き方をもう一度見てみよう（${message}）`
   }
