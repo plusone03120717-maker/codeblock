@@ -13,13 +13,17 @@ function post(msg) {
   self.postMessage(msg);
 }
 
-// 出力（stdout・stderr）は、前に送ってから OUT_GAP_MS たっていなければ、ためておいて次にまとめて送る。
-// while True: print(1) だと1行ずつ送ると1秒に数十万回になり、画面が固まる（2026-12-06）。
-// ためた分は、次の出力・input・終わり・アプリの窓のボタンのあと・time.sleep の前に必ず送る
+// 出力（stdout・stderr）は、OUT_GAP_MS の間に OUT_BURST 回までは、書いたらすぐ送る（ふつうのプログラムは今までと同じ見え方）。
+// それより多いと（while True: print(1) など。1行ずつ送ると1秒に数十万回になり、画面が固まる・2026-12-06）、
+// ためておいて、前に送ってから OUT_GAP_MS たったら、まとめて送る。
+// ためた分は、次の出力・input・終わり・アプリの窓を出す前・アプリの窓のボタンのあと・time.sleep の前に必ず送る
 const OUT_GAP_MS = 16;
+const OUT_BURST = 8;
 let outKind = null;
 let outBuf = "";
 let lastOutPost = 0;
+let burstStart = 0;
+let burstPosts = 0;
 
 function flushOut() {
   if (!outBuf) return;
@@ -34,7 +38,15 @@ function writeOut(kind, text) {
     outKind = kind;
   }
   outBuf += text;
-  if (performance.now() - lastOutPost >= OUT_GAP_MS) flushOut();
+  const now = performance.now();
+  if (now - burstStart >= OUT_GAP_MS) {
+    burstStart = now;
+    burstPosts = 0;
+  }
+  if (burstPosts < OUT_BURST || now - lastOutPost >= OUT_GAP_MS) {
+    burstPosts++;
+    flushOut();
+  }
 }
 
 function requestInput(prompt) {
@@ -45,11 +57,14 @@ function requestInput(prompt) {
   });
 }
 
+// アプリの窓・メッセージの窓を出す前に、ためている出力を送る（その前の print より先に窓が出ないように）
 function tkRender(treeJson) {
+  flushOut();
   post({ type: "tk-render", tree: JSON.parse(treeJson) });
 }
 
 function tkMessage(kind, title, text) {
+  flushOut();
   post({ type: "tk-message", kind, title, text });
 }
 
