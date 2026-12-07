@@ -274,7 +274,7 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 35,
     "title": "ステップ35の仕上げ",
-    "description": "for の中に for・for の中に if",
+    "description": "for の中に if で、偶数だけ",
     "difficulty": "ふつう"
   },
   {
@@ -6840,265 +6840,133 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "for の中の for",
+      "title": "奇数のときだけ",
       "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
-      "codeToRead": "for i in range(2):\n    for j in range(2):\n        print(i * j)",
+      "codeToRead": "for i in range(6):\n    if i % 2 == 1:\n        print(i)",
       "choices": [
-        "0・1・0・1",
-        "0・0・0・1",
-        "0・1・2・3"
+        "0・2・4",
+        "1・3・5",
+        "0・1・2・3・4・5"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "0・0・0・1",
-      "hint": "i が 0 のとき、j は 0・1。i が 1 のときは？",
-      "explanation": "0×0、0×1、1×0、1×1 の順で 0・0・0・1 だよ。",
+      "expectedOutput": "1・3・5",
+      "hint": "2でわったあまりが 1 になるのは、どの数？",
+      "explanation": "i に 0〜5 が1つずつ入って、そのたびに if が調べるよ。2でわったあまりが 1 の回だけ print が動くから、1・3・5。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "わり算のあまり",
-      "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "print(7 % 2)",
+      "title": "a と b",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "for i in range(4):\n    print(\"a\")\n    if i % 2 == 0:\n        print(\"b\")",
       "choices": [
-        "1",
-        "3",
-        "3.5"
+        "a・a・a・a・b・b",
+        "a・b・a・b・a・b・a・b",
+        "a・b・a・a・b・a"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "1",
-      "hint": "% は「わったあまり」だよ。",
-      "explanation": "7 ÷ 2 は 3 あまり 1。% はあまりの 1 を出すよ。",
+      "correctAnswer": 2,
+      "expectedOutput": "a・b・a・a・b・a",
+      "hint": "字下げ1つの print と、字下げ2つの print。それぞれ、どの中かな？",
+      "explanation": "字下げ1つの print(\"a\") は for の中なので毎回。字下げ2つの print(\"b\") は if の中なので、i が 0 と 2 のときだけ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "まちがいを直そう",
-      "description": "偶数の 0・2・4 を出したいのに、1・3・5 が出た。どう直す？",
-      "codeToRead": "for i in range(6):\n    if i % 2 == 1:\n        print(i)",
+      "title": "SyntaxError が出た！",
+      "description": "実行したら SyntaxError（Maybe you meant '=='）が出た。どう直す？",
+      "codeToRead": "for i in range(10):\n    if i % 2 = 0:\n        print(i)",
       "choices": [
-        "% を / にする",
-        "range(6) を range(5) にする",
-        "== 1 を == 0 にする"
+        "0 を \"0\" にする",
+        "= を2つ（==）にする",
+        "コロンを消す"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "== 1 を == 0 にする",
-      "hint": "2 でわったあまりが 0 なのは、偶数？奇数？",
-      "explanation": "偶数は 2 でわり切れる（あまり 0）。== 0 にすると 0・2・4 が出るよ。",
+      "correctAnswer": 1,
+      "expectedOutput": "= を2つ（==）にする",
+      "hint": "くらべるときの記号は？（ステップ17）",
+      "explanation": "= 1つは、箱に入れるときの記号。くらべるときは == だよ（ステップ17）。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "偶数だけ出す",
-      "description": "0〜5 の中で、偶数だけを出そう！",
-      "expectedOutput": "0\n2\n4",
-      "correctCode": "for i in range(6):\n    if i % 2 == 0:\n        print(i)",
-      "availableBlocks": [
-        {
-          "id": "b0",
-          "text": "for",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b1",
-          "text": "i",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b2",
-          "text": "in",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b3",
-          "text": "range",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b4",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b5",
-          "text": "6",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b6",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl8",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind9",
-          "text": "    ",
-          "type": "indent",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b10",
-          "text": "if",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b11",
-          "text": "%",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b12",
-          "text": "2",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b13",
-          "text": "==",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b14",
-          "text": "0",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b15",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b16",
-          "text": "/",
-          "type": "operator",
-          "color": "bg-orange-200"
-        }
+      "type": "quiz",
+      "title": "奇数が1つしか出ない！",
+      "description": "「0 は偶数」「2 は偶数」「4 は偶数」「5 は奇数」しか出ない。0 から 5 まで、ぜんぶ出すには、どう直す？",
+      "codeToRead": "for i in range(6):\n    if i % 2 == 0:\n        print(i, \"は偶数\")\nelse:\n    print(i, \"は奇数\")",
+      "choices": [
+        "else を消す",
+        "if の行の字下げを消す",
+        "else を if と はしをそろえて、下の print も もう1つ字下げする"
       ],
-      "rules": [
-        {
-          "requires": [
-            "%"
-          ],
-          "message": "あまりを調べるときは % だよ！"
-        }
-      ]
+      "correctAnswer": 2,
+      "expectedOutput": "else を if と はしをそろえて、下の print も もう1つ字下げする",
+      "hint": "else は、どの行と はしをそろえるのかな？",
+      "explanation": "else は if と はしをそろえるよ（字下げ1つ）。for と同じはしにあると、if のなかまではなくなってしまうんだ。中の print は字下げ2つ。",
+      "availableBlocks": []
     },
     {
       "id": 5,
-      "title": "for を2重に",
-      "description": "for の中に for を書いて、0・1・2 を2回出そう！",
-      "expectedOutput": "0\n1\n2\n0\n1\n2",
-      "correctCode": "for i in range(2):\n    for j in range(3):\n        print(j)",
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「1」「3」「5」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "1\n3\n5",
+      "correctCode": "for i in range(6):\n    if i % 2 == 1:\n        print(i)",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "for",
+          "text": "print(i)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "if i % 2 = 1:",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
-          "id": "b1",
-          "text": "i",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
           "id": "b2",
-          "text": "in",
+          "text": "for i in range(6):",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
           "id": "b3",
-          "text": "range",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "text": "if i % 2 == 0:",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "b4",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
+          "text": "if i % 2 == 1:",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
-          "id": "b5",
-          "text": "2",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b6",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl8",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind9",
+          "id": "ind5",
           "text": "    ",
           "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b10",
-          "text": "j",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b11",
-          "text": "3",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b12",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "id": "nl6",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
         }
       ],
       "rules": [
         {
           "requires": [
-            "        print"
+            "        print(i)"
           ],
-          "message": "中の for の中は、字下げを2つ重ねるよ！"
+          "message": "if の 中は 字下げ 2つ！"
+        },
+        {
+          "requires": [
+            "== 1"
+          ],
+          "message": "奇数は あまり 1！ くらべる ときは =="
         }
       ]
     }
@@ -9506,10 +9374,10 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "for i in range(2):\n    for j in range(2):\n        print(i, j)"
+          "good": "for i in range(10):\n    if i % 2 == 0:\n        print(i, \"は偶数\")\n    else:\n        print(i, \"は奇数\")"
         }
       }
     ]

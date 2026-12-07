@@ -60,6 +60,9 @@ export function friendlyError(err: PyError): string {
     if (full && full[1] === '÷') return `${where}の ÷ は、パイソンではつかえないよ。わり算は / で書こう`
     if (full) return `${where}に、全角の「${full[1]}」が入っているよ。半角（英数字モード）で打ち直そう`
     if (message.includes('was never closed')) return `${where}のカッコ ( が閉じていないよ。 ) を足そう`
+    // print(i, "は偶数”) のように、文字のおわりを全角の ” でとじたとき（ステップ35）。" の中なので、実行前の全角チェックでは見つからない
+    const fullQuote = message.includes('unterminated string literal') ? err.lineText?.match(/[”“＂]/) : null
+    if (fullQuote) return `${where}：文字のおわりの ${fullQuote[0]} が全角になっているよ。半角にもどして " でとじよう`
     if (message.includes('unterminated string literal') || message.includes('EOL while scanning'))
       return `${where}の " " が片方だけになっているよ。文字のおわりにも " をつけよう`
     // for の中に for で、print の字下げが1つだけのとき（ステップ34）。字下げはあるが、すぐ上の for の中に入っていない
@@ -87,6 +90,9 @@ export function friendlyError(err: PyError): string {
     // for i + 1 in range(5): のように、for のうしろに i + 1 を書いたとき（ステップ32）
     if (message.includes('cannot assign to expression') && /^\s*for\b/m.test(err.trace))
       return `${where}：for のうしろは i だけ。1 をたすのは print の中だよ（れい：print(i + 1)）`
+    // else i % 2 == 1: のように、else のうしろに条件を書いたとき（ステップ35）。else if は上の elif の説明
+    if (message.includes("expected ':'") && /^\s*else\s+[^\s:#]/.test(err.lineText ?? ''))
+      return `${where}：else のうしろには、条件を書かないよ。else: だけにしよう`
     if (message.includes("expected ':'")) return `${where}の行のおわりに : （コロン）をつけよう`
     if (message.includes('unmatched')) return `${where}に、開いていないカッコの ) があるよ`
     // whlie・While のように、while のつづりをまちがえたとき（ステップ37）
@@ -96,6 +102,20 @@ export function friendlyError(err: PyError): string {
     if (message.includes("Maybe you meant '=='")) return `${where}：くらべるときは = を2つ（==）書こう`
     // for dan in [1 2]: のように、カンマをわすれたとき（ステップ34）
     if (message.includes('Perhaps you forgot a comma')) return `${where}：ならべたもののあいだに、カンマ（,）をわすれていないかな`
+    // else を print と同じ字下げ（if より深い所）に書いたとき（ステップ35）
+    // else: だけの行で、上の if より字下げが深いときだけ（else:: や、上の print の字下げが消えた形には出さない）
+    if (message.includes('invalid syntax') && /^\s*else\s*:\s*(#.*)?$/.test(err.lineText ?? '') &&
+        (err.lineText ?? '').search(/\S/) > (err.aboveText ?? '').split('\n').reduce((d, l) => (/^\s*(if|elif)\b/.test(l) ? l.search(/\S/) : d), 99))
+      return `${where}：else は、if と はしをそろえよう。print の行のおわりで Enter を押したら、Backspace を1回`
+    // エラーの行の、文字（" " や ' ' の中）を "S" にしたもの（文字の中の記号やことばを見ないため・ステップ35）
+    const bare = (err.lineText ?? '').replace(/"[^"\n]*"|'[^'\n]*'/g, '"S"')
+    // print(i "は偶数") のように、名前のすぐあとに " を書いたとき（ステップ35）。名前のあとの " には「Perhaps you forgot a comma」が出ない
+    // print(i"は偶数") のように空白がない形も。f" r" b" のような前置きの字は文字の一部なので外す
+    if (message.includes('invalid syntax') && /\bprint\s*\([^\n]*?(?:[\w)\]]\s+"S"|(?![fFrRbBuU]{1,2}"S")\b\w+"S"|[)\]]"S")/.test(bare))
+      return `${where}：ならべたもののあいだに、カンマ（,）をわすれていないかな`
+    // if ten => 80: のように、= を左に書いたとき（ステップ35・ステップ17 と同じ説明）
+    if (message.includes('invalid syntax') && /=\s*[<>]/.test(bare))
+      return `${where}：= は いつも 右がわ。>= や <= と書こう（ステップ17）`
     if (message.includes('invalid syntax')) return `${where}の書き方がPythonのきまりと合っていないよ。動画のコードと1文字ずつ見くらべよう`
     return `${where}の書き方をもう一度見てみよう（${message}）`
   }
@@ -128,6 +148,12 @@ export function friendlyError(err: PyError): string {
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
+    // if tensu >= 80: のように、リストぜんぶを数とくらべたとき（ステップ35）
+    if (/not supported between instances of '(list' and 'int|int' and 'list)'/.test(message))
+      return `${where}：リストぜんぶとは くらべられないよ。for で入った箱の名前でくらべよう`
+    // if ten >= "80": のように、数と文字をくらべたとき（ステップ35）。input の答えのままくらべたときも同じエラー
+    if (/not supported between instances of '(int' and 'str|str' and 'int)'/.test(message))
+      return `${where}：数と文字は くらべられないよ。数は かぎかっこでかこまないよ（input の答えなら int( ) でかこもう）`
     // print(i) + 1 のように、print のかっこの外で 1 をたしたとき（ステップ32）
     if (message.includes("unsupported operand type(s) for +: 'NoneType' and") && /\bprint\s*\([^\n]*\)\s*\+/.test(err.trace))
       return `${where}：+ でたすものは、print のかっこの中に書こう（れい：print(i + 1)）`
