@@ -28,7 +28,10 @@ export function sectionPassed(section: NaviSection, run: { ok: boolean; output: 
   if (section.mustMatch && !new RegExp(section.mustMatch, 'm').test(code)) return false
   if (section.outputPattern) {
     const re = new RegExp(section.outputPattern)
-    return run.ok && norm(run.output).split('\n').some((l) => re.test(l.trim()))
+    const lines = norm(run.output).split('\n').map((l) => l.trim())
+    // 改行（\n）をふくむ形は、出力ぜんぶで見る（ステップ35：「はぐうすう」のひらがなも合格にする10行・5行ちょうど）
+    if (section.outputPattern.includes('\\n')) return run.ok && re.test(lines.join('\n'))
+    return run.ok && lines.some((l) => re.test(l))
   }
   if (section.expected.length === 0) return run.ok
   return run.ok && outputMatches(section.expected, run.output)
