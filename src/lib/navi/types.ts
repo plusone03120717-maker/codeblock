@@ -59,7 +59,8 @@ export type NaviStep = {
   codeblock: string[]
   // まだ CodeBlock にない、これから作るレッスン（準備中として見せる）
   codeblockPlanned?: string[]
-  card?: { title: string; body: string }
+  // ステップの画面の下に出すお知らせ。href があればボタン（ステップ39：検定へ）
+  card?: { title: string; body: string; href?: string; button?: string }
   // おさらい1問（つぎの回のはじめ）。分けたステップの前の部分などは無い
   review?: { question: string; choices: string[]; answer: number }
   appWindow?: boolean

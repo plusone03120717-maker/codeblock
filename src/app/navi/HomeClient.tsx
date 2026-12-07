@@ -28,6 +28,8 @@ import { naviLessonLabel } from '@/data/navi/finish31'
 import { FIRST_TIME_SPEECH, REVIEW_RIGHT_SPEECH, REVIEW_WRONG_SPEECH, byeSpeech, newStepSpeech, returnSpeech } from '@/lib/navi/speech'
 import { liveSet } from '@/lib/navi/teacherLog'
 import { TypeQuiz } from '@/components/navi/TypeQuiz'
+import Link from 'next/link'
+import { KENTEI_PASS, KENTEI_QUESTIONS, canTakeKentei, kenteiOf, nextRound } from '@/lib/navi/kentei'
 
 // ステップの数（単元ごと）：本編 U1〜U6（steps.json から）
 const UNIT_STEPS: Record<number, NaviStep[]> = NAVI_STEPS.reduce<Record<number, NaviStep[]>>((m, s) => ({ ...m, [s.unit]: [...(m[s.unit] ?? []), s] }), {})
@@ -341,6 +343,8 @@ export function HomeClient() {
             </div>
           </section>
 
+          {canTakeKentei(state) && <KenteiEntry state={state} />}
+
           <section className="rounded-[22px] bg-white px-7 py-6 shadow-sm">
             <div className="flex items-center">
               <h2 className="text-[19px] font-black">一本道</h2>
@@ -498,3 +502,33 @@ function Bar({ label, value, text, color }: { label: string; value: number; text
   )
 }
 
+
+// 単元1〜4 検定の入口（ステップ39 をおえたら出す）
+function KenteiEntry({ state }: { state: NaviState }) {
+  const k = kenteiOf(state)
+  const best = k.attempts.reduce((m, a) => Math.max(m, a.score), 0)
+  const text = k.passed
+    ? `合格ずみ（いちばん よかった点：${best} / ${KENTEI_QUESTIONS}）`
+    : k.current
+      ? `第${k.current.round}回の とちゅう。つづきから できるよ`
+      : k.attempts.length > 0
+        ? `つぎは 第${nextRound(k)}回。${KENTEI_PASS}問 せいかいで 合格！`
+        : `ステップ1〜39 の まとめ。${KENTEI_QUESTIONS}問で、${KENTEI_PASS}問 せいかいなら 合格！`
+  return (
+    <section className={`flex items-center gap-4 rounded-[22px] px-7 py-4 shadow-sm ${k.passed ? 'bg-white' : 'bg-[#fff6d1] shadow-[inset_0_0_0_2px_#ffc21a]'}`}>
+      <span className="text-[28px]">{k.passed ? '🎓' : '📝'}</span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[17px] font-black">単元1〜4 検定</div>
+        <div className="text-[14px] font-bold text-[#6d6893]">{text}</div>
+      </div>
+      <Link
+        href="/navi/kentei"
+        className={`flex h-12 flex-none items-center whitespace-nowrap rounded-full px-6 text-[15px] font-black ${
+          k.passed ? 'bg-white text-[#4a4570] shadow-[inset_0_0_0_2px_#e6e1fa,0_3px_0_#e6e1fa]' : 'bg-[#ff8a1f] text-white shadow-[0_5px_0_#db6500]'
+        }`}
+      >
+        {k.passed ? '見なおす' : k.current ? 'つづきから ▶' : '検定へ ▶'}
+      </Link>
+    </section>
+  )
+}

@@ -759,6 +759,11 @@ export function StudyClient({ step: stepNo }: { step: number }) {
               {step.card && (
                 <div className="mt-3 rounded-xl bg-[#e8f5fc] px-3 py-2 text-[13px] font-bold leading-relaxed">
                   <b>{step.card.title}</b>　{step.card.body}
+                  {step.card.href && (
+                    <Link href={step.card.href} className="ml-2 inline-block rounded-full bg-[#ff8a1f] px-3 py-0.5 text-[12.5px] font-black text-white shadow-[0_3px_0_#db6500]">
+                      {step.card.button ?? 'ひらく'} ▶
+                    </Link>
+                  )}
                 </div>
               )}
             </div>

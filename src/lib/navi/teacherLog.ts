@@ -2,6 +2,7 @@
 // ・users/{uid}/naviLive/now：いま何をしているか（いまの教室）
 // ・users/{uid}/naviWeak/s{ステップ}：見出しごとのまちがい・巻きもどし・ヒント・エラーの種類（苦手）
 // ・users/{uid}/naviWeak/cb-{レッスン}：CodeBlock の問題ごとのまちがい（苦手）
+// ・users/{uid}/naviKentei/a{時刻}：単元1〜4 検定の結果（1回ごと）
 // 送れなくても学習は止めない（エラーは捨てる）。進み具合そのものは今までどおりブラウザ（progress.ts）
 import { doc, increment, serverTimestamp, setDoc } from 'firebase/firestore'
 import { auth, db } from '@/lib/firebase'
@@ -116,4 +117,9 @@ export function weakError(step: number, section: number | null, err: PyError) {
 // ── 苦手（CodeBlock の問題ごと） ──
 export function weakMission(lessonId: string, mission: number) {
   write(['naviWeak', `cb-${lessonId}`], { lessonId, missions: { [mission]: increment(1) }, updatedAt: serverTimestamp() })
+}
+
+// ── 単元1〜4 検定の結果（1回ごと） ──
+export function logKentei(a: { round: number; score: number; passed: boolean; wrong: number[]; at: number }) {
+  write(['naviKentei', `a${a.at}`], { ...a, createdAt: serverTimestamp() })
 }
