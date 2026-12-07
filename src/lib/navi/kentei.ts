@@ -61,6 +61,9 @@ export function nextRound(k: KenteiProgress): number {
 // ステップ39 をおえたら受けられる
 export const canTakeKentei = (state: NaviState): boolean => !!state.steps[KENTEI_AFTER_STEP]?.done
 
+// 合格するまで、ステップ40 から先は開けない（2026-12-07 依頼主「合格まで止める」）。先生のアカウントは止めない（呼ぶ側で分ける）
+export const kenteiLocks = (state: NaviState, stepNo: number): boolean => stepNo > KENTEI_AFTER_STEP && !kenteiOf(state).passed
+
 export function scoreOf(round: number, answers: (number | null)[], rounds: KenteiQuestion[][]): number {
   return rounds[round - 1].filter((q, i) => answers[i] === q.answer).length
 }

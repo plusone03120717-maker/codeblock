@@ -9,6 +9,9 @@ import { YouTubePlayer, type PlayerHandle } from '@/components/navi/YouTubePlaye
 import { NAVI_STEPS, getNaviStep } from '@/data/navi/steps'
 import { UNIT_NAMES, inStep, videoLabel, type NaviStep } from '@/lib/navi/types'
 import { fmtTime, loadNavi, stepProgress, type NaviState } from '@/lib/navi/progress'
+import { kenteiLocks } from '@/lib/navi/kentei'
+import { useAuth } from '@/contexts/AuthContext'
+import { isAdminEmail } from '@/utils/admin'
 
 const VIDEO_STEPS = NAVI_STEPS.filter((s) => s.video)
 
@@ -17,6 +20,9 @@ const thumbOf = (s: NaviStep) => `/navi/thumbs/step-${String(s.step).padStart(2,
 export function ArchiveClient() {
   const [state, setState] = useState<NaviState | null>(null)
   const [open, setOpen] = useState<NaviStep | null>(null)
+  // 検定に合格するまでは、ステップ40 から先の動画も 🔒（先生のアカウントは見られる）
+  const { user } = useAuth()
+  const teacher = isAdminEmail(user?.email)
 
   useEffect(() => {
     // ブラウザの保存（localStorage）は表示のあとでしか読めないので、ここで1回だけ入れる
@@ -43,7 +49,7 @@ export function ArchiveClient() {
             </h2>
             <div className="grid grid-cols-4 gap-4">
               {VIDEO_STEPS.filter((s) => s.unit === u).map((s) => (
-                <VideoCard key={s.step} step={s} state={state} locked={s.step > state.current} onOpen={() => setOpen(s)} />
+                <VideoCard key={s.step} step={s} state={state} locked={s.step > state.current || (!teacher && kenteiLocks(state, s.step))} onOpen={() => setOpen(s)} />
               ))}
             </div>
           </section>

@@ -25,11 +25,12 @@ import { useNaviVoice } from '@/components/navi/useNaviVoice'
 import { useBreathing } from '@/components/navi/useBreathing'
 import { IchikaLive } from '@/components/navi/IchikaLive'
 import { naviLessonLabel } from '@/data/navi/finish31'
-import { FIRST_TIME_SPEECH, REVIEW_RIGHT_SPEECH, REVIEW_WRONG_SPEECH, byeSpeech, newStepSpeech, returnSpeech } from '@/lib/navi/speech'
+import { FIRST_TIME_SPEECH, REVIEW_RIGHT_SPEECH, REVIEW_WRONG_SPEECH, byeSpeech, kenteiSpeech, newStepSpeech, returnSpeech } from '@/lib/navi/speech'
 import { liveSet } from '@/lib/navi/teacherLog'
 import { TypeQuiz } from '@/components/navi/TypeQuiz'
 import Link from 'next/link'
-import { KENTEI_PASS, KENTEI_QUESTIONS, canTakeKentei, kenteiOf, nextRound } from '@/lib/navi/kentei'
+import { KENTEI_AFTER_STEP, KENTEI_PASS, KENTEI_QUESTIONS, canTakeKentei, kenteiLocks, kenteiOf, nextRound } from '@/lib/navi/kentei'
+import { isAdminEmail } from '@/utils/admin'
 
 // ステップの数（単元ごと）：本編 U1〜U6（steps.json から）
 const UNIT_STEPS: Record<number, NaviStep[]> = NAVI_STEPS.reduce<Record<number, NaviStep[]>>((m, s) => ({ ...m, [s.unit]: [...(m[s.unit] ?? []), s] }), {})
@@ -48,10 +49,11 @@ function actionHref(step: NaviStep, a: NextAction): string {
 }
 
 // いまのステップ・つぎにやること・はじめてか・おさらいがあるか
-function derive(state: NaviState) {
+function derive(state: NaviState, hold: boolean) {
   // ステップのデータがまだ無いときは、ある最初のステップへ
   // 準備中のステップにいるときは、次の準備できているステップへ
-  const step = getNaviStep(readyStep(state.current)) ?? NAVI_STEPS[0]
+  // 検定に合格するまでは、ステップ39 のまま（39 をおえていれば、つぎにやることは検定）
+  const step = (hold ? getNaviStep(KENTEI_AFTER_STEP) : getNaviStep(readyStep(state.current))) ?? NAVI_STEPS[0]
   const p = stepProgress(state, step.step)
   const action = nextAction(step, p)
   // はじめて＝まだどのステップも何もしていない（ステップ1をクリアしたあとに「はじめまして」にもどらないように）
@@ -103,12 +105,19 @@ export function HomeClient() {
       window.history.replaceState(null, '', '/navi')
     } else {
       // 先生の画面（いまの教室）に「ホームにいる」と送る（「今日はおわる」のあとは送らない）
-      liveSet({ step: loaded.current, where: 'home' })
+      liveSet({ step: kenteiLocks(loaded, loaded.current) ? KENTEI_AFTER_STEP : loaded.current, where: 'home' })
     }
   }, [])
 
+  // 合格するまで、ステップ40 から先は止める（先生のアカウントは止めない）
+  // locked＝まだ合格していない生徒。gate＝39 をおえて検定を待っている。hold＝ホームをステップ39 にとどめる
+  const locked = !!state && !isAdminEmail(user?.email) && !kenteiOf(state).passed
+  const gate = locked && !!state && canTakeKentei(state)
+  const hold = gate || (locked && !!state && kenteiLocks(state, readyStep(state.current)))
+  const kentei = state ? kenteiOf(state) : null
+  const kenteiRound = kentei ? (kentei.current?.round ?? nextRound(kentei)) : 1
   // ナビが声で言う文（吹き出しと同じ中身を、読みまちがえない書き方にしたもの）
-  const d = state ? derive(state) : null
+  const d = state ? derive(state, hold) : null
   const lastSession = state?.sessions[state.sessions.length - 1]
   const speech = !d
     ? ''
@@ -116,6 +125,8 @@ export function HomeClient() {
       ? byeSpeech(lastSession?.learned.length ?? 0)
       : d.firstTime
       ? FIRST_TIME_SPEECH
+      : gate
+        ? kenteiSpeech({ round: kenteiRound, resuming: !!kentei?.current, tried: (kentei?.attempts.length ?? 0) > 0, needReview: d.needReview, needQuiz: d.needQuiz })
       : d.newStep
         ? newStepSpeech(d.step, d.action, { returning: d.returning, prev: d.prevDone ? d.prev : null, needReview: d.needReview, needQuiz: d.needQuiz })
         : returnSpeech(d.step, d.action, d.p.videoPos, d.needReview, d.needQuiz)
@@ -146,9 +157,36 @@ export function HomeClient() {
           <br />
         </>
       )}
-      つぎに来たら、<b>{actionTitle(step, action)}</b>！
+      つぎに来たら、<b>{gate ? '単元1〜4 検定' : actionTitle(step, action)}</b>！
       <br />
       またね！
+    </>
+  ) : gate ? (
+    <>
+      おかえり{name && `、${name}さん`}！
+      <br />
+      {kentei?.current ? (
+        <>
+          前回は <em className="not-italic text-[#7448f0]">検定の 第{kenteiRound}回</em> の とちゅうで おわりにしたね。
+        </>
+      ) : (kentei?.attempts.length ?? 0) > 0 ? (
+        <>
+          つぎは <em className="not-italic text-[#7448f0]">検定の 第{kenteiRound}回</em> だよ。
+        </>
+      ) : (
+        <>
+          ステップ{KENTEI_AFTER_STEP} まで ぜんぶ クリア、すごいね！ つぎは <em className="not-italic text-[#7448f0]">単元1〜4 検定</em> だよ。
+        </>
+      )}
+      <br />
+      {KENTEI_QUESTIONS}問のうち <b>{KENTEI_PASS}問 せいかい</b>で合格すると、ステップ{KENTEI_AFTER_STEP + 1} に進めるよ。
+      <br />
+      {before && (
+        <>
+          <b>{before}</b>のあと、
+        </>
+      )}
+      「はじめる」を押してね。
     </>
   ) : firstTime ? (
     <>
@@ -202,16 +240,17 @@ export function HomeClient() {
     voice.stop()
     if (needReview && lastStep?.review) setReview({ step: lastStep, q: lastStep.review, picked: null })
     else if (needQuiz) setQuiz(true)
-    else router.push(actionHref(step, action))
+    else router.push(gate ? '/navi/kentei' : actionHref(step, action))
   }
 
   const required = step.sections.map((_, i) => i).filter((i) => !step.sections[i].optional)
   const requiredPassed = required.filter((i) => p.passed.includes(i)).length
   const sectionsLeft = required.filter((i) => !p.passed.includes(i)).map((i) => step.sections[i])
   const after: string[] = []
-  if (action.kind === 'video' && sectionsLeft.length > 0) after.push(`「${sectionsLeft[sectionsLeft.length - 1].title}」までの結果を出す`)
+  if (gate) after.push(`${KENTEI_PASS}問 せいかいで 合格`)
+  else if (action.kind === 'video' && sectionsLeft.length > 0) after.push(`「${sectionsLeft[sectionsLeft.length - 1].title}」までの結果を出す`)
   const lessonsLeft = step.codeblock.filter((id) => !completed.includes(id))
-  if (action.kind !== 'codeblock' && lessonsLeft.length > 0) after.push(lessonsLeft.map(naviLessonLabel).join('・'))
+  if (!gate && action.kind !== 'codeblock' && lessonsLeft.length > 0) after.push(lessonsLeft.map(naviLessonLabel).join('・'))
   after.push(`ステップ${nextReadyStep(step.step) ?? step.step + 1} へ`)
 
   // いちかの表情：ねぎらい・おさらいの正解は笑顔、まちがえたときは「困る」
@@ -270,11 +309,11 @@ export function HomeClient() {
 
           <section className="rounded-[22px] bg-white px-7 pb-6 pt-6 shadow-sm">
             <div className="flex items-center gap-3">
-              <h2 className="text-[19px] font-black">
-                ステップ{step.step}　{step.title}
-              </h2>
+              <h2 className="text-[19px] font-black">{gate ? '単元1〜4 検定' : `ステップ${step.step}　${step.title}`}</h2>
               {!firstTime && (
-                <span className="rounded-full bg-[#ffd23f] px-3 py-0.5 text-[13px] font-bold text-[#5c4200]">{newStep ? '新しいステップ' : '前回のつづき'}</span>
+                <span className="rounded-full bg-[#ffd23f] px-3 py-0.5 text-[13px] font-bold text-[#5c4200]">
+                  {gate ? (kentei?.current ? '前回のつづき' : `第${kenteiRound}回`) : newStep ? '新しいステップ' : '前回のつづき'}
+                </span>
               )}
               <span className="ml-auto text-[13px] font-bold text-[#6d6893]">おわるときは「🏁 今日はおわる」を押してね。次はそこからつづくよ</span>
             </div>
@@ -285,9 +324,11 @@ export function HomeClient() {
                 </div>
                 <div className="text-[21px] font-black leading-snug">
                   {before && `${before.replace('と', ' → ')} → `}
-                  {actionTitle(step, action)}
+                  {gate ? (kentei?.current ? `検定の 第${kenteiRound}回を つづきから` : `検定の 第${kenteiRound}回を 受けよう`) : actionTitle(step, action)}
                 </div>
-                {step.video && (
+                {gate ? (
+                  <KenteiTries state={state} />
+                ) : step.video && (
                   <Bar
                     label="動画"
                     value={p.videoDone ? 1 : Math.max(0, p.videoPos - (step.video.start ?? 0)) / (step.video.end - (step.video.start ?? 0))}
@@ -295,9 +336,15 @@ export function HomeClient() {
                     color="#ff8a1f"
                   />
                 )}
-                <Bar label="見出しの結果" value={requiredPassed / required.length} text={`${requiredPassed} / ${required.length}`} color="#22b573" />
+                {!gate && <Bar label="見出しの結果" value={requiredPassed / required.length} text={`${requiredPassed} / ${required.length}`} color="#22b573" />}
                 <div className="mt-1 flex items-center justify-between gap-3">
-                  {newStep ? (
+                  {gate ? (
+                    <span className="text-[13.5px] font-bold text-[#6d6893]">
+                      合格すると、ステップ{KENTEI_AFTER_STEP + 1} に
+                      <br />
+                      進めるようになるよ
+                    </span>
+                  ) : newStep ? (
                     <span className="text-[13.5px] font-bold text-[#6d6893]">
                       動画を見ながら、
                       <br />
@@ -343,7 +390,7 @@ export function HomeClient() {
             </div>
           </section>
 
-          {canTakeKentei(state) && <KenteiEntry state={state} />}
+          {canTakeKentei(state) && !gate && <KenteiEntry state={state} />}
 
           <section className="rounded-[22px] bg-white px-7 py-6 shadow-sm">
             <div className="flex items-center">
@@ -434,7 +481,7 @@ export function HomeClient() {
                       setLeaving(false)
                       setReview(null)
                       setQuiz(true)
-                    } else router.push(actionHref(step, action))
+                    } else router.push(gate ? '/navi/kentei' : actionHref(step, action))
                   }}
                   className="h-12 rounded-full bg-[#ff8a1f] px-6 font-black text-white shadow-[0_5px_0_#db6500] disabled:opacity-70"
                 >
@@ -452,7 +499,7 @@ export function HomeClient() {
           streak={state.typeQuiz?.streak ?? 0}
           speak={voice.off ? null : speak}
           speaking={voice.speaking}
-          onDone={() => router.push(actionHref(step, action))}
+          onDone={() => router.push(gate ? '/navi/kentei' : actionHref(step, action))}
         />
       )}
     </div>
@@ -502,6 +549,22 @@ function Bar({ label, value, text, color }: { label: string; value: number; text
   )
 }
 
+
+// 合格するまでのホームで、いままでに受けた回と点数を出す
+function KenteiTries({ state }: { state: NaviState }) {
+  const k = kenteiOf(state)
+  if (k.attempts.length === 0) return <p className="text-[14px] font-bold text-[#6d6893]">ステップ1〜{KENTEI_AFTER_STEP} の まとめの {KENTEI_QUESTIONS}問。まちがえた問題は、あとで見なおせるよ</p>
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 text-[13px] font-bold text-[#6d6893]">いままで</span>
+      {k.attempts.slice(-6).map((a) => (
+        <span key={a.at} className="rounded-full bg-[#f2effb] px-2.5 py-0.5 text-[13px] font-bold text-[#4a4570]">
+          第{a.round}回 {a.score}点
+        </span>
+      ))}
+    </div>
+  )
+}
 
 // 単元1〜4 検定の入口（ステップ39 をおえたら出す）
 function KenteiEntry({ state }: { state: NaviState }) {
