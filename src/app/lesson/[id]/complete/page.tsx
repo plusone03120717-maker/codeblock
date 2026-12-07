@@ -16,7 +16,8 @@ import {
   getProgress
 } from "@/utils/progress";
 import { F, FW } from "@/components/Furigana";
-import { naviAfterLesson } from "@/lib/navi/progress";
+import { loadNavi, naviAfterLesson } from "@/lib/navi/progress";
+import { KENTEI_AFTER_STEP, kenteiOf } from "@/lib/navi/kentei";
 import { NAVI_STEPS } from "@/data/navi/steps";
 import { isFinishLesson, naviLessonLabel } from "@/data/navi/finish31";
 import { FinishCelebration } from "@/components/navi/FinishCelebration";
@@ -41,6 +42,13 @@ export default function LessonCompletePage({ params }: CompletePageProps) {
   const [xpProcessed, setXpProcessed] = useState(false);
   // Python ナビ（新しいコース）で進めている生徒のときだけ入る
   const [navi, setNavi] = useState<{ next: string | null } | null>(null);
+  // ステップ39 の仕上げのあとは、検定に合格するまで ステップ40 に進めない（合格ずみなら今までどおり）
+  const [kenteiPassed, setKenteiPassed] = useState(false);
+  useEffect(() => {
+    // ブラウザの保存（localStorage）は表示のあとでしか読めないので、ここで1回だけ入れる
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setKenteiPassed(kenteiOf(loadNavi()).passed);
+  }, []);
 
   useEffect(() => {
     params.then((p) => {
@@ -86,6 +94,8 @@ export default function LessonCompletePage({ params }: CompletePageProps) {
   const cheer = finishStep
     ? navi && navi.next
       ? `ステップ${finishStep}の仕上げ、クリア！ よくがんばったね。つぎの ${naviLessonLabel(navi.next)} もやってみよう！`
+      : afterStep && finishStep === KENTEI_AFTER_STEP && !kenteiPassed
+        ? `ステップ${finishStep}、クリア！ よくがんばったね。つぎは 単元1〜4 検定だよ。合格すると ステップ${afterStep.step} に進めるよ。Python ナビにもどろう！`
       : afterStep
         ? `ステップ${finishStep}、クリア！ よくがんばったね。つぎは ステップ${afterStep.step}「${afterStep.title}」だよ。Python ナビにもどろう！`
         : `ステップ${finishStep}、クリア！ よくがんばったね。Python ナビにもどろう！`
@@ -137,7 +147,7 @@ export default function LessonCompletePage({ params }: CompletePageProps) {
         levelProgress={levelProgress}
         leveledUp={leveledUp}
         cheer={cheer}
-        nextTitle={navi?.next ? naviLessonLabel(navi.next) : afterStep ? `ステップ${afterStep.step}「${afterStep.title}」` : null}
+        nextTitle={navi?.next ? naviLessonLabel(navi.next) : afterStep && finishStep === KENTEI_AFTER_STEP && !kenteiPassed ? "単元1〜4 検定" : afterStep ? `ステップ${afterStep.step}「${afterStep.title}」` : null}
         nextLabel={navi?.next ? `つぎは ${naviLessonLabel(navi.next)} →` : "ステップクリア！ Python ナビへ →"}
         onNext={() => router.push(navi?.next ? `/lesson/${navi.next}` : "/navi")}
         showBack={!!navi?.next}

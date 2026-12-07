@@ -31,6 +31,9 @@ import {
   type StepProgress,
 } from '@/lib/navi/progress'
 import { liveActive, liveEnd, liveHint, liveRun, liveSet, weakError, weakSection } from '@/lib/navi/teacherLog'
+import { KENTEI_AFTER_STEP, KENTEI_PASS, kenteiLocks } from '@/lib/navi/kentei'
+import { useAuth } from '@/contexts/AuthContext'
+import { isAdminEmail } from '@/utils/admin'
 
 const XP_PER_SECTION = 20
 // 画面の広さ：normal＝動画とエディターを半分ずつ／wide＝「大きく」。エディターを縦に広く（動画は幅 560px 以上を守る）。生徒のブラウザに覚えておく
@@ -112,22 +115,30 @@ export function StudyClient({ step: stepNo }: { step: number }) {
   const wide = layout === 'wide' || full
   const later = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms))
 
+  // 合格するまで、ステップ40 から先は開けない（先生のアカウントは開ける）
+  const { user } = useAuth()
+  const teacher = isAdminEmail(user?.email)
+  const [locked, setLocked] = useState(false)
+
   useEffect(() => {
     const state = loadNavi()
+    const lock = !teacher && kenteiLocks(state, stepNo)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLocked(lock)
+    if (lock) return
     if (state.current !== stepNo) {
       state.current = stepNo
       saveNavi(state)
     }
     const sp = stepProgress(state, stepNo)
     // ブラウザの保存（localStorage）は表示のあとでしか読めないので、ここで1回だけ入れる
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setP(sp)
     setTime(sp.videoPos)
     setStartAt(resumeFrom(sp.videoPos))
     // 前に最後まで見ていて、まだの見出しがあるときは「動画おわり」の板から
     const st = getNaviStep(stepNo)
     if (st?.video && sp.videoDone && requiredIndexes(st).some((i) => !sp.passed.includes(i))) setEndCard(true)
-  }, [stepNo])
+  }, [stepNo, teacher])
 
   const save = (patch: Partial<StepProgress>) => {
     const state = updateStep(stepNo, patch)
@@ -361,6 +372,32 @@ export function StudyClient({ step: stepNo }: { step: number }) {
         <Link href="/navi" className="text-[#7448f0] underline">
           ホームへ
         </Link>
+      </div>
+    )
+  }
+  if (locked) {
+    return (
+      <div className="flex h-screen flex-col">
+        <NaviHeader step={KENTEI_AFTER_STEP} unit={getNaviStep(KENTEI_AFTER_STEP)?.unit ?? step.unit} />
+        <div className="grid flex-1 place-items-center px-8">
+          <div className="w-[560px] rounded-[28px] bg-white px-10 py-9 text-center shadow-sm">
+            <div className="text-[44px]">🔒</div>
+            <h1 className="mt-2 text-[24px] font-black">ステップ{stepNo} は、検定に 合格してから</h1>
+            <p className="mt-3 text-[16px] font-bold leading-relaxed text-[#6d6893]">
+              ステップ{KENTEI_AFTER_STEP} のあとは「単元1〜4 検定」だよ。
+              <br />
+              {KENTEI_PASS}問 せいかいで 合格すると、ステップ{KENTEI_AFTER_STEP + 1} に 進めるよ。
+            </p>
+            <div className="mt-7 flex justify-center gap-3">
+              <Link href="/navi" className="flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-black text-[#4a4570] shadow-[inset_0_0_0_2px_#e6e1fa,0_3px_0_#e6e1fa]">
+                ホームへ
+              </Link>
+              <Link href="/navi/kentei" className="flex h-12 items-center rounded-full bg-[#ff8a1f] px-7 text-[15px] font-black text-white shadow-[0_5px_0_#db6500]">
+                検定へ ▶
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     )
   }

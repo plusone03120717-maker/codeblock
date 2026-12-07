@@ -58,6 +58,16 @@ export function newStepSpeech(step: NaviStep, a: NextAction, o: { returning: boo
   return `${hello}${clear}つぎは、ステップ${step.step}だよ。${review}${actionSpeech(step, a)}。「はじめる」を押してね。`
 }
 
+// ステップ39 のあと、単元1〜4 検定に合格するまで（ステップ40 は合格してから開く）
+export function kenteiSpeech(o: { round: number; resuming: boolean; tried: boolean; needReview: boolean; needQuiz?: boolean }): string {
+  const head = o.resuming
+    ? `前回は、検定の第${o.round}回の、とちゅうでおわりにしたね。`
+    : o.tried
+      ? `つぎは、検定の第${o.round}回だよ。`
+      : 'ステップ39まで、ぜんぶクリア、すごいね！ つぎは、単元1から4の、検定だよ。'
+  return `おかえり！ ${head}25問のうち、20問せいかいで合格すると、ステップ40に進めるよ。${firstSpeech(o.needReview, !!o.needQuiz)}検定をやろう。「はじめる」を押してね。`
+}
+
 export const REVIEW_RIGHT_SPEECH = 'せいかい！ よく覚えていたね。'
 export const REVIEW_WRONG_SPEECH = 'おしい！ 正しいのは、チェックのついた答えだよ。'
 export const TYPE_QUIZ_ALL_RIGHT_SPEECH = '3問とも、せいかい！ データ型、しっかり覚えているね。'

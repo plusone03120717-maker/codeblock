@@ -30,6 +30,7 @@ import {
   toggleChecked,
   type KenteiAttempt,
   type KenteiQuestion,
+  kenteiLocks,
 } from '@/lib/navi/kentei'
 import { logKentei } from '@/lib/navi/teacherLog'
 import { useAuth } from '@/contexts/AuthContext'
@@ -59,7 +60,9 @@ export function KenteiClient() {
   }, [reload])
 
   if (!state) return null
-  const step = getNaviStep(readyStep(state.current))
+  // 合格するまでは、上の帯もステップ39 のまま（ステップ40 は合格してから）
+  const at = readyStep(state.current)
+  const step = getNaviStep(!teacher && kenteiLocks(state, at) ? KENTEI_AFTER_STEP : at)
   const k = kenteiOf(state)
 
   return (
@@ -140,7 +143,7 @@ function Start({ state, allowed, onStart, onOpen }: { state: NaviState; allowed:
           <ul className="mt-5 grid grid-cols-2 gap-3 text-[15px] font-bold">
             {[
               ['📝', `ぜんぶで ${KENTEI_QUESTIONS}問`],
-              ['🎯', `${KENTEI_PASS}問 せいかい（80%）で 合格`],
+              ['🎯', `${KENTEI_PASS}問 せいかい（80%）で 合格。合格すると ステップ40 に 進める`],
               ['⏱', '時間は かぎらない。ゆっくり 考えよう'],
               ['💾', 'とちゅうで やめても、つづきから できる'],
             ].map(([icon, t]) => (
