@@ -19,14 +19,12 @@ export type PyError = {
 const KEYWORDS = ['break', 'continue', 'pass', 'while', 'for', 'in', 'if', 'elif', 'else', 'import', 'def', 'return',
   'and', 'or', 'not', 'is']
 
-// whlie・While・wile のように、while のつづりをまちがえたとき（ステップ37）。
-// Python 3.13 には「Did you mean 'while'」が出ないので、エラーの行の先頭のことばを見る
-function misspelledWhile(lineText: string | undefined): boolean {
-  // whlie n <= 5:  # コメント・whlie(n <= 5): も受ける
-  const w = lineText?.match(/^\s*([A-Za-z]+)(?:\s+|\()[^\n]*:\s*(#.*)?$/)?.[1]
-  if (!w || w === 'while' || !/^w/i.test(w)) return false
+// w が、Python のことば word のつづりまちがいか（はじめの字は同じ・ちがいは2文字まで）。
+// while（ステップ37）と、break・continue（ステップ36）で使う
+function typoOf(w: string, word: string): boolean {
+  if (w === word || w[0]?.toLowerCase() !== word[0]) return false
   const a = w.toLowerCase()
-  const b = 'while'
+  const b = word
   // ならべかえ（whlie）・1文字ぬけ（wile）・1文字多い（whiile）・大文字（While）を受ける
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
   for (let j = 1; j <= b.length; j++) d[0][j] = j
@@ -37,6 +35,127 @@ function misspelledWhile(lineText: string | undefined): boolean {
     }
   return d[a.length][b.length] <= 2
 }
+
+// whlie・While・wile のように、while のつづりをまちがえたとき（ステップ37）。
+// Python 3.13 には「Did you mean 'while'」が出ないので、エラーの行の先頭のことばを見る
+function misspelledWhile(lineText: string | undefined): boolean {
+  // whlie n <= 5:  # コメント・whlie(n <= 5): も受ける
+  const w = lineText?.match(/^\s*([A-Za-z]+)(?:\s+|\()[^\n]*:\s*(#.*)?$/)?.[1]
+  return !!w && typoOf(w, 'while')
+}
+
+// if k == あたり: のように、日本語の文字を " " でかこまなかったときの、その文字（ステップ36・37）。
+// 名前がぜんぶ日本語のときだけ（namaeさん のような まぜた名前や、なまええ のように Did you mean が出る つづりちがいは外す）
+const jpWord = (err: PyError) => {
+  const n = err.message.match(/name '(.+?)' is not defined/)?.[1]
+  return n && /^[\u3005\u3040-\u30ff\u3400-\u9fff]+$/.test(n) && !err.message.includes('Did you mean') ? n : null
+}
+// print(i + 1 + "回目") のように、print の中で数のうしろに文字を + でつないだとき（ステップ36・37）。カンマでならべる
+// if kotae < seikai: のように、input の答え（文字）のまま数と < や > でくらべたとき（ステップ38 チャレンジ③ の int わすれ）。
+// エラーの行に " " つきの数があるとき（if ten >= "80":）・上の行で箱に " " つきの数を入れたとき（seikai = "7"）・
+// 上の行に input がないとき（n = "1"）は、ステップ35 の文のまま
+// elif の行から上へたどって、同じ字下げの行が else: のとき（空の行・コメントの行・深い字下げの行はとばす。
+// 浅い字下げの行に来たら、ちがうブロックなのでやめる）
+const elifAfterElse = (err: PyError) => {
+  const ind = err.lineText?.match(/^(\s*)elif\b/)?.[1]
+  if (ind === undefined) return false
+  const lines = (err.aboveText ?? '').split('\n')
+  for (let k = lines.length - 1; k >= 0; k--) {
+    const l = lines[k]
+    if (!l.trim() || l.trim().startsWith('#')) continue
+    const d = l.match(/^\s*/)?.[0].length ?? 0
+    if (d > ind.length) continue
+    return d === ind.length && /^\s*else\s*:/.test(l)
+  }
+  return false
+}
+// ステップ39：じゃんけんの行を ドラッグで えらんで Tab するときの まちがい（デバッグ担当の点検で 案A・案B・案C を足した）
+const indentLen = (l: string) => l.search(/\S/)
+// 案A：unexpected indent のすぐ上に 左はしの行が1〜3行（# でない・: でおわらない）、その上に for の中の行が1〜3行と 左はしの for の行。
+// jibun の行（と com の行）を えらびわすれた・for を te の上に書いた（エラーは 字下げの正しい下の行を指す）。
+// 左はしの行に「名前 = 0」があるとき（kachi = 0 を for の中のとちゅうに 左はしで書いた）は、字下げではなく 場所のまちがい。
+// for の中が長いとき（for の外の print の下に 字下げした行を書いた など）は 今の「いらないスペース」
+const forgotTopLines = (err: PyError): { from: number; to: number; box: string | null } | null => {
+  if (!err.line) return null
+  const lines = (err.aboveText ?? '').split('\n')
+  let k = lines.length - 1
+  let m = 0
+  while (k >= 0 && m < 3 && /^[^\s#]/.test(lines[k]) && !/:\s*(#.*)?$/.test(lines[k])) {
+    m++
+    k--
+  }
+  if (m === 0) return null
+  let n = 0
+  for (; k >= 0 && n <= 3; k--) {
+    const l = lines[k]
+    if (!l.trim()) continue
+    if (/^\s/.test(l)) {
+      n++
+      continue
+    }
+    if (!(n >= 1 && n <= 3 && /^for\s[^\n]*:\s*(#.*)?$/.test(l))) return null
+    const to = err.line - 1
+    const box = lines.slice(lines.length - m).map((x) => x.match(/^([A-Za-z_]\w*)\s*=\s*0\s*(#.*)?$/)?.[1]).find(Boolean) ?? null
+    return { from: to - m + 1, to, box }
+  }
+  return null
+}
+// 案B：unindent does not match で、すぐ上の行が「: の行のすぐ下の1行め」で 字下げが1つ多い（ドラッグを「回目」の行や for の行から始めた）。
+// エラーの行（jibun）は正しいので、上の行の字下げを1つへらすように言う
+const overIndentedFirst = (err: PyError): number | null => {
+  const lines = (err.aboveText ?? '').split('\n')
+  const cur = indentLen(err.lineText ?? '')
+  let k = lines.length - 1
+  while (k >= 0 && !lines[k].trim()) k--
+  let h = k - 1
+  while (h >= 0 && !lines[h].trim()) h--
+  if (k < 0 || h < 0 || !/:\s*(#.*)?$/.test(lines[h])) return null
+  const hd = indentLen(lines[h])
+  return indentLen(lines[k]) > hd + 4 && cur === hd + 4 ? k + 1 : null
+}
+// 案C：elif・else の行の invalid syntax。
+// P：すぐ上の行が elif と同じ字下げで、if の中に入っていない（kachi = kachi + 1 を字下げ1つで書いた）
+// Q：elif の字下げが 上の if より少ない（ドラッグを elif の行の左はしで はなした）
+const elifProblem = (err: PyError): string | null => {
+  const m = (err.lineText ?? '').match(/^(\s*)(elif|else)\b/)
+  if (!m || !err.message.includes('invalid syntax') || !err.line) return null
+  const d = m[1].length
+  const lines = (err.aboveText ?? '').split('\n')
+  let k = lines.length - 1
+  while (k >= 0 && (!lines[k].trim() || lines[k].trim().startsWith('#'))) k--
+  if (k < 0) return null
+  const headAbove = () => {
+    for (let j = k - 1; j >= 0; j--) {
+      if (!lines[j].trim()) continue
+      if (indentLen(lines[j]) > d) continue
+      return indentLen(lines[j]) === d && /^\s*(if|elif)\b.*:\s*(#.*)?$/.test(lines[j])
+    }
+    return false
+  }
+  if (indentLen(lines[k]) === d && !/^\s*(if|elif|else)\b/.test(lines[k]) && headAbove())
+    return `${k + 1}行目が、上の if の中に入っていないよ。${k + 1}行目の字の前をクリックして、Tab を1回押そう`
+  if (m[2] !== 'elif') return null
+  let near = -1
+  for (let j = k; j >= 0; j--) {
+    if (!lines[j].trim()) continue
+    const dj = indentLen(lines[j])
+    if (dj <= d) {
+      if (dj === d && /^\s*(if|elif)\b.*:\s*(#.*)?$/.test(lines[j])) return null
+      break
+    }
+    if (near < 0 && /^\s*(if|elif)\b.*:\s*(#.*)?$/.test(lines[j])) near = j
+  }
+  if (near < 0) return null
+  const kw = lines[near].trim().startsWith('elif') ? 'elif' : 'if'
+  return `${err.line}行目の elif の字下げが たりないよ。上の ${kw}（${near + 1}行目）と はしを そろえよう`
+}
+const cmpStrInt = (err: PyError) =>
+  /'[<>]=?' not supported between instances of '(int' and 'str|str' and 'int)'/.test(err.message)
+const inputCompare = (err: PyError) =>
+  cmpStrInt(err) && /\binput\s*\(/.test(err.aboveText ?? '') && !/["'][-+]?\d+(\.\d+)?["']/.test(err.lineText ?? '') &&
+  !/=\s*["'][-+]?\d+(\.\d+)?["']/.test(err.aboveText ?? '')
+const printPlusStr = (err: PyError) =>
+  err.message.includes("unsupported operand type(s) for +: 'int' and 'str'") && /\bprint\s*\(/.test(err.lineText ?? '')
 
 // sum のリストの数を " " でかこんだとき（ステップ24）。sum(x) + "円" のように + で文字をつないだ行は、ふつうの「文字と数」のまちがい
 const sumQuoted = (err: PyError) =>
@@ -74,8 +193,18 @@ export function friendlyError(err: PyError): string {
     // Backspace を押しすぎて、for の行が上のコメントの行とつながったとき（ステップ34）。for の行がコメントになり、次の行が unexpected indent になる
     if (message.includes('unexpected indent') && err.line && err.prevLineText && /^\s*#.*[^\s#]for\s+\w+\s+in\b.*:\s*$/.test(err.prevLineText))
       return `${err.line - 1}行目：for の行が、上のコメントの行とつながっているよ。for の前で Enter を押して、行を分けよう`
+    if (message.includes('unexpected indent') && err.line && err.line > 1) {
+      const f = forgotTopLines(err)
+      if (f?.box) return `${f.to}行目の ${f.box} = 0 は、for の行より上（左はし）に書こう。for の中の行は、for の下に つづけて 字下げして書くよ`
+      if (f && f.from === f.to) return `${where}の上の行（${f.to}行目）も、字下げが要るかも。${f.to}行目の左はしをクリックして、Tab を1回押そう`
+      if (f) return `${where}の上の行（${f.from}〜${f.to}行目）も、字下げが要るかも。${f.from}行目のはじめから ${f.to}行目のおわりまで えらんで、Tab を1回押そう`
+    }
     if (message.includes('unexpected indent')) return `${where}の行のはじめに、いらないスペースがあるよ`
     // 字下げの空白の数が、上の行とそろっていないとき（ステップ37：Backspace をとちゅうで止めた）
+    if (message.includes('unindent does not match')) {
+      const over = overIndentedFirst(err)
+      if (over) return `${over}行目の字下げが1つ多いよ。${over}行目の字の前をクリックして、Backspace を1回押そう`
+    }
     if (message.includes('unindent does not match'))
       return `${where}の字下げの空白の数が、上の行とそろっていないよ。行のはじめの空白を Backspace で消して、Tab で入れ直そう`
     // break・continue を、くり返しの外に書いたとき（ステップ36 の動画 S07・ステップ37 で while も）
@@ -86,7 +215,10 @@ export function friendlyError(err: PyError): string {
     // elif のまちがい（ステップ18）。else if は expected ':' になり「コロンをつけよう」では直せないので、先に見る
     if (/\belse\s+if\b/.test(err.trace)) return `${where}：else if ではなく、elif と書こう`
     if (/\belseif\b/.test(err.trace) || message.includes("Did you mean 'elif'")) return `${where}：elseif ではなく、elif と書こう`
+    if (message.includes('invalid syntax') && elifAfterElse(err)) return `${where}：else のあとに elif は書けないよ。elif は else より前に書こう`
     if (message.includes("'elif' block follows an 'else' block")) return `${where}：else のあとに elif は書けないよ。elif は else より前に書こう`
+    const elifMsg = elifProblem(err)
+    if (elifMsg) return elifMsg
     // for i + 1 in range(5): のように、for のうしろに i + 1 を書いたとき（ステップ32）
     if (message.includes('cannot assign to expression') && /^\s*for\b/m.test(err.trace))
       return `${where}：for のうしろは i だけ。1 をたすのは print の中だよ（れい：print(i + 1)）`
@@ -95,6 +227,9 @@ export function friendlyError(err: PyError): string {
       return `${where}：else のうしろには、条件を書かないよ。else: だけにしよう`
     if (message.includes("expected ':'")) return `${where}の行のおわりに : （コロン）をつけよう`
     if (message.includes('unmatched')) return `${where}に、開いていないカッコの ) があるよ`
+    // while : word != "ひらけごま": のように、while のすぐあとに : が入ったとき（Ctrl＋Space の候補の窓で Enter・ステップ37）
+    if (message.includes('invalid syntax') && /^\s*while\s*:/.test(err.lineText ?? ''))
+      return `${where}：while のすぐあとに : が入っているよ。消して、while のあとに条件を書こう`
     // whlie・While のように、while のつづりをまちがえたとき（ステップ37）
     if ((message.includes('invalid syntax') || message.includes("Did you mean 'while'")) && misspelledWhile(err.lineText))
       return `${where}：while のつづりは w・h・i・l・e。小文字で書こう`
@@ -145,12 +280,22 @@ export function friendlyError(err: PyError): string {
     // ｂｒｅａｋ のように、Python のことばを全角の英字で打ったとき（ステップ36）。つづりは合っているので、全角を教える
     if (name && KEYWORDS.includes(name[1]))
       return `${where}の ${name[1]} が全角になっているよ。半角（英数字モード）で打ち直そう`
+    // brake・Break・contine のように、break・continue のつづりをまちがえたとき（ステップ36）。その行に名前が1つだけのとき
+    const alone = err.lineText?.match(/^\s*([A-Za-z]+)\s*(#.*)?$/)?.[1]
+    if (name && alone === name[1] && typoOf(alone, 'break')) return `${where}：break のつづりは b・r・e・a・k。小文字で書こう`
+    if (name && alone === name[1] && typoOf(alone, 'continue'))
+      return `${where}：continue のつづりは c・o・n・t・i・n・u・e。小文字で書こう`
+    // if k == あたり: のように、日本語の文字を " " でかこまなかったとき（ステップ36・37）。このコースでは日本語を箱の名前に使わない
+    const jp = jpWord(err)
+    if (jp) return `${where}：${jp} は文字だから、" " でかこもう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
     // if tensu >= 80: のように、リストぜんぶを数とくらべたとき（ステップ35）
     if (/not supported between instances of '(list' and 'int|int' and 'list)'/.test(message))
       return `${where}：リストぜんぶとは くらべられないよ。for で入った箱の名前でくらべよう`
+    if (inputCompare(err))
+      return `${where}：文字と数は、< や > でくらべられないよ。input の答えは文字だから、int( ) で数にしよう（ステップ27）。input が2つあるときは、2つとも int( ) でかこもう`
     // if ten >= "80": のように、数と文字をくらべたとき（ステップ35）。input の答えのままくらべたときも同じエラー
     if (/not supported between instances of '(int' and 'str|str' and 'int)'/.test(message))
       return `${where}：数と文字は くらべられないよ。数は かぎかっこでかこまないよ（input の答えなら int( ) でかこもう）`
@@ -220,6 +365,9 @@ export function friendlyError(err: PyError): string {
       const ls = err.trace.match(/([A-Za-z_]\w*)\s*\+\s*["']/)
       return `${where}：リストと文字は + でつなげないよ。${ls ? ls[1] : 'nazo'}[ban] のように、番号をつけて1つ取り出そう`
     }
+    // print(i + 1 + "回目") ・ print(hi + "日目", okane, "円") のように、print の中で数のうしろに文字を + でつないだとき（ステップ36・37）。
+    // 上の namePlus（print(kai + "回") の形だけ）より広く受ける。「数も " " でかこもう」ではなく、カンマでならべる
+    if (printPlusStr(err)) return `${where}：数と文字は + でつなげないよ。カンマでならべよう`
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
@@ -263,9 +411,11 @@ export function errorKind(err: PyError): string {
     if (message.includes("expected ':'")) return 'colon'
     return 'syntax'
   }
-  if (type === 'NameError') return 'name'
+  if (type === 'NameError') return jpWord(err) ? 'jpQuote' : 'name'
   if (type === 'TypeError') {
     if (sumQuoted(err)) return 'numQuote'
+    if (cmpStrInt(err)) return 'cmpStr'
+    if (printPlusStr(err)) return 'concatComma'
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'")) return 'concat'
     if (message.includes("can't multiply sequence") || (message.includes('unsupported operand') && message.includes("'str'"))) return 'strCalc'
     return 'type'
@@ -286,6 +436,9 @@ export const ERROR_TALK: Record<string, { label: string; talk: string }> = {
   syntax: { label: '書き方のまちがい', talk: '「💡 ヒントのコードと、1文字ずつくらべてみよう」' },
   name: { label: '名前のつづり・作りわすれ', talk: '「その名前、上の行で = で作ってある？ つづりは同じ？」' },
   numQuote: { label: '数のリストに \" \"', talk: '「数のリストは \" \" なしで書くよ。リストの行を見てみよう」' },
+  jpQuote: { label: '日本語の文字の " " わすれ', talk: '「その日本語は文字かな？ 文字なら " " でかこもう」' },
+  concatComma: { label: 'print の中で数と文字を + でつないだ', talk: '「print の中は、カンマ（,）でならべると、数と文字を いっしょに出せるよ」' },
+  cmpStr: { label: '文字と数を < > でくらべた', talk: '「input の答えは文字だよ。int( ) で数にしてから くらべよう。数に " " がついていないかも見てね」' },
   concat: { label: '文字と数を + でつないだ', talk: '「数も \" \" でかこむと、文字としてつなげられるよ」' },
   strCalc: { label: 'input の答えのまま計算', talk: '「input の答えは文字だよ。float( ) で数にしてから計算しよう」' },
   type: { label: '型のまちがい', talk: '「黄色い説明を、いっしょに読もう。何行目って書いてある？」' },

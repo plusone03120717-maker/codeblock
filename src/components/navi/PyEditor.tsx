@@ -628,7 +628,8 @@ export function PyEditor({ initialFiles, onRunFinished, height = 640, onFocus, o
               ))}
               <span className="ml-1 text-[#9d98c2]">（この順に入れると、動画と同じ結果になるよ）</span>
               {/* 1つのファイルに書き足していくので、上の行の input の質問も出る（2026-10-26 ステップ7） */}
-              {((files[isChallengeFile(active) ? active : Object.keys(files)[0]] ?? '').match(/\binput\s*\(/g)?.length ?? 0) > inputsHint.length && (
+              {/* 字下げした行（while の中の聞きなおしなど）の input は、くり返したときだけ聞くので数えない（ステップ38） */}
+              {((files[isChallengeFile(active) ? active : Object.keys(files)[0]] ?? '').match(/^\S[^\n]*\binput\s*\(/gm)?.length ?? 0) > inputsHint.length && (
                 <span className="ml-1 text-[#ffe6a8]">上の行の質問にも、答えてね（答えは何でもOK）</span>
               )}
             </div>

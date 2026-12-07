@@ -34,6 +34,12 @@ function commonMistakes(step: NaviStep): { title: string; fix: string }[] {
     list.push({ title: '箱（変数）の名前のちがい・作るのをわすれた', fix: '「◯行目の「namae」という名前が、まだ作られていない」と出ます。= で箱を作る行が、使う行より上にあるかを見させる' })
   if (code.includes('input('))
     list.push({ title: 'input で止まったまま', fix: 'ターミナルの黄色い欄に答えを打って Enter。チャレンジは新しいファイル（challenge1.py など）だけが動くので、質問はそのチャレンジの分だけ' })
+  // while の回（ステップ37〜）：止まらないくり返しは、エラーが出ず、答え合わせも動かない
+  if (/^\s*while\b/m.test(code))
+    list.push({ title: '同じ行がずっと出る（止まらない）', fix: '右上の赤い「■ とめる」を押す（少し待つと ▶ 実行 にもどる）。while の中で、条件に使う箱をかえているか見させる（中の input・n = n + 1 の字下げ）。止まっているあいだは答え合わせされない' })
+  // じゃんけんの回（ステップ38）：while の中で jibun と com をかえないと、あいこ！もう一回 が止まらない
+  if (/^\s*while\s+jibun\b/m.test(code))
+    list.push({ title: 'あいこ！もう一回 がずっと出る（止まらない）', fix: '「■ とめる」を押す。while の中で jibun と com を両方かえているか（中の3行の字下げ）を見させる。サイコロ（チャレンジ②）は中で2つとも ふりなおしているか、数あて（チャレンジ③）は中で kotae を聞きなおしているか' })
   if (/"\s*\+|\+\s*"/.test(code))
     list.push({ title: '文字と数を + でつないだ', fix: '「文字と数は + でつなげないよ」と出ます。数も " " でかこむ（"6" のように）' })
   if (/^\s{4}/m.test(code)) list.push({ title: '字下げ（行のはじめの空白）', fix: 'if や for の次の行は、半角スペース4つ（Tab キー）。黄色い説明に「字下げ」と出ます' })

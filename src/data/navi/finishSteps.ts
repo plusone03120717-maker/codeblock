@@ -278,11 +278,19 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-36",
+    "unitNumber": 31,
+    "subNumber": 36,
+    "title": "ステップ36の仕上げ",
+    "description": "break と continue で、くり返しを とちゅうで おしまいに",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-37",
     "unitNumber": 31,
     "subNumber": 37,
     "title": "ステップ37の仕上げ",
-    "description": "break・continue・while",
+    "description": "while で、条件が合うあいだ くり返す",
     "difficulty": "ふつう"
   },
   {
@@ -290,7 +298,15 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 38,
     "title": "ステップ38の仕上げ",
-    "description": "and・or と if で、じゃんけんの判定",
+    "description": "and と while で、じゃんけんを作る",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-39",
+    "unitNumber": 31,
+    "subNumber": 39,
+    "title": "ステップ39の仕上げ",
+    "description": "for と 数える箱で、3回勝負の点数を出す",
     "difficulty": "ふつう"
   },
   {
@@ -6971,22 +6987,22 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
-  "31-37": [
+  "31-36": [
     {
       "id": 1,
       "type": "quiz",
-      "title": "break",
+      "title": "print が上の break",
       "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
-      "codeToRead": "for i in range(10):\n    if i >= 3:\n        break\n    print(i)",
+      "codeToRead": "for i in range(5):\n    print(i)\n    if i == 2:\n        break",
       "choices": [
-        "0・1・2・3",
+        "0・1",
         "0・1・2",
-        "3・4・5・6・7・8・9"
+        "0・1・2・3・4"
       ],
       "correctAnswer": 1,
       "expectedOutput": "0・1・2",
-      "hint": "break で、くりかえしがどうなる？",
-      "explanation": "i が 3 になったところで break。0・1・2 だけが出るよ。",
+      "hint": "print と break、どちらが上にあるかな？",
+      "explanation": "print が break より上にあるので、i が 2 の回は、2 を出してから ぬけ出すよ。のこりの 3・4 の回は、もうない。",
       "availableBlocks": []
     },
     {
@@ -6996,75 +7012,92 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
       "codeToRead": "for i in range(5):\n    if i == 2:\n        continue\n    print(i)",
       "choices": [
-        "0・1・3・4",
         "0・1",
-        "2だけ"
+        "2",
+        "0・1・3・4"
       ],
-      "correctAnswer": 0,
+      "correctAnswer": 2,
       "expectedOutput": "0・1・3・4",
-      "hint": "continue はその回だけとばすよ。",
-      "explanation": "2 のときだけとばすので 0・1・3・4。",
+      "hint": "continue は、くり返しぜんぶ？ その回だけ？",
+      "explanation": "i が 2 の回だけ、continue で おしまい。下の print まで行かずに、つぎの回（3）へ。くり返しは つづくよ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "まちがいを直そう",
-      "description": "このコードは、ずっと止まらなかった。0〜3 を出して止めるには、どう直す？",
-      "codeToRead": "n = 0\nwhile n <= 3:\n    print(n)",
+      "title": "SyntaxError が出た！",
+      "description": "実行したら SyntaxError（'break' outside loop）が出た。どう直す？",
+      "codeToRead": "for i in range(10):\n    print(i)\nif i == 3:\n    break",
       "choices": [
-        "while を if にする",
-        "<= を >= にする",
-        "print(n) の下に、字下げして n += 1 を足す"
+        "if と break の行を、もう1つずつ字下げして for の中に入れる",
+        "break を continue にする",
+        "if の行を消す"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "print(n) の下に、字下げして n += 1 を足す",
-      "hint": "n はずっと 0 のままだね。",
-      "explanation": "n += 1 で n をふやさないと、条件がずっと合ったままで止まらないよ。",
+      "correctAnswer": 0,
+      "expectedOutput": "if と break の行を、もう1つずつ字下げして for の中に入れる",
+      "hint": "outside は「外」、loop は「くり返し」。break は どこで使える？",
+      "explanation": "break と continue は、くり返し（for）の中でしか使えないよ。for の外にあると、ぬけ出すくり返しがない。for の中に入れると 0・1・2・3 が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "while で 1〜3",
-      "description": "while を使って、1・2・3 を出そう！",
-      "expectedOutput": "1\n2\n3",
-      "correctCode": "while n <= 3:\n    print(n)\n    n += 1",
+      "type": "quiz",
+      "title": "5 から先が出ない！",
+      "description": "「5 だけ 出さないで、0〜9 を出したい」のに、0・1・2・3・4 しか出ない。どう直す？",
+      "codeToRead": "for i in range(10):\n    if i == 5:\n        break\n    print(i)",
+      "choices": [
+        "== を != にする",
+        "break を continue にする",
+        "print を if の上にする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "break を continue にする",
+      "hint": "くり返しぜんぶ おしまい？ その回だけ おしまい？",
+      "explanation": "break は、くり返しから ぬけ出すので、5 から先が ぜんぶ出ない。その回だけ おしまいにするのは continue だよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「0」「1」「3」「おわり！」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "0\n1\n3\nおわり！",
+      "correctCode": "for i in range(4):\n    if i == 2:\n        continue\n    print(i)\nprint(\"おわり！\")",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "while",
+          "text": "print(i)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "break",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
-          "id": "b1",
-          "text": "n",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
           "id": "b2",
-          "text": "<=",
-          "type": "operator",
-          "color": "bg-orange-200"
+          "text": "for i in range(4):",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "b3",
-          "text": "3",
-          "type": "number",
-          "color": "bg-yellow-100"
+          "text": "print(\"おわり！\")",
+          "type": "function",
+          "color": "bg-yellow-200"
         },
         {
           "id": "b4",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
+          "text": "if i == 2:",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
-          "id": "nl5",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
+          "id": "b5",
+          "text": "continue",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "ind6",
@@ -7073,168 +7106,165 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "color": "bg-gray-200"
         },
         {
-          "id": "b7",
-          "text": "print",
+          "id": "nl7",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "continue"
+          ],
+          "message": "その 回だけ おしまいは continue！"
+        },
+        {
+          "requires": [
+            "\nprint(\"おわり！\")"
+          ],
+          "message": "おわり！は for の 外！ 字下げ なし"
+        }
+      ]
+    }
+  ],
+  "31-37": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "3 以下の あいだ",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1",
+      "choices": [
+        "2・3・4",
+        "1・2・3",
+        "1・2・3・4"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "1・2・3",
+      "hint": "n が 4 になったら、条件の「3 以下」に 合う？",
+      "explanation": "n は 1・2・3 と ふえて、出してから 1 たす。n が 4 になると、条件の「3 以下」に合わなくなって、おしまい。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "さいしょから合わない",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "n = 10\nwhile n < 5:\n    print(n)\n    n = n + 1\nprint(\"おわり\")",
+      "choices": [
+        "10・おわり",
+        "ずっと止まらない",
+        "おわり"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "おわり",
+      "hint": "n は 10。さいしょの「n は 5 より小さい？」に 合う？",
+      "explanation": "さいしょから条件が合わないので、while の中は1回も動かない。while の外の print だけが動くよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "止まらない！",
+      "description": "実行したら、1 がずっと出て止まらない。どう直す？",
+      "codeToRead": "n = 1\nwhile n <= 5:\n    print(n)\nn = n + 1",
+      "choices": [
+        "n = n + 1 を字下げして、while の中に入れる",
+        "<= を < にする",
+        "print を while の外に出す"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "n = n + 1 を字下げして、while の中に入れる",
+      "hint": "くり返しの中で、n は かわっている？",
+      "explanation": "n = n + 1 が while の外にあると、くり返しの中で n は 1 のまま。条件がずっと合うんだ。中に入れると 1・2・3・4・5 が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "ちがうよ が止まらない！",
+      "description": "「ひらけ」と入れると、ちがうよ がずっと出て止まらない。どう直す？",
+      "codeToRead": "word = input(\"あいことばは？\")\nwhile word != \"ひらけごま\":\n    print(\"ちがうよ\")\nprint(\"とびらがひらいた\")",
+      "choices": [
+        "while を if にする",
+        "while の中に word = input(\"あいことばは？\") を足す",
+        "!= を == にする"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "while の中に word = input(\"あいことばは？\") を足す",
+      "hint": "while の中で、word は かわっている？",
+      "explanation": "while の中で word がかわらないと、ずっと「ひらけ」のまま。中で聞き直すと、ひらけごま が入ったときに止まるよ。（if にすると止まるけれど、1回しか聞かない。）",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「3」「2」「1」「はっしゃ！」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "3\n2\n1\nはっしゃ！",
+      "correctCode": "n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint(\"はっしゃ！\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "print(n)",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b8",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b9",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b10",
-          "text": "+=",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b11",
-          "text": "1",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b12",
-          "text": "break",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        }
-      ],
-      "prefixCode": "n = 1",
-      "rules": [
-        {
-          "requires": [
-            "n += 1"
-          ],
-          "message": "n += 1 を忘れると、ずっと止まらないよ！"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "title": "2 だけとばす",
-      "description": "0〜4 のうち、2 のときだけとばして出そう！",
-      "expectedOutput": "0\n1\n3\n4",
-      "correctCode": "for i in range(5):\n    if i == 2:\n        continue\n    print(i)",
-      "availableBlocks": [
-        {
-          "id": "b0",
-          "text": "for",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
           "id": "b1",
-          "text": "i",
-          "type": "variable",
-          "color": "bg-sky-200"
+          "text": "while n >= 0:",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "b2",
-          "text": "in",
-          "type": "keyword",
-          "color": "bg-blue-200"
+          "text": "n = n - 1",
+          "type": "variable",
+          "color": "bg-green-200"
         },
         {
           "id": "b3",
-          "text": "range",
+          "text": "print(\"はっしゃ！\")",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
           "id": "b4",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
+          "text": "n = 3",
+          "type": "variable",
+          "color": "bg-green-200"
         },
         {
           "id": "b5",
-          "text": "5",
-          "type": "number",
-          "color": "bg-yellow-100"
+          "text": "while n > 0:",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
-          "id": "b6",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl8",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind9",
+          "id": "ind6",
           "text": "    ",
           "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b10",
-          "text": "if",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b11",
-          "text": "==",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b12",
-          "text": "2",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b13",
-          "text": "continue",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b14",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b15",
-          "text": "break",
-          "type": "keyword",
-          "color": "bg-blue-200"
+          "id": "nl7",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
         }
       ],
       "rules": [
         {
-          "forbids": [
-            "break"
+          "requires": [
+            "while n > 0:"
           ],
-          "message": "break だと、そこで止まってしまうよ。とばすのは continue！"
+          "message": "0 に なったら おしまい！ 0 は 出さないよ"
         },
         {
           "requires": [
-            "continue"
+            "\nprint(\"はっしゃ！\")"
           ],
-          "message": "その回だけとばすのは continue だよ！"
+          "message": "はっしゃは while の 外！ 字下げ なし"
         }
       ]
     }
@@ -7243,249 +7273,310 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "勝ち負けの判定",
+      "title": "どれで かち？",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "you = \"グー\"\ncom = \"チョキ\"\nif you == com:\n    print(\"あいこ\")\nelif you == \"グー\" and com == \"チョキ\":\n    print(\"勝ち\")\nelse:\n    print(\"負け\")",
+      "codeToRead": "jibun = \"チョキ\"\ncom = \"パー\"\nif jibun == \"グー\" and com == \"チョキ\":\n    print(\"あなたのかち！\")\nelif jibun == \"チョキ\" and com == \"パー\":\n    print(\"あなたのかち！\")\nelif jibun == \"パー\" and com == \"グー\":\n    print(\"あなたのかち！\")\nelse:\n    print(\"あなたのまけ\")",
       "choices": [
-        "あいこ",
-        "勝ち",
-        "負け"
+        "あなたのまけ",
+        "あなたのかち！",
+        "何も出ない"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "勝ち",
-      "hint": "you と com は同じ？",
-      "explanation": "あなたがグー・コンピュータがチョキなので、elif の中「勝ち」が動くよ。",
+      "expectedOutput": "あなたのかち！",
+      "hint": "上から順に調べよう。jibun は チョキ、com は パー。両方の条件が合うのは どの行？",
+      "explanation": "上から順に調べて、2つめの「jibun == \"チョキ\" and com == \"パー\"」で、両方の条件が合う。だから あなたのかち！",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "and のとき",
+      "title": "and は 両方",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "print(1 == 1 and 2 == 3)",
+      "codeToRead": "jibun = \"グー\"\ncom = \"パー\"\nif jibun == \"グー\" and com == \"チョキ\":\n    print(\"かち\")\nelse:\n    print(\"まけ\")",
       "choices": [
-        "False",
-        "True",
-        "エラーになる"
+        "かち",
+        "何も出ない",
+        "まけ"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "False",
-      "hint": "and は「どちらも合っている」ときだけ True。",
-      "explanation": "1 == 1 は True、2 == 3 は False。and なので False だよ。",
+      "correctAnswer": 2,
+      "expectedOutput": "まけ",
+      "hint": "jibun は グー。com は チョキ？",
+      "explanation": "jibun は グー で合うけど、com は チョキ ではない。and は、両方の条件が合ったときだけ合うので、else の まけ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "実行したら SyntaxError が出た。どう直す？",
-      "codeToRead": "you = \"グー\"\nif you = \"グー\":\n    print(\"グーだね\")",
+      "title": "パーなのに かち！",
+      "description": "グー と パー なのに「かち」が出た。どう直す？",
+      "codeToRead": "jibun = \"グー\"\ncom = \"パー\"\nif jibun == \"グー\" and \"チョキ\":\n    print(\"かち\")\nelse:\n    print(\"まけ\")",
       "choices": [
-        "\"グー\" の \" \" をとる",
-        "if を while にする",
-        "= を == にする"
+        "and の右を com == \"チョキ\" にする",
+        "and を or にする",
+        "\"チョキ\" を消す"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "= を == にする",
-      "hint": "くらべる記号は = が何個だったかな？",
-      "explanation": "= は「入れる」。くらべるときは == だよ。",
+      "correctAnswer": 0,
+      "expectedOutput": "and の右を com == \"チョキ\" にする",
+      "hint": "and の右は、なにと くらべている？",
+      "explanation": "and の右にも、なにとくらべるかを書く（ステップ19）。com == \"チョキ\" にすると、グー と パー では まけ が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "あいこの判定",
-      "description": "you と com が同じなら「あいこ！もう一回！」と出そう！",
-      "expectedOutput": "あいこ！もう一回！",
-      "correctCode": "if you == com:\n    print(\"あいこ！もう一回！\")",
-      "availableBlocks": [
-        {
-          "id": "b0",
-          "text": "if",
-          "type": "keyword",
-          "color": "bg-blue-200"
-        },
-        {
-          "id": "b1",
-          "text": "you",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b2",
-          "text": "==",
-          "type": "operator",
-          "color": "bg-orange-200"
-        },
-        {
-          "id": "b3",
-          "text": "com",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b4",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "nl5",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind6",
-          "text": "    ",
-          "type": "indent",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
-        },
-        {
-          "id": "b8",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b9",
-          "text": "\"あいこ！もう一回！\"",
-          "type": "string",
-          "color": "bg-green-200"
-        },
-        {
-          "id": "b10",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b11",
-          "text": "=",
-          "type": "operator",
-          "color": "bg-orange-200"
-        }
+      "type": "quiz",
+      "title": "スペースが全角",
+      "description": "実行すると、アプリが「3行目の 空白（スペース） が全角になっているよ」と知らせた（赤い点線の所）。どう直す？",
+      "codeToRead": "jibun = \"グー\"\ncom = \"チョキ\"\nif jibun == \"グー\"　and com == \"チョキ\":\n    print(\"あなたのかち！\")",
+      "choices": [
+        "and を大文字にする",
+        "全角のスペースを消して、半角のスペースを打つ",
+        "かっこでかこむ"
       ],
-      "prefixCode": "you = \"グー\"\ncom = \"グー\"",
-      "rules": [
-        {
-          "requires": [
-            "=="
-          ],
-          "message": "くらべるときは == （= が2つ）だよ！"
-        }
-      ]
+      "correctAnswer": 1,
+      "expectedOutput": "全角のスペースを消して、半角のスペースを打つ",
+      "hint": "全角のスペースは、見た目は にているけど 使えないよ",
+      "explanation": "かぎかっこの中は全角でいいけど、外のスペースは半角。かぎかっこを とじたら、半角のまま スペースを打とう。",
+      "availableBlocks": []
     },
     {
       "id": 5,
-      "title": "and で勝ちを判定",
-      "description": "あなたがパーで、かつコンピュータがグーなら「あなたの勝ち！」と出そう！",
-      "expectedOutput": "あなたの勝ち！",
-      "correctCode": "if you == \"パー\" and com == \"グー\":\n    print(\"あなたの勝ち！\")",
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「あいこ」「コンピュータは パー」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "あいこ\nコンピュータは パー",
+      "correctCode": "jibun = \"グー\"\ncom = \"グー\"\nwhile jibun == com:\n    print(\"あいこ\")\n    com = \"パー\"\nprint(\"コンピュータは\", com)",
       "availableBlocks": [
         {
           "id": "b0",
-          "text": "if",
+          "text": "print(\"あいこ\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b1",
+          "text": "while jibun != com:",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
-          "id": "b1",
-          "text": "you",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
           "id": "b2",
-          "text": "==",
-          "type": "operator",
-          "color": "bg-orange-200"
+          "text": "com = \"パー\"",
+          "type": "variable",
+          "color": "bg-green-200"
         },
         {
           "id": "b3",
-          "text": "\"パー\"",
-          "type": "string",
+          "text": "jibun = \"グー\"",
+          "type": "variable",
           "color": "bg-green-200"
         },
         {
           "id": "b4",
-          "text": "and",
+          "text": "print(\"コンピュータは\", com)",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b5",
+          "text": "while jibun == com:",
           "type": "keyword",
           "color": "bg-blue-200"
         },
         {
-          "id": "b5",
-          "text": "com",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
           "id": "b6",
-          "text": "\"グー\"",
-          "type": "string",
+          "text": "jibun = \"パー\"",
+          "type": "variable",
           "color": "bg-green-200"
         },
         {
           "id": "b7",
-          "text": ":",
-          "type": "colon",
-          "color": "bg-gray-200"
+          "text": "com = \"グー\"",
+          "type": "variable",
+          "color": "bg-green-200"
         },
         {
-          "id": "nl8",
-          "text": "↵",
-          "type": "newline",
-          "color": "bg-pink-200"
-        },
-        {
-          "id": "ind9",
+          "id": "ind8",
           "text": "    ",
           "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b10",
-          "text": "print",
+          "id": "nl9",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        }
+      ],
+      "rules": [
+        {
+          "requires": [
+            "while jibun == com:"
+          ],
+          "message": "あいこの あいだ くり返す！ あいこは 同じ だから ==（イコール 2つ）"
+        },
+        {
+          "requires": [
+            "\n    com = \"パー\""
+          ],
+          "message": "中で コンピュータの 手を かえる！ 字下げして while の 中へ"
+        }
+      ]
+    }
+  ],
+  "31-39": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "for の中で ふやす",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "kachi = 0\nfor i in range(3):\n    kachi = kachi + 1\nprint(kachi)",
+      "choices": [
+        "3",
+        "1",
+        "0"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "3",
+      "hint": "for の中の行は 何回 動く？ print は for の中？ 外？",
+      "explanation": "for の中の kachi = kachi + 1 は3回動くので、0 → 1 → 2 → 3。print は for の外なので、3回 おわってから1回だけ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "グー の ときだけ",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "te = [\"グー\", \"パー\", \"グー\"]\nkachi = 0\nfor x in te:\n    if x == \"グー\":\n        kachi = kachi + 1\nprint(kachi)",
+      "choices": [
+        "2",
+        "3",
+        "1"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "2",
+      "hint": "x には、リストの中身が1つずつ入るよ。条件が合うのは 何回？",
+      "explanation": "x が グー のときだけ条件が合って ふえる（ステップ33・35 の形）。グー は2つなので 2。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "3 に したいのに 1",
+      "description": "3 を出したいのに、1 が出た。どう直す？",
+      "codeToRead": "for i in range(3):\n    kachi = 0\n    kachi = kachi + 1\nprint(kachi)",
+      "choices": [
+        "kachi = 0 を for の上（左はし）に出す",
+        "range(3) を range(1) にする",
+        "print を字下げする"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "kachi = 0 を for の上（左はし）に出す",
+      "hint": "for の中の行は、毎回 動くよ。kachi = 0 も？",
+      "explanation": "for の中の kachi = 0 は毎回動いて、0 にもどる。for の上に出すと、はじめに1回だけ動いて 3 になるよ。print を字下げすると 1 が3回出る。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "type": "quiz",
+      "title": "字下げを わすれた",
+      "description": "実行すると「3行目の行のはじめに、半角スペース4つ（字下げ）が必要だよ」と出た。どう直す？",
+      "codeToRead": "kachi = 0\nfor i in range(3):\nkachi = kachi + 1\nprint(kachi)",
+      "choices": [
+        "kachi = kachi + 1 の行を字下げする",
+        "for の行を消す",
+        "コロンを消す"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "kachi = kachi + 1 の行を字下げする",
+      "hint": "for の中に入れる行は、どう書く？",
+      "explanation": "for の中に入れる行は字下げ（ステップ30）。kachi = kachi + 1 を字下げすると、3 が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "行をならべかえよう",
+      "description": "行のブロックを正しい順にならべて、「1 回目」「2 回目」「3 回目」「かったのは 3 回」を出そう！（字下げのブロックも使うよ）",
+      "expectedOutput": "1 回目\n2 回目\n3 回目\nかったのは 3 回",
+      "correctCode": "kachi = 0\nfor i in range(3):\n    print(i + 1, \"回目\")\n    kachi = kachi + 1\nprint(\"かったのは\", kachi, \"回\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "kachi = kachi + 1",
+          "type": "variable",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b1",
+          "text": "print(i, \"回目\")",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b11",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b12",
-          "text": "\"あなたの勝ち！\"",
-          "type": "string",
+          "id": "b2",
+          "text": "kachi = 0",
+          "type": "variable",
           "color": "bg-green-200"
         },
         {
-          "id": "b13",
-          "text": ")",
-          "type": "bracket",
+          "id": "b3",
+          "text": "print(\"かったのは\", kachi, \"回\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "b4",
+          "text": "kachi + 1",
+          "type": "variable",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b5",
+          "text": "for i in range(3):",
+          "type": "keyword",
+          "color": "bg-blue-200"
+        },
+        {
+          "id": "b6",
+          "text": "kachi = 1",
+          "type": "variable",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b7",
+          "text": "print(i + 1, \"回目\")",
+          "type": "function",
+          "color": "bg-yellow-200"
+        },
+        {
+          "id": "ind8",
+          "text": "    ",
+          "type": "indent",
           "color": "bg-gray-200"
         },
         {
-          "id": "b14",
-          "text": "or",
-          "type": "keyword",
-          "color": "bg-blue-200"
+          "id": "nl9",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
         }
       ],
-      "prefixCode": "you = \"パー\"\ncom = \"グー\"",
       "rules": [
         {
           "requires": [
-            " and "
+            "kachi = 0\nfor i in range(3):"
           ],
-          "message": "「〜かつ〜」は and だよ！"
+          "message": "箱を作るのは for の上！ kachi = 0 は for の すぐ上（左はし）"
+        },
+        {
+          "requires": [
+            "\n    kachi = kachi + 1"
+          ],
+          "message": "数えるのは for の中！ kachi = kachi + 1 を 字下げして for の中へ"
+        },
+        {
+          "requires": [
+            "\nprint(\"かったのは\", kachi, \"回\")"
+          ],
+          "message": "出すのは いちばん下（for の外）！ print は 字下げしない"
         }
       ]
     }
@@ -9383,6 +9474,22 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
+    "lessonId": "31-36",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "for i in range(10):\n    if i == 5:\n        continue\n    print(i)\nprint(\"おわり！\")"
+        }
+      }
+    ]
+  },
+  {
     "lessonId": "31-37",
     "characterName": "いちか",
     "characterEmoji": "🙂",
@@ -9390,10 +9497,10 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1"
+          "good": "n = 1\nwhile n <= 5:\n    print(n)\n    n = n + 1"
         }
       }
     ]
@@ -9406,10 +9513,26 @@ export const finishStepTutorials: LessonTutorial[] = [
     "slides": [
       {
         "title": "5問で仕上げよう",
-        "content": "作品の回で使った書き方を、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "content": "作品の回で使った and と while を、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "you = \"グー\"\nif you == \"グー\":\n    print(\"グーだね\")"
+          "good": "if jibun == \"グー\" and com == \"チョキ\":\n    print(\"あなたのかち！\")"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-39",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "アレンジの回で使った for と 数える箱を、5問でたしかめます。結果を予想する問題・まちがいを直す問題・行をならべかえてコードを作る問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "kachi = 0\nfor i in range(3):\n    kachi = kachi + 1\nprint(kachi)"
         }
       }
     ]
