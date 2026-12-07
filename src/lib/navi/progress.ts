@@ -1,6 +1,7 @@
 // Python ナビの進み具合。
 // 今はブラウザ（localStorage）に保存する。Supabase に移したら、この中身だけを差しかえる。
 import type { NaviStep } from './types'
+import type { KenteiProgress } from './kentei'
 import { getLessonMissions } from '@/data/missions'
 
 export type StepProgress = {
@@ -26,6 +27,7 @@ export type NaviState = {
   reviewAnswered: Record<number, boolean> // おさらい1問に答えたか（次の回のはじめ）
   skipped?: number[] // 準備中だったのでとばしたステップ（動画ができたら、もどってやる）
   typeQuiz?: TypeQuizProgress // データ型のミニテスト（ステップ9のあと）
+  kentei?: KenteiProgress // 単元1〜4 検定（ステップ39 のあと・kentei.ts）
   v?: number // 記録の版。2＝55ステップ（2026-10-25 に25ステップから組みかえ）
 }
 

@@ -3,6 +3,7 @@
 // 先生用「こまったときカード」と「質問の記録」（2026-10-26 依頼主：Python を知らない講師でも、アプリの中で生徒の質問に対応できるように）
 // ・ステップごとに、習うこと・見出しとこたえ・仕上げ5問のこたえ・よくあるつまずき・声かけを1枚で見せる（steps.json と仕上げ5問から作る）
 // ・いちかへの質問（users/{uid}/naviQuestions）を、新しい順に見せる
+// ・単元1〜4 検定の結果（users/{uid}/naviKentei）を、新しい順に見せる
 // 答えがのっているので、教室の管理者のアカウントだけが見られる（管理画面と同じ決まり。生徒には入り口も出さない）
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
@@ -60,7 +61,7 @@ type QLog = { uid: string; name: string; step: number; section: number; question
 export function TeacherClient() {
   const { user, loading } = useAuth()
   const isAdmin = isAdminEmail(user?.email)
-  const [tab, setTab] = useState<'card' | 'questions'>('card')
+  const [tab, setTab] = useState<'card' | 'questions' | 'kentei'>('card')
   const [stepNo, setStepNo] = useState(READY[0]?.step ?? 1)
   const step = useMemo(() => READY.find((s) => s.step === stepNo) ?? READY[0], [stepNo])
 
@@ -89,6 +90,7 @@ export function TeacherClient() {
             [
               ['card', 'こまったときカード'],
               ['questions', 'いちかへの質問の記録'],
+              ['kentei', '検定の結果'],
             ] as const
           ).map(([k, label]) => (
             <button
@@ -105,7 +107,7 @@ export function TeacherClient() {
           ‹ 生徒のホームへ
         </Link>
       </header>
-      {tab === 'card' ? <Card step={step} stepNo={stepNo} setStepNo={setStepNo} /> : <Questions />}
+      {tab === 'card' ? <Card step={step} stepNo={stepNo} setStepNo={setStepNo} /> : tab === 'questions' ? <Questions /> : <KenteiResults />}
     </div>
   )
 }
@@ -296,6 +298,80 @@ function Questions() {
             )
           })}
         </div>
+      )}
+    </main>
+  )
+}
+
+// 単元1〜4 検定の結果（生徒が答え合わせをするたびに1件）
+type KLog = { name: string; round: number; score: number; passed: boolean; wrong: number[]; at: Date | null }
+
+function KenteiResults() {
+  const [logs, setLogs] = useState<KLog[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      const users = await getAllUsers()
+      const all: KLog[] = []
+      await Promise.all(
+        users.map(async (u) => {
+          const snap = await getDocs(query(collection(db, 'users', u.uid, 'naviKentei'), orderBy('createdAt', 'desc'), limit(30))).catch(() => null)
+          snap?.forEach((d) => {
+            const x = d.data()
+            all.push({
+              name: u.userId || u.displayName || '名前未設定',
+              round: Number(x.round ?? 0),
+              score: Number(x.score ?? 0),
+              passed: !!x.passed,
+              wrong: Array.isArray(x.wrong) ? x.wrong.map(Number) : [],
+              at: (x.createdAt as Timestamp | undefined)?.toDate?.() ?? null,
+            })
+          })
+        }),
+      )
+      all.sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0))
+      if (alive) setLogs(all.slice(0, 200))
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (
+    <main className="mx-auto max-w-[1100px] px-8 py-6">
+      <p className="mb-4 text-[14px] font-bold text-[#6d6893]">
+        単元1〜4 検定（25問・20問で合格）の結果です（新しい順）。まちがえた問題の番号は、_kentei/問題/第◯回.md の問題の番号と同じです。
+      </p>
+      {logs === null ? (
+        <div className="font-bold text-[#6d6893]">読みこみ中…</div>
+      ) : logs.length === 0 ? (
+        <div className="rounded-[20px] bg-white p-6 font-bold text-[#6d6893]">まだ受けた生徒はいません。</div>
+      ) : (
+        <table className="w-full overflow-hidden rounded-[20px] bg-white text-left text-[14px] font-bold shadow-[0_8px_24px_rgba(42,36,82,.05)]">
+          <thead className="bg-[#f7f6fc] text-[13px] text-[#6d6893]">
+            <tr>
+              <th className="px-4 py-2.5">日時</th>
+              <th className="px-4 py-2.5">生徒</th>
+              <th className="px-4 py-2.5">回</th>
+              <th className="px-4 py-2.5">点数</th>
+              <th className="px-4 py-2.5">まちがえた問題</th>
+            </tr>
+          </thead>
+          <tbody>
+            {logs.map((l, i) => (
+              <tr key={i} className="border-t border-[#f0edf9]">
+                <td className="px-4 py-2.5 text-[#6d6893]">{l.at ? l.at.toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</td>
+                <td className="px-4 py-2.5">{l.name}</td>
+                <td className="px-4 py-2.5">第{l.round}回</td>
+                <td className="px-4 py-2.5">
+                  {l.score} / 25{' '}
+                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[12px] ${l.passed ? 'bg-[#e2f7ec] text-[#0f7a51]' : 'bg-[#fff0e0] text-[#b85a00]'}`}>{l.passed ? '合格' : '不合格'}</span>
+                </td>
+                <td className="px-4 py-2.5 text-[#c93c3c]">{l.wrong.length ? l.wrong.join('・') : 'なし'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </main>
   )
