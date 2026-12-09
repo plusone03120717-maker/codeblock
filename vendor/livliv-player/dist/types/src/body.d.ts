@@ -1,7 +1,11 @@
-import { type ActionId } from './runtime/actions.js';
+import { type AnchorName, type AttachmentAnchor } from './anchors.js';
+export type { AnchorName, AttachmentAnchor } from './anchors.js';
 import { type Labels } from './runtime/format.js';
 import { type Params } from './runtime/params.js';
-import type { Driver, Host, View } from './index.js';
+import { LivLivError, PlayerBase, type LoadOptions, type PlayerOptions } from './base.js';
+export { LivLivError };
+export type { ParameterProfile, ParameterSample, ParameterRule } from './profile.js';
+export type { ActionId, Driver, Frame, Host, LivLivErrorCode, LoadOptions, LoadProgress, PlaybackPose, PlayerOptions, Tuning, View } from './base.js';
 /** an expression a Body can show: `labels` its names by language (BCP 47 tag -> name), `label` the one to fall back on */
 export interface BodyExpression {
     id: string;
@@ -32,6 +36,9 @@ export interface Body {
         expressions: BodyExpression[];
         meta?: BodyMeta;
     }>;
+    /** optional: the WebGL context it draws with, once it has one: what lets the player say when it is lost and give it up
+     *  (dispose({ release: true })). A Body without WebGL leaves this out */
+    context?(): WebGLRenderingContext | WebGL2RenderingContext | null;
     /** draws the pose into the canvas, w × h device pixels, dt seconds after the last frame */
     render(canvas: HTMLCanvasElement, pose: Pose, w: number, h: number, dt: number): void;
     /** where the head is, in shares of the canvas (from the top left) and its radii */
@@ -41,6 +48,8 @@ export interface Body {
         rx: number;
         ry: number;
     };
+    /** optional rendered attachment points, in canvas shares (custom bodies may supply these) */
+    anchor?(name: AnchorName): AttachmentAnchor | null;
     dispose(): void;
 }
 /** who made a body character and under what terms, as its file says */
@@ -70,77 +79,23 @@ export interface BodyInfo {
 /** its files: a URL (one file, a .vrm say), a File / Blob, a FileList / File[], or a map or object of file name -> Blob
  *  or URL (`{ closed: 'me-closed.png', open: 'me-open.png' }`). Files are known by their name, without folders */
 export type BodySource = string | URL | Blob | FileList | Iterable<File> | Map<string, Blob | string> | Record<string, Blob | string>;
-export interface BodyPlayerOptions {
-    /** move by itself: breathe, blink, sway, look around (default true) */
-    idle?: boolean;
-    /** the eyes and head follow the pointer anywhere on the page ('page', the default), over the canvas, or not */
-    followPointer?: 'page' | 'canvas' | false;
-    /** drawing-buffer pixels per CSS pixel at most (default 2) */
-    maxPixelRatio?: number;
-    /** start the frame loop at once (default true) */
-    autoplay?: boolean;
-    /** the language expression names are picked in (default the browser's) */
-    lang?: string;
-}
+export type BodyPlayerOptions = PlayerOptions;
 /** the most a body's files may hold in all (a VRM is usually 5-50 MB) */
 export declare const BODY_LIMIT: number;
 /** Plays a character a Body draws, with the API of Player where it applies (no mark, no `puppet`, no `view.head`) */
-export declare class BodyPlayer implements Host {
-    readonly canvas: HTMLCanvasElement;
+export declare class BodyPlayer extends PlayerBase<BodyInfo> {
     readonly body: Body;
-    /** your values for the pose and face (ranges in PARAM_RANGES). The player never changes them */
-    readonly params: Params;
-    idle: boolean;
-    followPointer: 'page' | 'canvas' | false;
-    /** x, y move the character by shares of the canvas (y up), zoom scales it (`head` is not used) */
-    readonly view: View;
+    /** see PlayerOptions.maxPixelRatio */
     maxPixelRatio: number;
-    readonly lang: string;
-    private info;
     private pose;
-    private idler;
-    /** last frame's: a face tracker drove it, the mouth moved */
-    private was;
-    private actions;
-    private drivers;
-    private expr;
-    private smile;
     private time;
-    private raf;
-    private last;
-    private visible;
-    private io?;
-    private queue;
-    private disposed;
-    private frame;
+    /** a body character's file has no feel settings: they start at 1 */
+    private own;
     constructor(canvas: HTMLCanvasElement, body: Body, options?: BodyPlayerOptions);
-    /** the loaded character (null before the first load) */
-    get model(): BodyInfo | null;
-    get expressions(): {
-        id: string;
-        label: string;
-        labels: Labels;
-    }[];
-    get playing(): boolean;
-    /** Loads a character from its files (see BodySource) in place of the one before (a failed load keeps it). Loads run one
-     *  after another */
-    load(source: BodySource): Promise<BodyInfo>;
-    /** as Player's: an expression by id (smile is the smile param), easing over; null back to neutral */
-    setExpression(id: string | null, weight?: number): boolean;
-    act(action: ActionId): void;
-    lookAt(x: number | null, y?: number): void;
-    blink(): void;
-    use(driver: Driver): () => void;
-    play(): void;
-    pause(): void;
-    /** draws now at the canvas's current size */
-    resize(): void;
-    /** the current frame as a PNG data URL */
-    snapshot(): string;
-    dispose(): void;
-    private draw;
-    /** the body's head in the terms the idle's pointAt reads a puppet in (its canvas shares as clip space) */
-    private seen;
-    private onMove;
-    private onLeave;
+    /** Loads a character from its files (see BodySource) in place of the one before (a failed load keeps it). A new load
+     *  replaces one still downloading or waiting, which rejects with an AbortError (see LoadOptions); one whose character is
+     *  already going in finishes first, since a Body swaps it inside, and the newer one then follows */
+    load(source: BodySource, options?: LoadOptions): Promise<BodyInfo>;
+    /** Rendered attachment point; a custom Body without anchors exposes only its existing head centre. */
+    getAnchor(name: AnchorName): AttachmentAnchor | null;
 }

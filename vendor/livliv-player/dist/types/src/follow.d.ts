@@ -12,6 +12,8 @@ export declare class Idle {
     private turn;
     /** lookAt's target holds the attention: the pointer is not followed meanwhile */
     private held;
+    /** the idle motion went on again (resume): the pose it took over from, and when */
+    private resumed;
     constructor();
     /** one frame of the idle motion into P: the keys it sets, and its smile over P's */
     apply(P: Params, t: number, dt: number, now: {
@@ -19,6 +21,10 @@ export declare class Idle {
         tracked: boolean;
         faceFree: boolean;
     }): void;
+    /** The idle motion goes on again after frames drawn without it: from `from` (the pose those frames showed for the keys it
+     *  sets: the player's own values), its springs at rest there, easing into its own motion over RESUME seconds, instead of
+     *  jumping in one frame to where it stopped (and its eyes and breath to wherever they were) */
+    resume(from: Params, t: number): void;
     /** after the frame: the head as shown, everything over the idle included (the body follows it) */
     shown(P: Params): void;
     /** the pointer at (x, y), CSS px from the canvas's top left (w × h its CSS size); on: it counts as on the stage (off,

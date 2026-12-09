@@ -1,6 +1,6 @@
 {
   "name": "@livliv/player",
-  "version": "0.2.1",
+  "version": "0.6.2",
   "description": "LivLiv Player: a lightweight 2.5D character player for the web, with lip sync and webcam face tracking. Plays LivLiv, VRM and PNGTuber characters; WebGL2, no dependencies in the core.",
   "license": "Apache-2.0",
   "homepage": "https://livliv.ai/developers",
@@ -30,5 +30,5 @@
     "LICENSE",
     "NOTICE"
   ],
-  "x-source": "github.com/livliv-dev/player f699ef7 (2026-11-06) を npm run build したもの。index と voice だけ"
+  "x-source": "github.com/livliv-dev/player v0.6.2 + pure sine chain wave option (2026-12-09) を npm run build したもの"
 }

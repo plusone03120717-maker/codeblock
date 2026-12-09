@@ -1,3 +1,4 @@
+import { type AnchorName } from './anchors.js';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Body, BodyExpression, BodyMeta, Pose } from './body.js';
 /** what a VRM may hold before it is decoded: a real avatar stays far below these (VRoid: about 27 M pixels) */
@@ -42,15 +43,18 @@ export declare class VrmBody implements Body {
     private scene;
     private camera;
     private renderer;
+    private gl;
     private bones;
     /** the framing: the world height shown (m), and its center */
     private frame;
     private has;
     private canvas;
+    private anchors;
     private headAt;
     private width;
     constructor(options?: VrmBodyOptions);
     attach(canvas: HTMLCanvasElement): void;
+    context(): WebGL2RenderingContext | null;
     load(files: Map<string, Blob>): Promise<{
         name: string;
         expressions: BodyExpression[];
@@ -65,5 +69,11 @@ export declare class VrmBody implements Body {
         x: number;
         y: number;
     };
+    anchor(name: AnchorName): {
+        x: number;
+        y: number;
+        rotation: number;
+        scale: number;
+    } | null;
     dispose(): void;
 }

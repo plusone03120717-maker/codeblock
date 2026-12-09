@@ -11,19 +11,20 @@ export declare const EYE: {
 export declare const WINK = "M293.5 69H312.5A8 8 0 0 1 312.5 85H293.5A8 8 0 0 1 293.5 69Z";
 /** Free-plan watermark, sized by the frame's shorter side so a portrait and a landscape frame carry the same mark: a
  *  light logo over the character (`center` of the shorter side wide, its middle at `centerY` of the height, above where
- *  subtitles reach; all white: its coral dots would read as marks on a face in a close-up; a soft shadow `centerBlur` of
- *  its own height so it still shows on white) plus the solid coloured one in a corner (`corner` wide, at least
+ *  subtitles reach; all white: its coral dots would read as marks on a face in a close-up; white at `centerAlpha` inside a
+ *  thin dark line, `centerEdge` wide in the logo's own units at `centerRim`, so it shows on light clothes and dark alike) plus the solid coloured one in a corner (`corner` wide, at least
  *  `cornerMin` CSS px, `margin` from both edges, at least 12 CSS px). The owner's own text mark takes the same corner,
  *  `text` of the shorter side tall (at least 12 CSS px). <Watermark> on livliv.ai and drawWatermark() in recordings and
- *  the SDK draw it from these numbers. Until 2026-10-21: center 0.62 at 0.6, alpha 0.38, coral dots. Until 2026-10-31:
+ *  the SDK draw it from these numbers. Before the thin line: center 0.38, alpha 0.18, a soft shadow: gone on light
+ *  clothes. Until 2026-10-21: center 0.62 at 0.6, alpha 0.38, coral dots. Until 2026-10-31:
  *  center 0.45 at 0.7, alpha 0.2; the corner logo 5 % of the frame's height (29 % of a portrait video's width, 9 % of a
  *  landscape one's), 0.45 of its own height from the edges; the text 2.2 % of the height in videos, 13 px elsewhere. */
 export declare const WATERMARK: {
     center: number;
     centerY: number;
     centerAlpha: number;
-    centerShadow: string;
-    centerBlur: number;
+    centerRim: number;
+    centerEdge: number;
     corner: number;
     cornerMin: number;
     margin: number;

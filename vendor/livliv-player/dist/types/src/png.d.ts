@@ -1,3 +1,4 @@
+import { type AnchorName } from './anchors.js';
 import type { Body, Pose } from './body.js';
 export declare const PNG_SLOTS: readonly [{
     readonly id: "closed";
@@ -19,6 +20,12 @@ export declare const PNG_SLOTS: readonly [{
 export type PngSlot = (typeof PNG_SLOTS)[number]['id'];
 export declare class PngBody implements Body {
     readonly format = "png";
+    /** Disable filtering when enlarging pixel art. */
+    pixelated: boolean;
+    private anchors;
+    constructor(options?: {
+        pixelated?: boolean;
+    });
     private pics;
     private g;
     attach(canvas: HTMLCanvasElement): void;
@@ -34,5 +41,11 @@ export declare class PngBody implements Body {
         rx: number;
         ry: number;
     };
+    anchor(name: AnchorName): {
+        x: number;
+        y: number;
+        rotation: number;
+        scale: number;
+    } | null;
     dispose(): void;
 }

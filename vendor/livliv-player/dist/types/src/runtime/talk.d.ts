@@ -9,8 +9,11 @@ export declare class TalkMotion {
     act: number;
     /** how far to move the picture up, as a share of its height. Half-body characters are cut off at the bottom
      *  edge, so a hop must never lift that edge into view: with bounce on the character sits lower by the most a hop
-     *  reaches, and a hop only brings it back up to where it was (always <= 0) */
+     *  reaches, and a hop only brings it back up to where it was (always <= 0). A full-body character (grounded) stands
+     *  where it was and dips on a syllable instead (Puppet.setMove makes that a crouch: the feet stay on the ground) */
     hop: number;
+    /** the character stands on a ground line (a full-body model) */
+    grounded: boolean;
     stats: {
         onsets: number;
         nods: number;

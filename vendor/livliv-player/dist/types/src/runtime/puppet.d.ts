@@ -1,6 +1,8 @@
+import { type AnchorName, type AttachmentAnchor } from '../anchors.js';
 import { type Labels, type ModelFiles, type ModelMeta } from './format.js';
-import { PARAM_RANGES, defaultParams, smooth, type Params } from './params.js';
-export { PARAM_RANGES, defaultParams, smooth, type Params };
+import { type BodyAnchors, type Fit } from './fullbody.js';
+import { BLINK_HOLD, PARAM_RANGES, blinkOpen, blinkOver, defaultParams, defaultTuning, eyeFade, smooth, type Params, type Tuning } from './params.js';
+export { BLINK_HOLD, PARAM_RANGES, blinkOpen, blinkOver, defaultParams, defaultTuning, eyeFade, smooth, type Params, type Tuning };
 export interface LayerDef {
     id: string;
     name: string;
@@ -73,6 +75,14 @@ export interface ModelDef {
         neck_y: number;
         top_y: number;
         bottom_y: number;
+        /** full-body models: the body's points and ground line. With it the upper body turns about the hips, the
+         *  figure sways from the ankles with the feet on the ground, the hips and a hem follow (fullbody.ts) */
+        body?: BodyAnchors;
+        /** full-body models: the head-chest window the camera fits by default (Puppet.fit), as a half-body picture fills
+         *  its canvas */
+        frame?: Box;
+        /** full-body models: the lowest hair pixel, where long hair swings with its full weight */
+        hair_bottom_y?: number;
         /** the top of the choker or collar (drawn views of a multi-view character) */
         collar_y?: number;
         hair_root_y: number;
@@ -210,6 +220,9 @@ export type Rig = {
     /** the jaw drop for builds whose edits measured none, as a share of the face height at the open frame (procJaw,
      *  0.015, when missing) */
     jaw?: number;
+    /** the mesh lattice's cell (model px), pinned: a full-body model keeps the head-chest density (12) on its tall
+     *  canvas. Missing: from the canvas (format.ts latticeCell) */
+    lattice?: number;
 };
 /** one swinging piece: a rope of points (root first, model px) pulled toward its drawn shape in the frame of what it
  *  hangs from, thrown by that root's acceleration, kept hanging down by gravity as far as `hang` says. Cubism's
@@ -231,6 +244,8 @@ export interface ChainDef {
     /** idle sway at the tip (model px) and its rate (Hz) */
     wind: number;
     freq?: number;
+    /** pure rhythmic sine wave (bypasses rig.wind and irregular gust harmonic — ideal for hand waving) */
+    pure?: boolean;
     /** how far a joint may leave its rest place (model px) */
     limit?: number;
     /** skinning falloff (model px): between two chains a vertex takes the nearer one */
@@ -243,21 +258,21 @@ export interface ChainDef {
     bias?: Record<string, number>;
 }
 export declare const defaultRig: () => Rig;
-/** user-facing "feel" settings (livliv.ai's feel sliders); 1 = default. nod scales up / down on top of turn. hair is how
- *  freely the hair swings; hairFront (the bangs' springs) and hairBack (long hair's, and the swinging pieces': chains)
- *  each take its place when set, so a model saved with hair alone moves both as before */
-export type Tuning = {
-    turn: number;
-    nod: number;
-    hair: number;
-    blink: number;
-    expr: number;
-    mouth: number;
-    breath: number;
-    hairFront?: number;
-    hairBack?: number;
-};
-export declare const defaultTuning: () => Tuning;
+/** the deepest the bangs go when tuning.fringe pulls them out: the usual 0.15 bangs reach 2x; at 0.45 (3x) strands
+ *  crossed the eyes on a turn. A layer drawn deeper keeps its own depth */
+export declare const FRINGE_MAX = 0.3;
+/** Long hair lying on the shoulders and chest goes with the body, not the head. Moved with the head alone, on a large move of
+ *  the head and the torso together it slid tens of pixels over the clothes, and what it had covered showed between the strands
+ *  (light clothes in fragments through dark hair, a hard edge along a collar). Where the hair lies over the body (its coverage
+ *  field, as the long hair's swing reads it) it takes this share of the head's motion less, from the neck down; beside the body
+ *  and above the neck nothing changes. A model without tuning.hairRest gets the default; a still frame is the same either way */
+export declare const HAIR_REST_DEFAULT = 1;
+export declare function hairRestOf(t: Partial<Tuning> | undefined): number;
+/** what tuning.fringe at `k` does to a layer of depth `d`: a factor on its depth, 1 at k = 1 exactly (nothing else read), so a
+ *  character nobody moved it on draws as before bit for bit. Per layer, not per vertex: the fall-off at the skull's edge stays */
+export declare function fringeScale(d: number, k: number | undefined): number;
+/** how far tuning.fringe can go on a character whose bangs have depth `d` (2 at most; 0 when it has no bangs depth to scale) */
+export declare const fringeTop: (d: number) => number;
 interface GLLayer {
     def: LayerDef;
     tex: WebGLTexture;
@@ -285,6 +300,11 @@ interface GLLayer {
     wPhys2: Float32Array;
     dep: Float32Array;
     wFront: Float32Array;
+    /** how much of the long hair's swing (Puppet.sway) the vertex takes: 0 at the shoulders, 1 at the tips (hair layers only) */
+    wSway: Float32Array;
+    /** how much the vertex rests on the body (hair layers only): the body's coverage there, from the neck down, 0 in the bangs;
+     *  the head's weight is wHead x (1 - hairRest x wHold) */
+    wHold?: Float32Array;
     wBrow: Float32Array;
     browSide: Int8Array;
     wJaw: Float32Array;
@@ -356,17 +376,92 @@ export type BrowLine = {
     lid: number[];
     cap?: number[];
 };
+/** what a caller may give a load: see Puppet.load */
+interface LoadExtras {
+    signal?: AbortSignal;
+    onImage?: (came: number, of: number) => void;
+    /** the new model takes the motion over where the one before is (carryMotion): the same character, edited and loaded again */
+    keepMotion?: boolean;
+}
 interface Spring {
     x: number;
     y: number;
     vx: number;
     vy: number;
 }
+/** The long hair's swing below the shoulders. Below the jaw, long hair follows the torso and its springs take only the head's speed,
+ *  so its tips moved less than the hair at the shoulders. A pendulum hung between the hair's root and the neck, thrown by that point's
+ *  acceleration (head and torso), swings the hair sideways from `top` head half-heights below the neck, rising to the hair's own
+ *  bottom by the power `curve`; `freq` Hz and damping ratio `damp` (it settles by itself); `drive` how hard it is thrown at tuning 1;
+ *  `limit` how far it may swing, in face widths at the tips (times the strength above 1). Over the body (its alpha blurred `bodyBlur`
+ *  face widths) it is taken down by `body`, so a lock between an arm and the torso does not slide behind the arm in pieces. Only hair
+ *  that hangs from the head swings: hair-layer pixels apart from it by more than 2 x `bridge` face widths (a scrap of a cape left in a
+ *  hair layer) keep to the body as before. Strength = tuning.hairBack (or hair) x tuning.hairSway; at 0 every frame is as before */
+export declare const SWAY: {
+    top: number;
+    curve: number;
+    freq: number;
+    damp: number;
+    drive: number;
+    limit: number;
+    body: number;
+    bodyBlur: number;
+    bridge: number;
+};
+export interface SwayState {
+    x: number;
+    vx: number;
+    px: number;
+    pvx: number;
+    ax: number;
+    started: boolean;
+}
+export declare const swayState: () => SwayState;
+/** a coverage map of the canvas: cells `g` model px wide, `w` x `h` of them, values 0-1 */
+export interface Field {
+    g: number;
+    w: number;
+    h: number;
+    a: Float32Array;
+}
+/** lattice cells (the meshes' one lattice) of the hair that hangs from the head: `w` x `h` from lattice cell (`ox`, `oy`), 1 = hangs */
+export interface Hang {
+    ox: number;
+    oy: number;
+    w: number;
+    h: number;
+    r: Uint8Array;
+}
+/** one step of the swing: the pivot's x this step (model px), the strength (0 holds it still at 0), the face width (its limit). The
+ *  pivot's acceleration is low-passed (~40 ms) so a tracked face's jitter does not shake it */
+export declare function stepSway(sw: SwayState, px: number, dt: number, strength: number, fw: number): void;
+/** how much of the swing a hair vertex at height `y` takes: none at `top` and above, rising to all of it `len` below; none in the
+ *  bangs (`f`); less over the body (`cover`, 0-1). One function of position for every hair layer, so no seam can open */
+export declare function swayWeight(y: number, top: number, len: number, f: number, cover: number): number;
+/** which of the hair layers' lattice cells (`cells`, 1 = some hair layer draws there; `w` x `h`) hang from the head: flood-filled
+ *  from those in the first `seed` rows (above the neck), across gaps of up to 2 x `bridge` cells (a hair tie, a ribbon the cut took
+ *  out of a twin tail). What stays apart is a scrap of the clothes or the body that the cut left in a hair layer */
+export declare function hangingCells(cells: Uint8Array, w: number, h: number, seed: number, bridge: number): Uint8Array<ArrayBuffer>;
+/** whether the lattice point (gx, gy) borders a cell of the hair that hangs from the head; all of it does without a map */
+export declare function hangsAt(H: Hang | undefined, gx: number, gy: number): boolean;
+/** a box blur of radius r cells, rows then columns, twice (close to a Gaussian); values stay within those given */
+export declare function blurField(a: Float32Array, w: number, h: number, r: number): Float32Array<ArrayBuffer>;
+/** the field at model point (x, y), bilinear; 0 without one */
+export declare function fieldAt(F: Field | undefined, x: number, y: number): number;
+/** the body's coverage, coarse (a cell a sixteenth of the face wide) and blurred SWAY.bodyBlur face widths: from its texture's
+ *  alpha, or with `alpha` undefined (a texture the page may not read) from its box */
+export declare function coverField(L: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+}, canvas: [number, number], fw: number, alpha?: (w: number, h: number, g: number) => Float32Array): Field;
 type Group = 'front' | 'back' | 'side';
 export declare class Puppet {
     gl: WebGL2RenderingContext;
     canvas: HTMLCanvasElement;
     model: ModelDef;
+    private anchorModel;
     layers: GLLayer[];
     byId: Map<string, GLLayer>;
     params: Params;
@@ -402,6 +497,13 @@ export declare class Puppet {
         ay: number;
         started: boolean;
     };
+    /** the long hair's swing (SWAY): x is model px at the hair's tips; the layers take it by wSway */
+    sway: SwayState;
+    /** where the long hair ends (the swing's reach), and the body's coverage (less swing over it), set when a model is built */
+    swayBottom: number;
+    bodyCover?: Field;
+    /** ... and which hair hangs from the head (the rest keeps to the body) */
+    hairHang?: Hang;
     /** smoothed torso pose (degrees): the body lags the head */
     body: {
         yaw: number;
@@ -435,8 +537,29 @@ export declare class Puppet {
         y: number;
         s: number;
     };
-    /** the drawing reaches its bottom edge (cut off there): set on load from anchors.bottom_y */
+    /** the drawing reaches its bottom edge (cut off there): set on load from anchors.bottom_y (never on a full-body model) */
     cutBottom: boolean;
+    /** what the camera fits into the view on a full-body model: its head-chest frame (the default, as a half-body
+     *  picture), the whole figure, or down to the knees. A model without anchors.frame always fits its canvas */
+    fit: Fit;
+    /** full-body models: the crouch and the talking dip automatic movement asks for (setMove; shares of the frame's
+     *  height, <= 0). The crouch drops the hips, the legs shorten as straight lines and the feet stay; the dip lowers
+     *  only what is above the waist band */
+    crouch: number;
+    dip: number;
+    /** full-body models: the share of the hips' slow shift of weight (0: they stay still); physicsScale scales
+     *  all of the hips' and the hem's motion */
+    fbIdle: number;
+    /** the model stands on a ground line (anchors.body): automatic movement keeps its feet there */
+    get grounded(): boolean;
+    private fb;
+    /** the hips' shift (model px) and its speed, their tilt (rad), the hem's spring (model px) */
+    private fbm;
+    /** body layers take the hips' tilt and the hem on top (deform sets it per layer; hair has its own chains) */
+    private fbParts;
+    /** a full-body model's pose, worked out once per change (bodyOffset runs for every vertex): the waist's and the
+     *  ankles' turns (rad, with their cos / sin), the hips' shift, the crouch and the dip (model px) */
+    private pv;
     /** device pixels per CSS pixel at most (the power-saving mode draws at 1) */
     maxDpr: number;
     /** draw at exactly this many pixels (a video's frame) instead of the canvas's size on the page */
@@ -444,6 +567,8 @@ export declare class Puppet {
     physicsScale: number;
     hidden: Set<string>;
     tuning: Tuning;
+    /** the bangs layer's own depth (0: none), which the brows over them (alt) were weighted with: tuning.fringe scales it */
+    bangsDepth: number;
     rig: Rig;
     /** extra expression weights by layer param name (smile lives in params) */
     expr: Record<string, number>;
@@ -503,6 +628,10 @@ export declare class Puppet {
     /** keyforms.json's interp 'hermite': per key, the key on the other side of 0 of the same angle (-1: none) */
     private kfPair;
     kfOff: boolean;
+    /** the keyforms the keys were measured from, kept to measure them again when turn, nod, fringe or hairRest changes
+     *  (retune), and their fields decoded */
+    private kfFile;
+    private kfBytes;
     /** each key's weight (Puppet.keys order) set by the caller instead of taken from the angle: a player switching
      *  between puppets of drawn views morphs each toward the other's layout over a fixed time */
     keyWeights: number[] | null;
@@ -526,12 +655,19 @@ export declare class Puppet {
      *  stencil at mask alpha 0.5 everywhere, stepped along the cut (for comparisons). At rest it is the
      *  stencil either way, so the rest pose stays as built */
     softIris: boolean;
+    /** draw everything a model may draw once on its first frame, out of sight (warm): off by default here, on in Player */
+    prewarm: boolean;
+    /** the model's textures and ways of drawing have not been used yet: the next render draws them once first (warm) */
+    private cold;
     /** a look toward the nose stops the iris's inner edge at the drawn inner corner, where the whites end: past it
      *  the whites' straight end cut the iris. Its far edge travels on, so the iris narrows as an eyeball
      *  turning does, to irisNasalNarrow of its width at most, and then stops whole (1: stops whole at the corner, the eyes
      *  diverge). Outward, up and down as before; false: the build's travel both ways (for comparisons) */
     irisNasal: boolean;
     irisNasalNarrow: number;
+    /** the blink hand-over (eyeFade): the open eye stays whole until it is a thin slit, so no see-through iris shows
+     *  mid-blink. A player holds each blink shut for BLINK_HOLD with it on. false: the blink as before */
+    blinkHandover: boolean;
     /** per eye side (L / R): its iris's room toward the nose, measured at load */
     private nasal;
     /** the model's swinging pieces (rig.chains), simulated in update() */
@@ -548,21 +684,35 @@ export declare class Puppet {
     /** baseUrl: the model's folder, or its model.json (the SDK: any name ending in .json); the images are read relative to
      *  it. png: load the lossless layer PNGs even where a WebP copy exists (eval: rest-pose PSNR is scored against the
      *  source, and quality-92 WebP alone costs 1.3–6.4 dB on line art). pack: try the server's textures.bin first (an
-     *  exported package has none: the SDK turns it off rather than ask for it and get a 404) */
-    load(baseUrl: string, { png, pack: usePack }?: {
-        png?: boolean | undefined;
-        pack?: boolean | undefined;
-    }): Promise<void>;
+     *  exported package has none: the SDK turns it off rather than ask for it and get a 404). signal: calls the load off
+     *  until the model starts going in, which then happens at once and whole; it rejects with the signal's reason and the
+     *  model before stays. onImage: each image that has come in, of how many */
+    load(baseUrl: string, { png, pack: usePack, signal, onImage, keepMotion }?: {
+        png?: boolean;
+        pack?: boolean;
+    } & LoadExtras): Promise<void>;
     /** a model from anywhere (the SDK: files the user picked): its model.json, and each image it names by its path there */
-    loadModel(raw: ModelDef, image: (path: string) => Promise<HTMLImageElement>, { png, keyforms: keyformsComing }?: {
+    loadModel(raw: ModelDef, image: (path: string) => Promise<HTMLImageElement>, { png, keyforms: keyformsComing, signal, onImage, keepMotion }?: {
         png?: boolean;
         keyforms?: KeyformFile | Promise<KeyformFile | undefined>;
-    }): Promise<void>;
+    } & LoadExtras): Promise<void>;
+    /** the model in place of the one before, or, if anything throws on the way (its layers, its keyforms, the GPU out of
+     *  memory), the one before exactly as it was: its layers on the GPU, every field, every spring. All in one go: no frame
+     *  runs in between. The GPU holds both for that moment */
+    private install;
+    /** What goes on from the model before (`b`, as it was) to this one, built in its place: the hair groups' springs, each
+     *  swinging chain with the same id and as many joints, the torso's lag behind the head, the face's drive, the long hair's
+     *  swing, a full-body figure's motion, and the expressions as they show. For the same character edited and loaded again:
+     *  its next frame goes on from its last instead of starting at rest. Anything else of it starts as a new model's does */
+    private carryMotion;
+    private build;
     /** each key pose's fields, as a per-vertex offset from the rig's own pose at that key: measured once here with the
      *  springs at rest, the torso settled and the face neutral, so at the key the character stands exactly as in the clip
      *  and everything else (physics, blinks, mouth, brows, roll) keeps moving on top of it */
     private prepareKeyforms;
     dispose(): void;
+    private freeLayers;
+    private freeMask;
     private texture;
     private buildLayer;
     /** each vertex's place on the chains `ids` (rig.chains): its nearest point on each chain's line (segment, how far
@@ -588,15 +738,58 @@ export declare class Puppet {
     private hxC;
     private headTrig;
     private headXform;
-    /** rigid torso motion at (x, y): breathing, turn-follow, lean; plus the chest bump when `bust` */
+    /** rigid torso motion at (x, y): breathing, turn-follow, lean; plus the chest bump when `bust`. A full-body model
+     *  (anchors.body) moves by fullBodyOffset instead */
     private bodyOffset;
+    /** the upper body's own motion at (x, y) on a full-body model, `t` of the way from the hips (0) to the neck (1):
+     *  breathing and the turn-follow slide as bodyOffset has them (the slide FB_GAIN of it), and the waist's turn about
+     *  the hips' midpoint by its weight `w` there (0 below the waist band, 1 above it: the upper body turns as one piece
+     *  and stays straight) */
+    private upperOffset;
+    /** a full-body model's weight of the waist's turn (and the talking dip) at height y: 0 below the waist band, 1 above */
+    private fbWaist;
+    /** ... and of the sway from the ankles: 0 at the ankles and below (the feet stay), 1 above the ankle band */
+    private fbAnkle;
+    /** how far a full-body model's body is turned at height y (rad): the waist's turn and the ankles' by their weights */
+    private fbTurn;
+    /** a full-body model's pose (model px, rad), worked out again only when what it is made of changed: the lean
+     *  (body.roll, FB_GAIN of it) split into the waist's turn (1 - FB_ANKLE, less the shoulders' answer to the hips'
+     *  tilt) and the ankles' (FB_ANKLE), the webcam's sideways move added to the ankles' as the angle that moves the neck
+     *  by move.x frame widths (at most about FB_CAM_SWAY), the hips' shift, the crouch and the dip */
+    private fbPose;
+    /** a full-body model's body motion at (x, y), the waist's part first, then the ankles':
+     *  - the upper body's own motion (upperOffset: breathing and the turn-follow from the hips up, the waist's turn as one
+     *    piece above the waist band);
+     *  - the legs take the hips' shift and the crouch by a weight going straight from 1 at the hips to 0 at the ankles, so
+     *    a leg stays a straight line and the feet stay; the talking dip moves only what is above the waist band;
+     *  - body layers: the hips' tilt and the hem (partsOffset);
+     *  - then everything above the ankle band turns about the ankles' midpoint (the legs lean as straight lines).
+     *  Arms go by height: a hand hanging beside the thigh moves with the thigh */
+    private fullBodyOffset;
+    /** what a full-body model's body layers take on top: the hips' tilt (its own band at the hips, and down the legs) and
+     *  the hem (from a little above the hips, most at the hem line, gone a little below it), with a slow breath across
+     *  its width */
+    private partsOffset;
+    /** a full-body model's springs, one sub-step: the hips follow the upper body and shift their weight a little by
+     *  themselves, the hem hangs behind the hips and the sway. physicsScale scales all of it (0: they rest) */
+    private stepFb;
     /** torso lags the head; the chest spring lags the torso (only when the rig asks for it) */
     private stepBody;
+    /** automatic movement (the player's drivers and actions): the webcam's sideways move `x` and distance `s`, a talking bob `talkHop`
+     *  (<= 0), an action's move `actY` (a hop: a crouch, then a flight) and the webcam's lean `camY`, as shares of the view
+     *  (y up). A half-body model moves the picture by their sum, as `move` always has. A full-body model (anchors.body)
+     *  keeps its feet on the ground line: the sideways move sways it from the ankles (fbPose; render() does not slide
+     *  it), a hop's crouch and the webcam's lean down (at most CROUCH_CAM) crouch it, the talking bob dips only the upper
+     *  body, only an action's flight lifts the whole figure, and a lean up is not followed (it would float) */
+    setMove(x: number, s: number, talkHop: number, actY: number, camY: number): void;
     /** closed mouth, no hold pending (a new model, a test starting a clip) */
     resetMouth(): void;
     private stepMouth;
     /** how far frame `i` is along with mouthOpen `m` (0..1): within a frame the opening keeps moving a little */
     private frameEase;
+    /** the long hair's swing one step: its pivot halfway between the hair's root on the head and the neck on the torso. Strength =
+     *  tuning.hairBack (or hair) x tuning.hairSway (1 by default): 0 keeps every frame as before */
+    private stepSway;
     private stepPhysics;
     /** one frame: time, physics, the mesh. `mesh` false keeps the physics going without moving the mesh (a puppet not
      *  drawn this frame: the multi-view player's drawn views, only one or two of which show at a time) */
@@ -604,6 +797,13 @@ export declare class Puppet {
     /** every layer's vertices at the current params, springs and torso: into each layer's out */
     private deform;
     private drawLayer;
+    /** The model's first frame draws everything it may draw later once first, out of sight. A browser may put off a
+     *  texture's upload (and the GPU's setup for a way of drawing) until its first use: the first blink could stall on the
+     *  closed lashes, the first glance on the eyes' masks, a first expression on its picture. Here: the irises' masks into their
+     *  framebuffer (as a glance draws them), then every texture of every layer into one pixel of the canvas, as it is drawn
+     *  plainly, and an eye's whites into the stencil with the colour off and an iris through it (as an eye at rest is drawn).
+     *  The frame's own masks and its clear (the scissor off again) come after: nothing of this shows */
+    private warm;
     /** softIris: the whites of each eye whose iris sits off it (a glance, a blink), as they show this frame, into a
      *  channel each (maskCh) of a texture over their box in drawing-buffer pixels; the iris is then drawn times them
      *  (uMode 2) instead of through the stencil, whose 1-bit cut at alpha 0.5 is a staircase wherever the iris crosses
@@ -611,15 +811,70 @@ export declare class Puppet {
      *  reload of the canvas */
     private drawMasks;
     render(): void;
+    /** An attachment follows the same deformations and projection as the last rendered frame. */
+    anchor(name: AnchorName): AttachmentAnchor | null;
     /** a point on the canvas (CSS px from its top-left) in model px, as the last frame drew it */
     canvasToModel(px: number, py: number): [number, number];
     /** a flick at model point (x, y): every chain passing near it is thrown, the nearest joint hardest (a tap on a twin
      *  tail, the ahoge, a cord). Returns how many chains it moved */
     poke(x: number, y: number, strength?: number): number;
+    /** The keyforms measured again, after the feel settings' turn, nod or fringe changed since the model was built: each
+     *  key's field is the clip's pose less the rig's own at that key, which turns by turn and nod, its bangs as far off the
+     *  face as fringe has them. Measured from rest as a load
+     *  measures them, so the character draws as it would built with these settings; the motion going on is kept (every
+     *  field resetPhysics resets is put back). Nothing to do for a model without keyforms */
+    retune(): void;
     /** springs back to rest (eval / screenshots must not inherit wind sway) */
     resetPhysics(): void;
     snapshot(): string;
+    /** For tools (an editor, QA): every layer drawn in the last frame, bottom first, with its mesh as that frame deformed
+     *  it: the vertices at rest and as drawn (model px, x y pairs) and the triangles (vertex index triples). A view of the
+     *  puppet's own arrays, good until the next frame: read it, never write to it */
+    meshes(): readonly MeshView[];
+    /** A layer's own picture at (X, Y) of its place at rest (model px): straight RGBA, 0-255. Null outside its box, or for a
+     *  layer the model does not have. Read back from the GPU: one pixel at a time, for a click, not for every frame */
+    rgbaAt(id: string, X: number, Y: number): [number, number, number, number] | null;
+    /** What is under the drawing-buffer pixel (px, py) (from the top left) in the frame last drawn, whatever the pose: the
+     *  layers drawn there, top first, each looked up through its own mesh, so a turned head still names the hair it shows
+     *  and `rest` is the place in the layer's picture, which does not move with the pose. A layer counts where its picture's
+     *  alpha there is at least `faint`, an iris only inside its eye's whites (at least half opaque there, as the stencil
+     *  cuts it); the walk stops after `solid` layers at least half opaque. `at` is the point in model px. Each layer's
+     *  picture is its main one (a mouth's frames and an expression's talking copy are not read) */
+    layersAt(px: number, py: number, { faint, solid }?: {
+        faint?: number;
+        solid?: number;
+    }): {
+        at: [number, number];
+        layers: LayerHit[];
+    };
+    private pickFb;
+    /** straight RGBA (0-255) of a layer's texture at (X, Y) of its rest place (model px), null outside it. Leaves the
+     *  picking framebuffer bound */
+    private texelOf;
 }
+/** a layer's mesh as the last frame drew it (Puppet.meshes): a view of the puppet's own arrays, good until the next frame */
+export interface MeshView {
+    readonly id: string;
+    readonly group: string;
+    readonly role?: string;
+    readonly clip?: string;
+    /** the vertices at rest and as drawn, model px, x y pairs */
+    readonly rest: ArrayLike<number>;
+    readonly out: ArrayLike<number>;
+    /** the triangles, vertex index triples */
+    readonly tri: ArrayLike<number>;
+}
+/** a layer under a point (Puppet.layersAt): its picture's colour there (straight RGBA 0-255) and the place in it, at rest */
+export interface LayerHit {
+    id: string;
+    role?: string;
+    group: string;
+    rgba: [number, number, number, number];
+    rest: [number, number];
+}
+/** a keyforms.json the runtime can read safely (an untrusted file: a field of the wrong size would be read past its
+ *  end): version 1, its grid in range, at most 32 keys, every field and mask exactly the grid's size in base64 */
+export declare function keyformsFit(K: KeyformFile): boolean;
 /** textures.bin of the model at baseUrl at its images' version (tex), as load() asks for it: a page that knows the
  *  version beforehand can start fetching it before the player loads */
 export declare function packUrl(baseUrl: string, tag: string): string;
@@ -641,6 +896,8 @@ export declare class IdleDriver {
         y: number;
     };
     blinkRate: number;
+    /** how long each blink holds the eyes shut (s): BLINK_HOLD goes with Puppet.blinkHandover; 0: as before */
+    blinkHold: number;
     nextSaccade: number;
     gaze: {
         x: number;

@@ -1,5 +1,5 @@
 /** one queued sentence, as its caller hears about it: onStart when its first sound reaches the listener, then exactly
- *  one of onEnd (heard to the end) or onFail (no sound came, or stop() dropped it) */
+ *  one of onEnd (heard to the end) or onFail (no sound came, its download broke off, or stop() dropped it) */
 export type ClipHooks = {
     onStart?: () => void;
     onEnd?: () => void;
@@ -17,6 +17,7 @@ export declare class SpeechPlayer {
     private cue;
     private out;
     private volume;
+    private capture;
     private owed;
     private ticker;
     /** called when the voice goes quiet: nothing playing and nothing left to load */
@@ -25,13 +26,16 @@ export declare class SpeechPlayer {
     onState?: () => void;
     /** the sound can be heard: the audio context is running */
     get running(): boolean;
+    /** Post-volume voice for calls or recording. Owned here; available after unlock(), made on first use (a page that
+     *  never asks for it runs no extra audio node) */
+    get stream(): MediaStream | null;
     /** 0 (silent, still playing on time: a muted preview) .. 1 */
     setVolume(v: number): void;
     /** Create / resume the audio context. Call it inside a user gesture (tap, key press), or playback stays blocked. */
     unlock(): void;
     get busy(): boolean;
     /** queue one sentence; it plays right after the ones before it, from its first piece on */
-    enqueue(url: string, hooks?: ClipHooks): void;
+    enqueue(url: string | Response, hooks?: ClipHooks): void;
     /** silence now: stop what plays, drop what is still loading */
     stop(): void;
     /** mouth openness 0..1 for the frame being drawn */
