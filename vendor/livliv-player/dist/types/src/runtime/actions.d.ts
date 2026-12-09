@@ -10,7 +10,9 @@ export declare class ActionPlayer {
     awayW: number;
     private off;
     y: number;
-    play(id: ActionId): void;
+    /** the character stands on a ground line (a full-body model): the hop lands with a dip */
+    grounded: boolean;
+    play(id: ActionId, strength?: number): void;
     setAway(on: boolean, auto?: boolean): void;
     get busy(): boolean;
     /** offsets to add this frame; `y` holds the vertical move */

@@ -48,6 +48,8 @@ export declare class LivelyIdle {
         y: number;
     };
     blinkRate: number;
+    /** how long each blink holds the eyes shut (s): BLINK_HOLD goes with Puppet.blinkHandover; 0: as before */
+    blinkHold: number;
     nextSaccade: number;
     gaze: {
         x: number;
@@ -101,6 +103,9 @@ export declare class LivelyIdle {
     private breathPeriod;
     private double;
     private seed;
+    /** the springs at rest at a pose's head and body (P's), the body's follow of the head let go: an idle motion that was
+     *  off goes on from that pose rather than from where it stopped */
+    startFrom(P: Params): void;
     private breath;
     apply(P: Params, t: number, dt: number): void;
     /** 'attend': this frame's pointer (onto the stage, moving, resting, gone) and where the attention goes */

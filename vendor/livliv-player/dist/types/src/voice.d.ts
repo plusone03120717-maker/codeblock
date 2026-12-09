@@ -1,4 +1,6 @@
-import type { Host } from './index.js';
+import { type ClipHooks } from './runtime/speech.js';
+import type { Host } from './base.js';
+export type { ClipHooks };
 export interface LipSyncOptions {
     /** how much the voice also moves the head, brows and eyes: 0 (off) .. 2, default 1. Not while a face is tracked */
     motion?: number;
@@ -8,14 +10,24 @@ export interface LipSyncOptions {
 export interface LipSync {
     /** the mouth openness the voice gives now, 0..1 */
     readonly level: number;
-    /** mouth sensitivity (default 1) */
+    /** mouth sensitivity (default 1), times the character's own (its tuning's `mouth`) */
     gain: number;
     /** stops listening (a stream or element you passed in stays yours, and keeps playing) */
     stop(): void;
 }
 export interface Speech {
-    /** queues a clip (a URL, or audio bytes); it plays right after the ones before it */
-    say(clip: string | Blob | ArrayBuffer): void;
+    /** queues a clip (a URL, audio bytes, or a fetch Response, which starts playing before it has all come); it plays
+     *  right after the ones before it. hooks: told when it starts being heard, then once when it ends or fails */
+    say(clip: string | Blob | ArrayBuffer | Response, hooks?: ClipHooks): void;
+    /** playback volume, 0..1 (default 1); 0 still plays on time, so lip sync and hooks go on */
+    volume: number;
+    /** the mouth openness the voice gives now, 0..1 (a level meter) */
+    readonly level: number;
+    /** the vowel's shape now: -1 round (o, u) .. 1 wide (i, e), 0 neither */
+    readonly vowel: number;
+    /** the voice as it plays, after the volume, for a call or a recording: null before unlock(), then the same stream
+     *  until dispose(), which ends its tracks. Only this speech's voice */
+    readonly stream: MediaStream | null;
     /** silence now: what plays stops, what is still loading is dropped */
     stop(): void;
     /** call inside a user gesture (a click, a key press) before the first say(), or browsers keep the sound blocked */

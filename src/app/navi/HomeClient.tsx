@@ -253,8 +253,10 @@ export function HomeClient() {
   if (!gate && action.kind !== 'codeblock' && lessonsLeft.length > 0) after.push(lessonsLeft.map(naviLessonLabel).join('・'))
   after.push(`ステップ${nextReadyStep(step.step) ?? step.step + 1} へ`)
 
-  // いちかの表情：ねぎらい・おさらいの正解は笑顔、まちがえたときは「困る」
+  // いちかの表情と会話文（おさらいの回答時は応答文に合わせてバンザイ等を引き出す）
   const ichikaMood = bye ? 'smile' : review && review.picked !== null ? (review.picked === review.q.answer ? 'smile' : 'x_troubled') : null
+  const ichikaSpeech =
+    review && review.picked !== null ? (review.picked === review.q.answer ? REVIEW_RIGHT_SPEECH : REVIEW_WRONG_SPEECH) : speech
 
   return (
     <div className="flex h-screen flex-col">
@@ -271,6 +273,8 @@ export function HomeClient() {
           <IchikaLive
             stream={voice.stream}
             mood={ichikaMood}
+            speech={ichikaSpeech}
+            speaking={voice.speaking}
             fallback={
               <>
                 {/* 話しているあいだは「ふつう」と「話す」を声の大きさで切りかえる（目の形が同じ2枚）。3枚とも先に読みこんでおく */}

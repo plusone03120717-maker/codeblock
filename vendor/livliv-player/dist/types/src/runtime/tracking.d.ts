@@ -39,6 +39,7 @@ type Pose = {
 };
 export declare class FaceTracker {
     video: HTMLVideoElement;
+    deviceId: string;
     lm?: Landmarker;
     stream?: MediaStream;
     last: number;

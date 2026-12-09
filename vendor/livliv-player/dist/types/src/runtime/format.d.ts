@@ -1,6 +1,7 @@
 import type { ModelDef } from './puppet.js';
 /** model.json's `format` and the newest `version` of it this player reads. A v4 file names, in `requires`, the
- *  features a player must have to draw it right (FEATURES: none in 4.0); fields it does not know it ignores */
+ *  features a player must have to draw it right (FEATURES: full_body since 4.1, a full-body character); fields it does
+ *  not know it ignores */
 export declare const FORMAT = "livliv-model", FORMAT_VERSION = 4;
 /** the format every model built before v4 has, and exports made until then: read as it is, whatever comes later */
 export declare const LEGACY_FORMAT = "livemaker-puppet", LEGACY_VERSION = 3;
@@ -62,8 +63,15 @@ export declare const LIMITS: {
     vertices: number;
     skinned: number;
 };
+/** an error a player can tell apart by its `code` (the SDK's LivLivError); livliv.ai reads only the words */
+export declare const coded: (code: string, message: string) => Error & {
+    code: string;
+};
 /** the lattice every layer's mesh sits on, in model px (the same for all: see Puppet.buildLayer) */
 export declare const latticeCell: (w: number, h: number) => number;
+/** a model's lattice: rig.lattice when the model pins it (a full-body model keeps the head-chest density on its tall
+ *  canvas), else latticeCell of its canvas */
+export declare const latticeOf: (m: Pick<ModelDef, "canvas" | "rig">) => number;
 /** A model.json as the runtime draws it: v3 as it is (the same object), v4 lowered into a new one. Throws on anything
  *  else, on a newer version than this player reads, and on a feature in `requires` it does not have. `lang` picks the
  *  expressions' `label` from their names by language (all of them stay in `labels`). Reading a result again returns
