@@ -18,7 +18,7 @@ import {
   KENTEI_AFTER_STEP,
   KENTEI_PASS,
   KENTEI_QUESTIONS,
-  KENTEI_VIDEO,
+  kenteiVideoId,
   canTakeKentei,
   diffLines,
   finishKentei,
@@ -461,6 +461,7 @@ function Result({
   const mine = attempt.answers[sel - 1]
   const ok = mine === q.answer
   const sec = kenteiSec(attempt.round, sel)
+  const videoId = kenteiVideoId(attempt.round)
   const pct = Math.round((attempt.score / KENTEI_QUESTIONS) * 100)
 
   const open = (no: number) => {
@@ -587,9 +588,9 @@ function Result({
 
         <div className="mt-1 rounded-[18px] bg-[#f7f6fc] p-4">
           <div className="mb-2 text-[14px] font-black">解説動画</div>
-          {KENTEI_VIDEO.videoId ? (
+          {videoId ? (
             <>
-              <YouTubePlayer ref={player} videoId={KENTEI_VIDEO.videoId} startAt={sec ?? 0} onTime={() => {}} onEnded={() => {}} />
+              <YouTubePlayer ref={player} videoId={videoId} startAt={sec ?? 0} onTime={() => {}} onEnded={() => {}} />
               {sec === null && <p className="mt-2 text-[13px] font-bold text-[#6d6893]">この問題の解説は、まだ じゅんびちゅう</p>}
             </>
           ) : (
