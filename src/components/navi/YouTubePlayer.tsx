@@ -65,16 +65,28 @@ type Props = {
 export const YouTubePlayer = forwardRef<PlayerHandle, Props>(function YouTubePlayer({ videoId, startAt, onTime, onEnded }, ref) {
   const host = useRef<HTMLDivElement>(null)
   const player = useRef<YTPlayer | null>(null)
+  // 動画の準備（onReady）の前に来た「とばす・再生」は覚えておき、準備ができたら行う
+  const ready = useRef(false)
+  const pending = useRef<{ sec?: number; play?: boolean }>({})
   const cb = useRef({ onTime, onEnded })
   useEffect(() => {
     cb.current = { onTime, onEnded }
   }, [onTime, onEnded])
 
   useImperativeHandle(ref, () => ({
-    pause: () => player.current?.pauseVideo(),
-    play: () => player.current?.playVideo(),
-    seek: (sec) => player.current?.seekTo(sec, true),
-    time: () => player.current?.getCurrentTime() ?? 0,
+    pause: () => {
+      if (ready.current) player.current?.pauseVideo()
+      else pending.current.play = false
+    },
+    play: () => {
+      if (ready.current) player.current?.playVideo()
+      else pending.current.play = true
+    },
+    seek: (sec) => {
+      if (ready.current) player.current?.seekTo(sec, true)
+      else pending.current.sec = sec
+    },
+    time: () => (ready.current ? (player.current?.getCurrentTime() ?? 0) : 0),
   }))
 
   useEffect(() => {
@@ -92,7 +104,15 @@ export const YouTubePlayer = forwardRef<PlayerHandle, Props>(function YouTubePla
         host: 'https://www.youtube-nocookie.com',
         playerVars: { start: Math.floor(startAt), rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0 },
         events: {
-          onReady: (e: { target: YTPlayer }) => hideCaptions(e.target),
+          onReady: (e: { target: YTPlayer }) => {
+            hideCaptions(e.target)
+            ready.current = true
+            const { sec, play } = pending.current
+            pending.current = {}
+            if (sec !== undefined) e.target.seekTo(sec, true)
+            if (play === true) e.target.playVideo()
+            else if (play === false) e.target.pauseVideo()
+          },
           onStateChange: (e: { data: number; target: YTPlayer }) => {
             if (e.data === window.YT?.PlayerState.PLAYING) hideCaptions(e.target)
             if (e.data === window.YT?.PlayerState.ENDED) cb.current.onEnded()
@@ -112,6 +132,8 @@ export const YouTubePlayer = forwardRef<PlayerHandle, Props>(function YouTubePla
     })
     return () => {
       alive = false
+      ready.current = false
+      pending.current = {}
       if (timer) clearInterval(timer)
       player.current?.destroy?.()
       player.current = null

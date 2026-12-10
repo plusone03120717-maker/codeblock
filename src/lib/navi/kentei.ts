@@ -22,15 +22,21 @@ export const KENTEI_QUESTIONS = 25
 export const KENTEI_PASS = 20 // 80%
 export const KENTEI_ROUND_COUNT = 3
 
-// 解説動画（1本）。videoId と、回ごと・問題ごとの「説明が始まる秒」を、動画ができたら入れる。
+// 解説動画は回ごとに1本。videoIds は回ごとの YouTube の動画 ID、secs は回ごと・問題ごとの「説明が始まる秒」。
 // null の問題は、ボタンを押しても動画はとばずに「ちがう所」だけを見せる
-export const KENTEI_VIDEO: { videoId: string | null; secs: Record<number, (number | null)[]> } = {
-  videoId: null,
-  secs: { 1: [], 2: [], 3: [] },
+export const KENTEI_VIDEO: { videoIds: Record<number, string | null>; secs: Record<number, (number | null)[]> } = {
+  videoIds: { 1: 'L7k3Qf7PYVM', 2: 'iMbkvSJiE3o', 3: '1CePubpVA9s' },
+  secs: {
+    1: [23, 81, 144, 199, 261, 313, 371, 436, 501, 560, 624, 683, 742, 795, 846, 898, 962, 1017, 1077, 1129, 1183, 1245, 1302, 1357, 1416],
+    2: [23, 84, 165, 222, 290, 356, 420, 494, 561, 623, 695, 752, 809, 872, 938, 1010, 1073, 1134, 1213, 1281, 1346, 1402, 1465, 1533, 1598],
+    3: [23, 88, 154, 211, 276, 346, 419, 507, 574, 642, 702, 777, 839, 899, 960, 1023, 1096, 1149, 1205, 1269, 1355, 1424, 1494, 1570, 1649],
+  },
 }
 
+export const kenteiVideoId = (round: number): string | null => KENTEI_VIDEO.videoIds[round] ?? null
+
 export const kenteiSec = (round: number, no: number): number | null =>
-  KENTEI_VIDEO.videoId ? (KENTEI_VIDEO.secs[round]?.[no - 1] ?? null) : null
+  kenteiVideoId(round) ? (KENTEI_VIDEO.secs[round]?.[no - 1] ?? null) : null
 
 export type KenteiAttempt = {
   round: number // 1〜3
