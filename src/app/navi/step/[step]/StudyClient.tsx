@@ -33,6 +33,15 @@ import {
 import { liveActive, liveEnd, liveHint, liveRun, liveSet, weakError, weakSection } from '@/lib/navi/teacherLog'
 import { KENTEI_AFTER_STEP, KENTEI_PASS, kenteiLocks } from '@/lib/navi/kentei'
 import { useAuth } from '@/contexts/AuthContext'
+import {
+  buildTutorSnapshot,
+  publishTutorBridge,
+  tutorPassOf,
+  tutorRunOf,
+  type IchikaTutorPass,
+  type IchikaTutorRun,
+  type IchikaTutorSnapshot,
+} from '@/lib/navi/tutorBridge'
 import { isAdminEmail } from '@/utils/admin'
 
 const XP_PER_SECTION = 20
@@ -66,6 +75,15 @@ export function StudyClient({ step: stepNo }: { step: number }) {
   const lastPlaying = useRef<number | null>(null) // 再生中に最後に見た秒（飛ばしたかを見る）
   const lastTick = useRef<number | null>(null) // 最後に知らされた秒（止まっていても）
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  // Chrome 拡張「いちか先生」に渡す、いまの様子（ページの中の窓口 window.__ichikaTutorNavi から読む）
+  const tutorSnap = useRef<IchikaTutorSnapshot | null>(null)
+  const tutorRun = useRef<IchikaTutorRun | null>(null)
+  const tutorPassed = useRef<IchikaTutorPass | null>(null)
+  // ステップが変わったら、前のステップの実行結果・合格を持ちこまない
+  useEffect(() => {
+    tutorRun.current = null
+    tutorPassed.current = null
+  }, [stepNo])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   // エディターを広く・全画面
   const [layout, setLayout] = useState<Layout>('normal')
@@ -227,11 +245,14 @@ export function StudyClient({ step: stepNo }: { step: number }) {
     // 全角で止めたとき：説明はエディターが出しているので、先生の画面に送るだけ
     if (r.blocked && r.error) {
       const target = focusOf(p.passed)
-      liveRun(false, fullWidthMessage({ line: r.error.line ?? 1, col: 1, ch: r.error.message.slice(-2, -1) }))
+      const msg = fullWidthMessage({ line: r.error.line ?? 1, col: 1, ch: r.error.message.slice(-2, -1) })
+      tutorRun.current = tutorRunOf({ ok: false, error: msg, file: r.file })
+      liveRun(false, msg)
       weakError(stepNo, target !== null && reached(target) ? target : null, r.error)
       return
     }
     setLastRun({ error: r.error ? friendlyError(r.error) : undefined, output: r.output })
+    tutorRun.current = tutorRunOf({ ok: r.ok && !r.error, error: r.error ? friendlyError(r.error) : undefined, output: r.output?.slice(-1500), file: r.file })
     // チャレンジのファイルを動かしたときは、そのファイルのコードだけで見る（上のファイルの書き方で合格にしない）
     // メインのファイルのときは、チャレンジのファイルをつながない（きょうのコードが入ったチャレンジのファイルで elif の数がふえ、③が合格になるのを防ぐ・ステップ20）
     const code =
@@ -306,6 +327,8 @@ export function StudyClient({ step: stepNo }: { step: number }) {
       const passed = [...p.passed, ...newly]
       save({ passed, ...patch })
       setPassedToday((prev) => [...prev, ...newly])
+      const done = target !== null && newly.includes(target) ? target : newly[newly.length - 1]
+      tutorPassed.current = tutorPassOf(step.sections[done].title, !!step.sections[done].challenge, !!patch.revealed)
       if (target !== null && newly.includes(target)) {
         setWrong(null)
         setHintOpen(null)
@@ -354,6 +377,51 @@ export function StudyClient({ step: stepNo }: { step: number }) {
     if (y < top) col.scrollTo({ top: btn.offsetTop - top - 8, behavior: 'smooth' })
     else if (y + btn.offsetHeight > bottom) col.scrollTo({ top: btn.offsetTop + btn.offsetHeight - bottom + 8, behavior: 'smooth' })
   }, [wide, liveFocus])
+
+  // Chrome 拡張「いちか先生」（Python ナビでも使う・2026-12-11 依頼主）：いまのステップ・見出し・コード・実行結果を、ページの中の窓口に出しておく。
+  // 窓口は読むだけで、この画面の動きは変えない
+  // 実行結果と合格は、画面を描き直さないときもあるので（全角で止めたときなど）、読まれたときに最新のものを入れる
+  useEffect(
+    () => publishTutorBridge(() => tutorSnap.current && { ...tutorSnap.current, lastRun: tutorRun.current, lastPassed: tutorPassed.current }),
+    [],
+  )
+  useEffect(() => {
+    if (!step || step.planned || !p || locked) {
+      tutorSnap.current = null
+      return
+    }
+    const required = requiredIndexes(step)
+    const passedCount = required.filter((i) => p.passed.includes(i)).length
+    const focusIdx = focusOf(p.passed)
+    const next = required.find((i) => !p.passed.includes(i)) ?? null
+    // 「いちかに質問」と同じ見出し：止まっている見出し、なければまだの見出しの1つ目
+    const sectionIndex = focusIdx ?? next
+    const where = passedCount === required.length ? 'done' : focusIdx !== null || !step.video || p.videoDone ? 'section' : 'video'
+    // いま書いているファイル：チャレンジの見出しではそのチャレンジのファイル、ほかは最後に ▶ 実行したファイル（なければメインのファイル）
+    const challengeNo =
+      focusIdx !== null && step.sections[focusIdx].challenge && reached(focusIdx) ? step.sections.slice(0, focusIdx + 1).filter((s) => s.challenge).length : 0
+    const ranFile = tutorRun.current?.file
+    const fileName =
+      challengeNo > 0
+        ? `challenge${challengeNo}.py`
+        : ranFile && !isChallengeFile(ranFile) && p.files[ranFile] !== undefined
+          ? ranFile
+          : p.files[step.fileName] !== undefined
+            ? step.fileName
+            : (Object.keys(p.files).find((n) => !isChallengeFile(n)) ?? step.fileName)
+    tutorSnap.current = buildTutorSnapshot({
+      step,
+      email: user?.email,
+      sectionIndex,
+      where,
+      passed: passedCount,
+      total: required.length,
+      fileName,
+      code: p.files[fileName] ?? '',
+      lastRun: tutorRun.current,
+      lastPassed: tutorPassed.current,
+    })
+  })
 
   if (!step || step.planned) {
     const next = nextReadyStep(stepNo)
