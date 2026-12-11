@@ -52,6 +52,15 @@ export interface LayerDef {
      *  Past 1 the hair round the head turns with it, not only the hair over it; side / back hair use
      *  `fall` for where the fade starts too (0.7 when missing) */
     fall_end?: number;
+    /** (ichika v3 extension) draw-order switches: while `param` lies in [min, max], the layer is drawn right below
+     *  (`below`) or right above (`above`) the named layer instead of at its own place */
+    'x-order'?: {
+        param: string;
+        min?: number;
+        max?: number;
+        below?: string;
+        above?: string;
+    }[];
 }
 type Box = [number, number, number, number];
 /** model.json's `format` and the newest `version` this runtime reads (format.ts). The models livliv.ai
@@ -474,6 +483,8 @@ export declare class Puppet {
     uMaskOff: WebGLUniformLocation;
     uMaskSel: WebGLUniformLocation;
     uSoft: WebGLUniformLocation;
+    /** the draw order of the last frame (layer indices), x-order applied */
+    drawSeq: number[];
     /** softIris: the whites of the eyes whose iris moved, drawn as they show this frame over the eyes' box (a channel
      *  each), and that box's size as allocated (it only grows) */
     maskFb: WebGLFramebuffer | null;
@@ -621,9 +632,10 @@ export declare class Puppet {
     /** the model's keyforms (param, value, and the tuning they were measured at); kfOff: the rig alone (while measuring
      *  it, and for side-by-side comparisons) */
     keys: {
-        param: 'angleX' | 'angleY' | 'diag';
+        param: 'angleX' | 'angleY' | 'diag' | 'corner';
         value: number;
         scale: number;
+        of?: [number, number];
     }[];
     /** keyforms.json's interp 'hermite': per key, the key on the other side of 0 of the same angle (-1: none) */
     private kfPair;
@@ -710,6 +722,13 @@ export declare class Puppet {
      *  springs at rest, the torso settled and the face neutral, so at the key the character stands exactly as in the clip
      *  and everything else (physics, blinks, mouth, brows, roll) keeps moving on top of it */
     private prepareKeyforms;
+    /** (ichika v3) Cubism's "generate the four corners": for each pair of an angleX key and an angleY key, the diagonal
+     *  pose (both angles at their keys) made from the two: the rig at that corner plus both keys' offsets, as adding them
+     *  gives, then relaxed where that folds the mesh (a triangle turned over or squashed to under a tenth of its area):
+     *  those vertices' offsets shrink step by step toward their neighbours' until nothing folds. At runtime the four keys
+     *  around the pose blend bilinearly, so between the sides and the corner the motion is as before and only a folded
+     *  corner differs. Nothing to do without both an X and a Y key */
+    private autoCorners;
     dispose(): void;
     private freeLayers;
     private freeMask;
@@ -797,6 +816,10 @@ export declare class Puppet {
     /** every layer's vertices at the current params, springs and torso: into each layer's out */
     private deform;
     private drawLayer;
+    /** (ichika v3) the layers' drawing order this frame: the model's, with each x-order switch whose parameter lies in its
+     *  range moving its layer right below / above the layer it names (Cubism's draw-order keys). Switches apply in layer
+     *  order; one naming a layer that is not there is skipped */
+    drawOrder(): number[];
     /** The model's first frame draws everything it may draw later once first, out of sight. A browser may put off a
      *  texture's upload (and the GPU's setup for a way of drawing) until its first use: the first blink could stall on the
      *  closed lashes, the first glance on the eyes' masks, a first expression on its picture. Here: the irises' masks into their
@@ -882,6 +905,13 @@ export declare function packUrl(baseUrl: string, tag: string): string;
  *  out the same) */
 export declare function loadBlob(b: Blob): Promise<HTMLImageElement>;
 export declare function loadImage(src: string): Promise<HTMLImageElement>;
+/** (ichika v3) an offset field `d` on a mesh (rest positions, the rig's positions `out`, triangles `tri`) made safe: while
+ *  a triangle at out + d is turned over against its rest shape or keeps under a tenth of its rest area, its vertices'
+ *  offsets go a third of the way toward their neighbours' mean and shrink by a tenth (at most 24 rounds) */
+/** relaxFolds: a triangle counts as folded below this share of its rest area. 0.1, not 0.2: at 0.2 the face's chin on
+ *  a diagonal (0.2 from the turn itself) was corrected on its own, apart from the patches over it (mouth, expressions) */
+export declare const RELAX_Q = 0.1;
+export declare function relaxFolds(rest: Float32Array, out: Float32Array, d: Float32Array, tri: Uint32Array): number;
 /** lidCurve's models: front-view anime and painterly characters, whose closed eye is a drawn row of lashes. Not chibi or
  *  mascot (the closed eye is an arc or a bead: the fitted line came out tilted and the eye closed into a lemon or a half
  *  moon), not glasses (the frame may sit in the lid layer), not turned builds: those were not checked */
