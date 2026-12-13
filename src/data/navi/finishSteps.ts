@@ -7630,7 +7630,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "correctAnswer": 2,
       "expectedOutput": "hello を hello() にする",
       "hint": "呼び出すときに、何か足りないね。",
-      "explanation": "関数を動かすには、カッコをつけて hello() と書くよ。",
+      "explanation": "関数を動かすには、かっこをつけて hello() と書くよ。",
       "availableBlocks": []
     },
     {
@@ -7790,7 +7790,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "requires": [
             "hello()"
           ],
-          "message": "呼び出すときは hello() とカッコをつけよう！"
+          "message": "呼び出すときは hello() とかっこをつけよう！"
         }
       ]
     }
