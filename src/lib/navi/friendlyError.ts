@@ -165,6 +165,20 @@ const sumQuoted = (err: PyError) =>
 const sumOutside = (err: PyError) =>
   err.message.includes("unsupported operand type(s) for +: 'int' and 'list'") && /\bsum\s*\(/.test(err.trace)
 
+// ステップ40：つづりまちがいなら いつもの文にする、はじめからある関数
+// （大文字で始まる名前は外す：tk. をわすれた Label( など。5文字以上の関数の1文字ちがいも外す：rint( apend( randit( など。短い名前は ouen と open・star と str のように まぎれるので見ない）
+const BUILTIN_CALLS = ['print', 'input', 'len', 'int', 'str', 'float', 'range', 'type', 'sum', 'sorted', 'max', 'min',
+  'abs', 'round', 'list', 'append', 'pop', 'index', 'randint', 'choice', 'shuffle', 'sleep', 'sqrt']
+// a と b のちがいが1文字（入れる・消す・かえる）か
+function nearWord(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  let j = 0
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++
+  return Math.max(a.length, b.length) - i - j <= 1
+}
+
 export function friendlyError(err: PyError): string {
   const { type, message } = err
   const where = err.line ? `${err.line}行目` : 'どこか'
@@ -189,6 +203,9 @@ export function friendlyError(err: PyError): string {
     const blockOf = message.match(/expected an indented block after '(\w+)' statement on line (\d+)/)
     if (blockOf && err.line && err.line > Number(blockOf[2]) && err.lineText && /^[ \t]+\S/.test(err.lineText))
       return `${where}：すぐ上の ${blockOf[1]} の中に入れるには、字下げをもう1つ（Tab をもう1回）ふやそう`
+    // def の行のすぐ下の行を字下げしなかったとき（ステップ40）
+    if (message.includes('expected an indented block after function definition'))
+      return `${where}：def の中の行は、字下げして書こう（def の行のおわりで Enter を押すと、字下げが入るよ）`
     if (message.includes('expected an indented block')) return `${where}の行のはじめに、半角スペース4つ（字下げ）が必要だよ`
     // Backspace を押しすぎて、for の行が上のコメントの行とつながったとき（ステップ34）。for の行がコメントになり、次の行が unexpected indent になる
     if (message.includes('unexpected indent') && err.line && err.prevLineText && /^\s*#.*[^\s#]for\s+\w+\s+in\b.*:\s*$/.test(err.prevLineText))
@@ -288,6 +305,12 @@ export function friendlyError(err: PyError): string {
     // if k == あたり: のように、日本語の文字を " " でかこまなかったとき（ステップ36・37）。このコースでは日本語を箱の名前に使わない
     const jp = jpWord(err)
     if (jp) return `${where}：${jp} は文字だから、" " でかこもう`
+    // ouen() を def より上で呼び出したとき・つづりがちがうとき（ステップ40）。エラーの行で その名前を ( つきで呼び出していて、
+    // 上の行に def その名前 がないとき。print・input などの つづりまちがい（prnt( など）は いつもの文のまま
+    if (name && /^[a-z_]/.test(name[1]) && new RegExp(`(^|[^\\w.])${name[1]}\\s*\\(`).test(err.lineText ?? '') &&
+        !new RegExp(`^\\s*def\\s+${name[1]}\\b`, 'm').test(err.aboveText ?? '') &&
+        !BUILTIN_CALLS.some((b) => b === name[1] || typoOf(name[1], b) || (b.length >= 5 && nearWord(name[1], b))))
+      return `${where}：${name[1]}( ) という関数は、まだ作られていないよ。def ${name[1]}(): の行が、呼び出す行より上にあるか・つづりが同じかを確かめよう`
     if (name) return `${where}の「${name[1]}」という名前が、まだ作られていないよ。つづり・大文字小文字・" " のつけわすれを確かめよう`
   }
   if (type === 'TypeError') {
@@ -382,6 +405,9 @@ export function friendlyError(err: PyError): string {
   // kaisu.index(4) のように、リストにない数の番号を調べたとき（ステップ25）
   if (type === 'ValueError' && message.includes('is not in list'))
     return `${where}：その数は、リストの中にないよ。index( ) のかっこには、リストの中にある数を書こう`
+  // def の中で、同じ関数を呼び出したとき（ステップ40 チャレンジ②：呼び出す行を字下げした形）
+  if (type === 'RecursionError')
+    return `${where}：関数の中で、同じ関数を呼び出しているよ。呼び出す行は、Backspace で左はしにもどしてから書こう`
   if (type === 'ZeroDivisionError') return `${where}：0 でわり算はできないよ`
   if (type === 'IndexError') return `${where}：リストの番号が大きすぎるよ。番号は 0 から始まるよ`
   if (type === 'KeyError') return `${where}：辞書にない名前（キー）を使ったよ。つづりを確かめよう`
