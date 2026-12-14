@@ -660,6 +660,26 @@ FRESH = {
           'print("文字数は", len(tweet))', "文字数は 7", extra=['"tweet"'], prefix='tweet = "サッカーしてる"',
           rules=[("forbids", ['"tweet"'], "\" \" でかこむと、tweet という文字の数になるよ！")]),
     ]),
+    41: dict(desc="関数に、文字や数をわたそう（引数）", example='def aisatsu(namae):\n    print(namae + "さん、おはよう")\naisatsu("いちか")', qs=[
+        Q("文字をわたす", 'def yobu(namae):\n    print(namae + "ちゃん、あそぼう")\nyobu("みく")', "みくちゃん、あそぼう",
+          ["namaeちゃん、あそぼう", "エラーになる"], "namae の箱には、何が入るかな？",
+          "yobu(\"みく\") で、namae の箱に「みく」が入る。namae は \" \" でかこんでいないので、中身の みく が出るよ。"),
+        Q("2回呼ぶと", 'def hata(kazu):\n    print("▲" * kazu)\nhata(2)\nhata(4)', "▲▲・▲▲▲▲",
+          ["▲▲▲▲▲▲", "▲2・▲4"], "kazu に入る数は、1回目と2回目でちがうね。",
+          "1回目は kazu に 2、2回目は 4 が入る。わたす数で、出る ▲ の数がかわるよ。", desc=LINES, out="▲▲\n▲▲▲▲"),
+        Q("エラーを直そう", 'def aizu(kotoba):\n    print(kotoba + "！")\naizu()', 'aizu() を aizu("よーい") のように、かっこの中にわたすものを書く',
+          ['kotoba を "kotoba" にする', "print を2回書く"], "def のかっこには、kotoba という箱があるね。",
+          "def のかっこに箱があるときは、呼び出すときにも、かっこの中にわたすもの（引数）を書くよ。",
+          desc="実行したら「TypeError: aizu() missing 1 required positional argument: 'kotoba'」と出た。どう直す？", run=False),
+        B("文字をわたして呼ぶ", "youkoso はもう作ってあるよ。ゆうと をわたして呼び出し、「ゆうとさん、ようこそ」と出そう！",
+          'youkoso("ゆうと")', "ゆうとさん、ようこそ", extra=['"namae"'],
+          prefix='def youkoso(namae):\n    print(namae + "さん、ようこそ")',
+          rules=[("forbids", ['"namae"'], "わたすのは箱の名前ではなく、箱に入れる文字だよ！")]),
+        B("数をわたして かいだん", "kaidan はもう作ってあるよ。1・2・3 の じゅんにわたして、■ のかいだんを作ろう！",
+          "kaidan(1)\nkaidan(2)\nkaidan(3)", "■\n■■\n■■■", extra=['"3"'],
+          prefix='def kaidan(dan):\n    print("■" * dan)',
+          rules=[("forbids", ['"3"'], "数は \" \" でかこまないで、そのままわたそう！")]),
+    ]),
 }
 
 NEW_STEP = {2: 5, 3: 8, 4: 9, 5: 10, 6: 11, 7: 14, 8: 16, 9: 18, 10: 23, 11: 25, 12: 28, 13: 33, 14: 35, 15: 37,
@@ -808,6 +828,10 @@ def check():
 if __name__ == "__main__":
     if "--check" in sys.argv:
         sys.exit(1 if check() else 0)
+    # ステップ14〜40 の仕上げは finishSteps.ts を直接直してあり、このスクリプトは古いまま（2026-12-14 ステップ41 のデバッグで判明）。
+    # まるごと書き出すと 16 レッスンが消え、10 レッスンが古い問題にもどるので、--all がないときは書き出さない
+    if "--all" not in sys.argv:
+        sys.exit("finishSteps.ts をまるごと作り直すと、ステップ14〜40 の仕上げが消える。新しい仕上げは build() の結果から その1つだけを差しこむ（py-step41/アプリ登録/add41.py を見本に）。それでも書き出すときは --all")
     lessons, missions, tutorials = build()
     j = lambda o: json.dumps(o, ensure_ascii=False, indent=2)  # noqa: E731
     OUT.write_text(
