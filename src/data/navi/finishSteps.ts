@@ -318,6 +318,14 @@ export const finishStepLessons: Lesson[] = [
     "difficulty": "ふつう"
   },
   {
+    "id": "31-41",
+    "unitNumber": 31,
+    "subNumber": 41,
+    "title": "ステップ41の仕上げ",
+    "description": "関数に、文字や数をわたそう（引数）",
+    "difficulty": "ふつう"
+  },
+  {
     "id": "31-42",
     "unitNumber": 31,
     "subNumber": 42,
@@ -7795,6 +7803,173 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
+  "31-41": [
+    {
+      "id": 1,
+      "type": "quiz",
+      "title": "文字をわたす",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "def yobu(namae):\n    print(namae + \"ちゃん、あそぼう\")\nyobu(\"みく\")",
+      "choices": [
+        "namaeちゃん、あそぼう",
+        "みくちゃん、あそぼう",
+        "エラーになる"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "みくちゃん、あそぼう",
+      "hint": "namae の箱には、何が入るかな？",
+      "explanation": "yobu(\"みく\") で、namae の箱に「みく」が入る。namae は \" \" でかこんでいないので、中身の みく が出るよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 2,
+      "type": "quiz",
+      "title": "2回呼ぶと",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "def hata(kazu):\n    print(\"▲\" * kazu)\nhata(2)\nhata(4)",
+      "choices": [
+        "▲▲・▲▲▲▲",
+        "▲▲▲▲▲▲",
+        "▲2・▲4"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "▲▲・▲▲▲▲",
+      "hint": "kazu に入る数は、1回目と2回目でちがうね。",
+      "explanation": "1回目は kazu に 2、2回目は 4 が入る。わたす数で、出る ▲ の数がかわるよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 3,
+      "type": "quiz",
+      "title": "エラーを直そう",
+      "description": "実行したら「TypeError: aizu() missing 1 required positional argument: 'kotoba'」と出た。どう直す？",
+      "codeToRead": "def aizu(kotoba):\n    print(kotoba + \"！\")\naizu()",
+      "choices": [
+        "kotoba を \"kotoba\" にする",
+        "print を2回書く",
+        "aizu() を aizu(\"よーい\") のように、かっこの中にわたすものを書く"
+      ],
+      "correctAnswer": 2,
+      "expectedOutput": "aizu() を aizu(\"よーい\") のように、かっこの中にわたすものを書く",
+      "hint": "def のかっこには、kotoba という箱があるね。",
+      "explanation": "def のかっこに箱があるときは、呼び出すときにも、かっこの中にわたすもの（引数）を書くよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 4,
+      "title": "文字をわたして呼ぶ",
+      "description": "youkoso はもう作ってあるよ。ゆうと をわたして呼び出し、「ゆうとさん、ようこそ」と出そう！",
+      "expectedOutput": "ゆうとさん、ようこそ",
+      "correctCode": "youkoso(\"ゆうと\")",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "youkoso",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "\"ゆうと\"",
+          "type": "string",
+          "color": "bg-green-200"
+        },
+        {
+          "id": "b3",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b4",
+          "text": "\"namae\"",
+          "type": "string",
+          "color": "bg-green-200"
+        }
+      ],
+      "prefixCode": "def youkoso(namae):\n    print(namae + \"さん、ようこそ\")",
+      "rules": [
+        {
+          "forbids": [
+            "\"namae\""
+          ],
+          "message": "わたすのは箱の名前ではなく、箱に入れる文字だよ！"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "数をわたして かいだん",
+      "description": "kaidan はもう作ってあるよ。1・2・3 の じゅんにわたして、■ のかいだんを作ろう！",
+      "expectedOutput": "■\n■■\n■■■",
+      "correctCode": "kaidan(1)\nkaidan(2)\nkaidan(3)",
+      "availableBlocks": [
+        {
+          "id": "b0",
+          "text": "kaidan",
+          "type": "variable",
+          "color": "bg-sky-200"
+        },
+        {
+          "id": "b1",
+          "text": "(",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "b2",
+          "text": "1",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b3",
+          "text": ")",
+          "type": "bracket",
+          "color": "bg-gray-200"
+        },
+        {
+          "id": "nl4",
+          "text": "↵",
+          "type": "newline",
+          "color": "bg-pink-200"
+        },
+        {
+          "id": "b5",
+          "text": "2",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b6",
+          "text": "3",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
+        {
+          "id": "b7",
+          "text": "\"3\"",
+          "type": "string",
+          "color": "bg-green-200"
+        }
+      ],
+      "prefixCode": "def kaidan(dan):\n    print(\"■\" * dan)",
+      "rules": [
+        {
+          "forbids": [
+            "\"3\""
+          ],
+          "message": "数は \" \" でかこまないで、そのままわたそう！"
+        }
+      ]
+    }
+  ],
   "31-42": [
     {
       "id": 1,
@@ -9549,6 +9724,22 @@ export const finishStepTutorials: LessonTutorial[] = [
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
           "good": "def bye():\n    print(\"またね\")\nbye()"
+        }
+      }
+    ]
+  },
+  {
+    "lessonId": "31-41",
+    "characterName": "いちか",
+    "characterEmoji": "🙂",
+    "characterImage": "/navi/bob_smile.webp",
+    "slides": [
+      {
+        "title": "5問で仕上げよう",
+        "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
+        "characterMessage": "わからなくなったら、ヒントを見てね。",
+        "codeExample": {
+          "good": "def aisatsu(namae):\n    print(namae + \"さん、おはよう\")\naisatsu(\"いちか\")"
         }
       }
     ]

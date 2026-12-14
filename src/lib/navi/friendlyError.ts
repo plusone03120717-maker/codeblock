@@ -179,6 +179,18 @@ function nearWord(a: string, b: string): boolean {
   return Math.max(a.length, b.length) - i - j <= 1
 }
 
+// ステップ41：エラーの行が入っている def（左はしの行を上へたどって、さいしょが def なら その def）。なければ undefined
+function ownerDef(err: PyError): RegExpMatchArray | undefined {
+  if (!/^\s/.test(err.lineText ?? '')) return undefined
+  const lines = (err.aboveText ?? '').split('\n')
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const t = lines[i]
+    if (!t.trim() || /^\s*#/.test(t) || /^\s/.test(t)) continue
+    return t.match(/^def\s+(\w+)\s*\(\s*(\w*)\s*\)/) ?? undefined
+  }
+  return undefined
+}
+
 export function friendlyError(err: PyError): string {
   const { type, message } = err
   const where = err.line ? `${err.line}行目` : 'どこか'
@@ -307,6 +319,14 @@ export function friendlyError(err: PyError): string {
     if (jp) return `${where}：${jp} は文字だから、" " でかこもう`
     // ouen() を def より上で呼び出したとき・つづりがちがうとき（ステップ40）。エラーの行で その名前を ( つきで呼び出していて、
     // 上の行に def その名前 がないとき。print・input などの つづりまちがい（prnt( など）は いつもの文のまま
+    // def のかっこの箱の名前を、def の外で使った（print(kumi)）・def の中で つづりがちがう（kumu）とき（ステップ41）
+    if (name && /^[a-z_]/.test(name[1])) {
+      const inDef = ownerDef(err)
+      const own = [...(err.aboveText ?? '').matchAll(/^def\s+(\w+)\s*\(\s*(\w+)\s*\)/gm)].find((d) => d[2] === name[1])
+      if (own && !inDef) return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ`
+      if (inDef && inDef[2] && inDef[2] !== name[1] && nearWord(name[1], inDef[2]))
+        return `${where}：def ${inDef[1]}(${inDef[2]}): のかっこの中の名前と、同じつづりにしよう`
+    }
     if (name && /^[a-z_]/.test(name[1]) && new RegExp(`(^|[^\\w.])${name[1]}\\s*\\(`).test(err.lineText ?? '') &&
         !new RegExp(`^\\s*def\\s+${name[1]}\\b`, 'm').test(err.aboveText ?? '') &&
         !BUILTIN_CALLS.some((b) => b === name[1] || typoOf(name[1], b) || (b.length >= 5 && nearWord(name[1], b))))
@@ -394,8 +414,29 @@ export function friendlyError(err: PyError): string {
     if (message.includes('can only concatenate str') || message.includes("unsupported operand type(s) for +: 'int' and 'str'"))
       return `${where}：文字と数は + でつなげないよ。数も " " でかこもう`
     // input の答え（文字）のまま計算したとき（ステップ8：(ue + shita) * takasa など・動画と同じ説明）
+    // "★" * "kazu" のように箱の名前を " " でかこんだ・hoshi("3") のように数を " " でかこんでわたしたとき（ステップ41）
+    if (message.includes("can't multiply sequence by non-int of type 'str'")) {
+      const boxes = [...(err.aboveText ?? '').matchAll(/^\s*def\s+\w+\s*\(([^)]*)\)/gm)].flatMap((d) => d[1].split(',').map((x) => x.trim()))
+      const q = (err.lineText ?? '').match(/\*\s*["'](\w+)["']|["'](\w+)["']\s*\*/)
+      const qbox = q ? (q[1] ?? q[2]) : undefined
+      if (qbox && boxes.includes(qbox)) return `${where}：${qbox} は箱の名前だから、" " でかこまないよ`
+      const m = (err.lineText ?? '').match(/\*\s*([A-Za-z_]\w*)|([A-Za-z_]\w*)\s*\*/)
+      const box = m ? (m[1] ?? m[2]) : undefined
+      if (box && boxes.includes(box))
+        return `${where}：${box} に、" " でかこんだ文字が入っているよ。呼び出すときに、数は " " でかこまないでわたそう`
+    }
     if (message.includes("can't multiply sequence") || (message.includes('unsupported operand') && message.includes("'str'")))
       return `${where}：文字のままでは計算できないよ。float( ) で数にしよう`
+    // 呼び出すときに、わたすもの（引数）をわすれた・たりないとき（ステップ41：hoshi()）
+    const missing = message.match(/(\w+)\(\) missing (\d+) required positional argument/)
+    if (missing) {
+      if (new RegExp(`${missing[1]}\\s*\\(\\s*\\)`).test(err.lineText ?? ''))
+        return `${where}：${missing[1]}( ) のかっこの中に、わたすもの（引数）を書こう`
+      return `${where}：${missing[1]}( ) にわたすものが、あと ${missing[2]}つ たりないよ。カンマ（,）でくぎって書こう`
+    }
+    // def ouen(): のまま ouen("あかぐみ") と呼んだとき（ステップ41）
+    const noBox = message.match(/(\w+)\(\) takes 0 positional arguments but/)
+    if (noBox) return `${where}：def ${noBox[1]}(): のかっこの中に、箱の名前を書こう（れい：def ouen(kumi):）`
     if (message.includes('takes') && message.includes('positional argument'))
       return `${where}：関数に渡すもの（引数）の数が合っていないよ`
     if (message.includes('not callable')) return `${where}：( ) をつけて呼べないものに ( ) がついているよ`
