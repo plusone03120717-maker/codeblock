@@ -1,4 +1,4 @@
-"""Python ナビの「仕上げ5問」（25ステップのころの STEPS を、NEW_STEP で55ステップの番号にして）を作る（src/data/navi/finishSteps.ts を書き出す）。
+"""Python ナビの「仕上げ5問」（25ステップのころの STEPS を、NEW_STEP で今の58ステップの番号にして）を作る（src/data/navi/finishSteps.ts を書き出す）。
   python scripts/build-navi-finish.py
 問題を直すときは、このファイルを直して作り直す（finishSteps.ts を手で直さない）。31-1 は finish31.ts に手で書いてある。
 ・形：結果の予想2問・まちがいを直す1問・ならべかえ2問（tkinter・Pillow の回は5問ともクイズ）
@@ -26,9 +26,9 @@ def Q(title, code, answer, wrong, hint, explanation, desc=PREDICT, out=None, run
 
 
 def B(title, desc, code, expected, extra=(), prefix=None, rules=(), explanation=None):
-    """ならべかえ。rules は (requires|forbids, [文字], メッセージ)"""
+    """ならべかえ。rules は (req|forbids, [文字], メッセージ) か (pat, "正規表現", メッセージ)"""
     return dict(kind="blocks", title=title, desc=desc, code=code, expected=expected, extra=list(extra), prefix=prefix,
-                rules=[{"requires" if k == "req" else "forbids": v, "message": m} for k, v, m in rules],
+                rules=[{{"req": "requires", "pat": "requiresPattern"}.get(k, "forbids"): v, "message": m} for k, v, m in rules],
                 explanation=explanation)
 
 
@@ -458,9 +458,9 @@ STEPS = {
 
 VIDEO = {2: "#3", 3: "#4", 4: "#5", 5: "#6", 7: "#7", 8: "#8", 9: "#9", 10: "#10", 11: "#11", 12: "#12", 13: "#13",
          14: "#14", 15: "#14", 17: "#15", 18: "#16", 19: "#16.1", 21: "#18", 22: "#19", 23: "#20", 24: "#21"}
-# 55ステップへの組みかえ（2026-10-25）：STEPS の番号（25ステップのころ）→ 仕上げをつける新しいステップ。
+# 55ステップへの組みかえ（2026-10-25）：STEPS の番号（25ステップのころ）→ 仕上げをつける新しいステップ（番号は今の58ステップ）。
 # 前の動画を見出しで分けたステップは、後ろの部分（その動画の内容をぜんぶ見おわったところ）につける
-# 55ステップで新しく作った動画の仕上げ（番号は55ステップのまま。動画を作ったら足す）
+# 組みかえのあとに新しく作った動画の仕上げ（番号は今の58ステップ。動画を作ったら足す）
 FRESH = {
     2: dict(desc="ひき算・かけ算・わり算と、計算のじゅんばん・かっこ", example="print(9 - 5)  # 4", qs=[
         Q("どっちが先？", "print(9 - 4 * 2)", "1", ["10", "9 - 4 * 2"],
@@ -717,6 +717,8 @@ FRESH = {
         B("2つわたして返す", "nedan（ねだん）と ko（こ数）をかけて返す関数 daikin を作ろう。daikin(80, 3) の答えを kotae に入れて、表示しよう！",
           "def daikin(nedan, ko):\n    return nedan * ko\nkotae = daikin(80, 3)\nprint(kotae)", "240", extra=['"kotae"'],
           rules=[("req", ["return", ","], "def のかっこの中をカンマで区切って箱を2つ作り、return で答えを返そう！"),
+                 ("pat", r"def\s+daikin\s*\(\s*nedan\s*,\s*ko\s*\)", "def の箱は、1つめが nedan、2つめが ko の順番だよ！"),
+                 ("pat", r"daikin\s*\(\s*80\s*,\s*3\s*\)", "1つめの箱 nedan に 80、2つめの ko に 3。daikin(80, 3) の順番でわたそう！"),
                  ("forbids", ['"kotae"'], "kotae は箱の名前だから、\" \" でかこまないよ！")]),
     ]),
 }
@@ -786,7 +788,7 @@ def block(t, i):
 def build():
     lessons, missions, tutorials = [], {}, []
     k = 0
-    # 25ステップのころの仕上げ（NEW_STEP で新しい番号に）と、55ステップで新しく作った仕上げ（FRESH）
+    # 25ステップのころの仕上げ（NEW_STEP で新しい番号に）と、組みかえのあとに新しく作った仕上げ（FRESH）
     # 動画を作り直したステップは、FRESH の新しい5問を使う（前の5問は使わない）
     items = [(NEW_STEP[n], STEPS[n], VIDEO.get(n)) for n in STEPS if NEW_STEP[n] not in FRESH] + [(n, FRESH[n], True) for n in FRESH]
     for new, s, vid in sorted(items, key=lambda x: x[0]):

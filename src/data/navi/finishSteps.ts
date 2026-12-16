@@ -8353,6 +8353,14 @@ export const finishStepMissions: Record<string, Mission[]> = {
           "message": "def のかっこの中をカンマで区切って箱を2つ作り、return で答えを返そう！"
         },
         {
+          "requiresPattern": "def\\s+daikin\\s*\\(\\s*nedan\\s*,\\s*ko\\s*\\)",
+          "message": "def の箱は、1つめが nedan、2つめが ko の順番だよ！"
+        },
+        {
+          "requiresPattern": "daikin\\s*\\(\\s*80\\s*,\\s*3\\s*\\)",
+          "message": "1つめの箱 nedan に 80、2つめの ko に 3。daikin(80, 3) の順番でわたそう！"
+        },
+        {
           "forbids": [
             "\"kotae\""
           ],
