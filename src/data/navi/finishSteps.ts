@@ -330,7 +330,7 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 42,
     "title": "ステップ42の仕上げ",
-    "description": "引数と return（戻り値）",
+    "description": "関数から、答えを返してもらおう（return）",
     "difficulty": "ふつう"
   },
   {
@@ -7974,60 +7974,77 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "消費税",
+      "title": "返すだけだと",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "def shohizei(kingaku):\n    return kingaku * 0.1\nprint(shohizei(500))",
+      "codeToRead": "def bai(x):\n    return x * 2\nbai(5)",
       "choices": [
-        "500",
-        "50.0",
-        "5000"
+        "10",
+        "何も出ない",
+        "エラーになる"
       ],
       "correctAnswer": 1,
-      "expectedOutput": "50.0",
-      "hint": "500 × 0.1 はいくつ？",
-      "explanation": "引数の kingaku に 500 が入り、500 × 0.1 = 50.0 が戻ってくるよ。",
+      "expectedOutput": "何も出ない",
+      "hint": "return は、答えを画面に出すかな？",
+      "explanation": "return は答えを返すだけで、画面には出さない。bai(5) の答え 10 は返ってくるけど、print していないので何も出ないよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "引数で名前をわたす",
+      "title": "返った答えを箱に",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "def hello2(name):\n    print(name + \"さん、こんにちは\")\nhello2(\"ひかり\")",
+      "codeToRead": "def bai(x):\n    return x * 2\nkotae = bai(5)\nprint(kotae)",
       "choices": [
-        "ひかりさん、こんにちは",
-        "nameさん、こんにちは",
-        "エラーになる"
+        "10",
+        "bai(5)",
+        "x * 2"
       ],
       "correctAnswer": 0,
-      "expectedOutput": "ひかりさん、こんにちは",
-      "hint": "name には何が入るかな？",
-      "explanation": "hello2(\"ひかり\") で、name に「ひかり」が入るよ。",
+      "expectedOutput": "10",
+      "hint": "bai(5) の所に、返ってきた答えが入るよ。",
+      "explanation": "bai(5) で x に 5 が入り、5 * 2 の 10 が返ってくる。kotae に 10 が入るので、10 が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "まちがいを直そう",
-      "description": "10 を出したいのに「None」が出た。どう直す？",
-      "codeToRead": "def baisu(kazu):\n    kekka = kazu * 2\nprint(baisu(5))",
+      "title": "print にかえると",
+      "description": "このコードを実行すると、何が出る？（出る行を「・」でならべたよ）",
+      "codeToRead": "def bai(x):\n    print(x * 2)\nkotae = bai(5)\nprint(kotae)",
       "choices": [
-        "print を消す",
-        "kazu を 2 にする",
-        "kekka のあとに return kekka を足す"
+        "10・10",
+        "10",
+        "10・None"
       ],
       "correctAnswer": 2,
-      "expectedOutput": "kekka のあとに return kekka を足す",
-      "hint": "関数の答えを外にわたすには？",
-      "explanation": "return がないと、関数は答えを返さず None になる。return kekka を足そう。",
+      "expectedOutput": "10・None",
+      "hint": "bai の中には return がないね。kotae には何が返るかな？",
+      "explanation": "bai(5) の中の print で 10 が出る。でも return がないので、kotae には None（何もない）が入り、print(kotae) で None が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "引数のある関数",
-      "description": "name を受け取って「〇〇さん、ようこそ」と出す関数 welcome を作り、welcome(\"いちか\") で呼ぼう！",
-      "expectedOutput": "いちかさん、ようこそ",
-      "correctCode": "def welcome(name):\n    print(name + \"さん、ようこそ\")\nwelcome(\"いちか\")",
+      "type": "quiz",
+      "title": "None を直そう",
+      "description": "実行したら「None」と出た。15 と出したい。どう直す？",
+      "codeToRead": "def tasu10(n):\n    n + 10\nkotae = tasu10(5)\nprint(kotae)",
+      "choices": [
+        "kotae を \"kotae\" にする",
+        "2行目を return n + 10 にする",
+        "print(kotae) を消す"
+      ],
+      "correctAnswer": 1,
+      "expectedOutput": "2行目を return n + 10 にする",
+      "hint": "関数の中で計算はしているね。でも、答えを返しているかな？",
+      "explanation": "return がないと、答えが返らないで None（何もない）になる。return n + 10 と書くと、15 が返ってくるよ。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "答えを返して使う",
+      "description": "ten の 3ばいを return で返す関数 sanbai を作ろう。sanbai(7) の答えを kotae に入れて、表示しよう！",
+      "expectedOutput": "21",
+      "correctCode": "def sanbai(ten):\n    return ten * 3\nkotae = sanbai(7)\nprint(kotae)",
       "availableBlocks": [
         {
           "id": "b0",
@@ -8037,7 +8054,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b1",
-          "text": "welcome",
+          "text": "sanbai",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -8049,7 +8066,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b3",
-          "text": "name",
+          "text": "ten",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -8079,95 +8096,65 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b8",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "text": "return",
+          "type": "keyword",
+          "color": "bg-blue-200"
         },
         {
           "id": "b9",
-          "text": "+",
+          "text": "*",
           "type": "operator",
           "color": "bg-orange-200"
         },
         {
           "id": "b10",
-          "text": "\"さん、ようこそ\"",
-          "type": "string",
-          "color": "bg-green-200"
+          "text": "3",
+          "type": "number",
+          "color": "bg-yellow-100"
         },
         {
           "id": "b11",
-          "text": "\"いちか\"",
-          "type": "string",
-          "color": "bg-green-200"
+          "text": "kotae",
+          "type": "variable",
+          "color": "bg-sky-200"
         },
         {
           "id": "b12",
-          "text": "\"name\"",
-          "type": "string",
-          "color": "bg-green-200"
-        }
-      ],
-      "rules": [
+          "text": "=",
+          "type": "operator",
+          "color": "bg-orange-200"
+        },
         {
-          "forbids": [
-            "\"name\""
-          ],
-          "message": "\" \" でかこむと、引数の中身ではなく文字の name になるよ！"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "title": "関数を使う",
-      "description": "shohizei を使って、1000円の消費税を表示しよう！",
-      "expectedOutput": "100.0",
-      "correctCode": "print(shohizei(1000))",
-      "availableBlocks": [
+          "id": "b13",
+          "text": "7",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
         {
-          "id": "b0",
+          "id": "b14",
           "text": "print",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b1",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b2",
-          "text": "shohizei",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b3",
-          "text": "1000",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b4",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b5",
-          "text": "kingaku",
-          "type": "variable",
-          "color": "bg-sky-200"
+          "id": "b15",
+          "text": "\"kotae\"",
+          "type": "string",
+          "color": "bg-green-200"
         }
       ],
-      "prefixCode": "def shohizei(kingaku):\n    return kingaku * 0.1",
       "rules": [
         {
           "requires": [
-            "shohizei(1000)"
+            "return"
           ],
-          "message": "shohizei( ) のカッコに 1000 をわたそう！"
+          "message": "関数の中で、return を使って答えを返そう！"
+        },
+        {
+          "forbids": [
+            "\"kotae\""
+          ],
+          "message": "kotae は箱の名前だから、\" \" でかこまないよ！"
         }
       ]
     }
@@ -9755,7 +9742,7 @@ export const finishStepTutorials: LessonTutorial[] = [
         "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "def double(n):\n    return n * 2\nprint(double(4))  # 8"
+          "good": "def tasu1(n):\n    return n + 1\nkotae = tasu1(9)\nprint(kotae)  # 10"
         }
       }
     ]

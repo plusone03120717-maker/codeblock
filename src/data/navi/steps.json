@@ -7757,66 +7757,232 @@
   "fileName": "step42.py",
   "sections": [
    {
-    "title": "引数だけの関数 hello2",
-    "start": 236,
-    "code": "def hello2(name):\n    print(name + \"さん、こんにちは\")\nhello2(\"たろう\")",
+    "title": "答えを 返す",
+    "start": 71,
+    "code": "def tensuu(tama):\n    return tama * 10\naka = tensuu(12)\nprint(aka)\nshiro = tensuu(9)\nprint(shiro)",
     "expected": [
-     "たろうさん、こんにちは"
+     "120",
+     "90"
     ],
-    "mustUse": [
-     "def hello2(name):"
-    ],
-    "note": "推測：あいさつの文と入れる名前は推測。自分の名前にしてよい"
+    "outputPattern": "^120\\n90$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*12\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*9\\s*\\)",
+    "pauseAt": 220,
+    "note": "def tensuu(tama): と打って Enter。字下げしたまま return tama * 10（print のかわりに return）。Backspace で左はしにもどして aka = tensuu(12)。実行しても何も出ないのは まちがいではないよ。print(aka)、shiro = tensuu(9)、print(shiro)。120 と 90 が出れば OK",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return がないと、答えが返らないで None（何もない）になるよ。print のかわりに return と書こう"
+     },
+     {
+      "match": "^[ \\t]+return[ \\t]*(?:#[^\\n]*)?$",
+      "text": "return のあとに、返す答えを書こう（れい：return tama * 10）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(aka) を書いて出そう"
+     },
+     {
+      "match": "(?:print|if)\\b[^\\n]*[\\\"'](?:aka|shiro|fun|a|b)[\\\"']",
+      "text": "aka や shiro は箱の名前だから、\" \" でかこまないよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*12\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*9\\s*\\))",
+      "text": "def tensuu(tama): の中に return tama * 10。そのあと左はしに aka = tensuu(12) ／ print(aka) ／ shiro = tensuu(9) ／ print(shiro) を書こう"
+     }
+    ]
    },
    {
-    "title": "戻り値だけの関数 おみくじ",
-    "start": 306,
-    "code": "import random\ndef omikuji():\n    omikuji_list = [\"大吉\", \"中吉\", \"小吉\"]\n    omikuji_kekka = random.choice(omikuji_list)\n    return omikuji_kekka",
-    "expected": [],
-    "mustUse": [
-     "def omikuji():",
-     "return"
+    "title": "返った 答えを 使う",
+    "start": 221,
+    "code": "def tensuu(tama):\n    return tama * 10\naka = tensuu(12)\nprint(aka)\nshiro = tensuu(9)\nprint(shiro)\nif aka > shiro:\n    print(\"あかぐみの かち\")",
+    "expected": [
+     "120",
+     "90",
+     "あかぐみの かち"
     ],
-    "note": "作っただけでは何も出ない。リストの中身と変数名は推測"
+    "outputPattern": "^120\\n90\\nあかぐみの[ 　]*かち$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*12\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*9\\s*\\)[\\s\\S]*?^if\\s+\\(?\\s*\\w+\\s*[<>]=?\\s*\\w+\\s*\\)?\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+print\\s*\\(",
+    "pauseAt": 261,
+    "note": "いちばん下の行のおわりで Enter。if aka > shiro: と打って Enter（> は大なり）。字下げしたまま print(\"あかぐみの かち\")。120 ／ 90 ／ あかぐみの かち が出れば OK",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return がないと、答えが返らないで None（何もない）になるよ。print のかわりに return と書こう"
+     },
+     {
+      "match": "^[ \\t]+return[ \\t]*(?:#[^\\n]*)?$",
+      "text": "return のあとに、返す答えを書こう（れい：return tama * 10）"
+     },
+     {
+      "match": "(?:print|if)\\b[^\\n]*[\\\"'](?:aka|shiro|fun|a|b)[\\\"']",
+      "text": "aka や shiro は箱の名前だから、\" \" でかこまないよ"
+     },
+     {
+      "match": "^if\\s+\\(?\\s*aka\\s*<",
+      "text": "< ではなく > （大なり）だよ。aka が大きいときに「あかぐみの かち」"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^if\\s+\\(?\\s*\\w+\\s*[<>]=?\\s*\\w+\\s*\\)?\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+print\\s*\\()",
+      "text": "いちばん下に、左はしで if aka > shiro: と書いて Enter。字下げして print(\"あかぐみの かち\") を書こう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*12\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*9\\s*\\)[\\s\\S]*?^if\\s+\\(?\\s*\\w+\\s*[<>]=?\\s*\\w+\\s*\\)?\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+print\\s*\\()",
+      "text": "def の中は return tama * 10 のまま。aka と shiro に答えを入れてから、if aka > shiro: でくらべよう"
+     }
+    ]
    },
    {
-    "title": "おみくじの関数を使う",
-    "start": 396,
-    "code": "print(omikuji())",
-    "expected": [],
-    "mustUse": [
-     "omikuji()"
+    "title": "チャレンジ① 点数の ちがい",
+    "start": 302,
+    "pauseAt": 392,
+    "challenge": true,
+    "starterFromMain": true,
+    "code": "def tensuu(tama):\n    return tama * 10\naka = tensuu(12)\nprint(aka)\nshiro = tensuu(9)\nprint(shiro)\nif aka > shiro:\n    print(\"あかぐみの かち\")\nprint(aka - shiro)",
+    "expected": [
+     "120",
+     "90",
+     "あかぐみの かち",
+     "30"
     ],
-    "note": "ランダムなので、くじのどれか（大吉・中吉・小吉）が出れば合格"
+    "outputPattern": "^120\\n90\\nあかぐみの[ 　]*かち\\n30$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^print\\s*\\(\\s*[A-Za-z_]\\w*\\s*-\\s*[A-Za-z_]\\w*\\s*\\)[ \\t]*(?:#[^\\n]*)?$)",
+    "note": "きょうのコードから。いちばん下の左はしに1行足して、aka と shiro の点数のちがいを出そう。aka と shiro を使う。4行出て、さいごが 30 なら OK",
+    "answerNote": "print(aka - shiro)。aka には 120、shiro には 90 が返ってきて入っているから、ひき算に使えるよ",
+    "hints": [
+     {
+      "match": "^print\\s*\\(\\s*120\\s*-\\s*90\\s*\\)",
+      "text": "数をそのまま書かずに、返ってきた答えの入った箱 aka と shiro を使おう"
+     },
+     {
+      "match": "^print\\s*\\(\\s*shiro\\s*-\\s*aka\\s*\\)",
+      "text": "大きい aka から、小さい shiro をひこう（aka - shiro）"
+     },
+     {
+      "match": "^[ \\t]+print\\s*\\(\\s*\\w+\\s*-\\s*\\w+\\s*\\)",
+      "text": "ちがいを出す行は、if の中ではなく いちばん下の左はしに書こう（Backspace で字下げを消す）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return がないと、答えが返らないで None（何もない）になるよ。print のかわりに return と書こう"
+     },
+     {
+      "match": "(?:print|if)\\b[^\\n]*[\\\"'](?:aka|shiro|fun|a|b)[\\\"']",
+      "text": "aka や shiro は箱の名前だから、\" \" でかこまないよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*10|10\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^print\\s*\\(\\s*[A-Za-z_]\\w*\\s*-\\s*[A-Za-z_]\\w*\\s*\\)[ \\t]*(?:#[^\\n]*)?$))",
+      "text": "def の中は return tama * 10 のまま。いちばん下の左はしに print(aka - shiro) を足そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② 何分 かな",
+    "start": 323,
+    "pauseAt": 392,
+    "challenge": true,
+    "code": "def nanpun(jikan):\n    return jikan * 60\nfun = nanpun(3)\nprint(fun)",
+    "expected": [
+     "180"
+    ],
+    "outputPattern": "^180$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*60|60\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*3\\s*\\)",
+    "note": "新しいファイルに書こう。関数の名前は nanpun（なんぷん）、かっこの中は jikan（じかん）。1時間は60分。時間を分にして返す関数を作って、3時間は何分かを出そう。180 が出れば OK",
+    "answerNote": "return jikan * 60 で、分にした答えを返すよ。返ってきた答えを fun に入れて print。print(nanpun(3)) でも同じ",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s)",
+      "text": "def nanpun(jikan): で関数を作ろう。中で jikan * 60 を return で返すよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return がないと、答えが返らないで None（何もない）になるよ。print のかわりに return と書こう"
+     },
+     {
+      "match": "^[ \\t]+return[ \\t]*(?:#[^\\n]*)?$",
+      "text": "return のあとに、返す答えを書こう（れい：return tama * 10）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(aka) を書いて出そう"
+     },
+     {
+      "match": "^\\w+\\s*\\(\\s*180\\s*\\)|return\\s+180\\b",
+      "text": "答えの 180 を書かずに、関数の中で jikan * 60 を計算して返そう。呼び出すときは nanpun(3)"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*60|60\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*3\\s*\\))",
+      "text": "def nanpun(jikan): の中に return jikan * 60。左はしで nanpun(3) を呼び出して、答えを print で出そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ ガムの ねだん",
+    "start": 347,
+    "pauseAt": 392,
+    "challenge": true,
+    "code": "def nedan(ko):\n    return ko * 30\na = nedan(4)\nb = nedan(10)\nprint(a + b)",
+    "expected": [
+     "420"
+    ],
+    "outputPattern": "^420$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*30|30\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^.*\\b\\1\\s*\\(\\s*4\\s*\\))(?=[\\s\\S]*^.*\\b\\1\\s*\\(\\s*10\\s*\\))",
+    "note": "新しいファイルに書こう。ステップ41 のガムを、こんどは return で。関数の名前は nedan、かっこの中は ko。ガムは1こ30円。4こ買う分と10こ買う分を、べつべつに呼び出して2つの箱に入れ、あわせていくらかを出そう。420 が出れば OK（円はつけない）",
+    "answerNote": "a に nedan(4) の 120、b に nedan(10) の 300 が返ってくる。返ってきた答えは たし算にも使えるよ（120 + 300 = 420）",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s)",
+      "text": "def nedan(ko): で関数を作ろう。中で ko * 30 を return で返すよ"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return がないと、答えが返らないで None（何もない）になるよ。print のかわりに return と書こう"
+     },
+     {
+      "match": "^[ \\t]+return[ \\t]*(?:#[^\\n]*)?$",
+      "text": "return のあとに、返す答えを書こう（れい：return tama * 10）"
+     },
+     {
+      "match": "\\(\\s*14\\s*\\)",
+      "text": "4こ分と10こ分を、べつべつに呼び出そう（nedan(4) と nedan(10)）。返ってきた答えを2つの箱に入れて たすよ"
+     },
+     {
+      "match": "円",
+      "text": "円はつけずに、数だけ出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(aka) を書いて出そう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*30|30\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^.*\\b\\1\\s*\\(\\s*4\\s*\\))(?=[\\s\\S]*^.*\\b\\1\\s*\\(\\s*10\\s*\\)))",
+      "text": "def nedan(ko): の中に return ko * 30。左はしで a = nedan(4) と b = nedan(10)、そのあと print(a + b)"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#16",
-   "id": "Tt9r7jZfg7w",
-   "length": 236,
-   "end": 469,
-   "start": 233
+   "no": "㊷",
+   "id": "YxJc8qVqMPk",
+   "length": 452,
+   "end": 446
   },
   "learn": [
-   "return で、関数の答えを外にわたせる（戻り値）",
-   "引数だけの関数・戻り値だけの関数もある",
-   "print(shohizei(1350)) で、答えをそのまま表示できる"
+   "return（リターン）は、関数の答えを、呼び出した所に返す",
+   "返ってきた答え（戻り値）は、箱に入れて、くらべたり計算したりできる",
+   "return は画面に出さない。画面に出すときは print",
+   "return をわすれると、None（何もない）が返る"
   ],
   "codeblock": [
    "31-42"
   ],
   "review": {
-   "question": "def shohizei(kingaku): の kingaku のように、関数にわたすデータを何という？",
+   "question": "def の中の return を書きわすれると、aka = tensuu(12) の aka には何が入る？",
    "choices": [
-    "戻り値",
-    "引数",
-    "リスト"
+    "None（何もない）",
+    "120",
+    "12"
    ],
-   "answer": 1
-  },
-  "card": {
-   "title": "return のいいかえ",
-   "body": "return は「答えを関数の外にわたしたいとき」に使うよ。動画では「関数の中で変数に入れたら return」と言っているけど、大事なのは、外で print したり計算に使ったりしたい答えがあるかどうか。答えを外で使いたいなら return を書こう。"
+   "answer": 0
   }
  },
  {
