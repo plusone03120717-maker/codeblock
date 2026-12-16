@@ -236,6 +236,9 @@ export function friendlyError(err: PyError): string {
     }
     if (message.includes('unindent does not match'))
       return `${where}の字下げの空白の数が、上の行とそろっていないよ。行のはじめの空白を Backspace で消して、Tab で入れ直そう`
+    // return を def の外（左はし）に書いたとき（ステップ42）
+    if (message.includes("'return' outside function"))
+      return `${where}：return は、def の 中でしか 使えないよ。def の 中に 字下げして 書こう`
     // break・continue を、くり返しの外に書いたとき（ステップ36 の動画 S07・ステップ37 で while も）
     if (message.includes("'break' outside loop"))
       return `${where}：break は、くり返し（for や while）の 中でしか 使えないよ。for や while の 中に 字下げして 書こう`
@@ -343,6 +346,11 @@ export function friendlyError(err: PyError): string {
     if (/not supported between instances of '(int' and 'str|str' and 'int)'/.test(message))
       return `${where}：数と文字は くらべられないよ。数は かぎかっこでかこまないよ（input の答えなら int( ) でかこもう）`
     // print(i) + 1 のように、print のかっこの外で 1 をたしたとき（ステップ32）
+    // return をわすれた関数の答え（None）を、くらべたり計算したりしたとき（ステップ42 の動画 S06 と同じ文）。
+    // 上に def があるときは、下の print(i) + 1（ステップ32）より先に見る（print(nedan(4) + nedan(10)) も print(…) + に見えるため）
+    const noneCalc = /not supported between instances of [^\n]*'NoneType'|unsupported operand type\(s\)[^\n]*'NoneType'/.test(message)
+    if (noneCalc && /^def\s/m.test(err.aboveText ?? ''))
+      return `${where}：None（何もない）は、くらべたり計算したりできないよ。関数に return をわすれていないかな？`
     if (message.includes("unsupported operand type(s) for +: 'NoneType' and") && /\bprint\s*\([^\n]*\)\s*\+/.test(err.trace))
       return `${where}：+ でたすものは、print のかっこの中に書こう（れい：print(i + 1)）`
     // for ryouri in range(lunch): のように、リストを range でかこんだとき（ステップ33）
