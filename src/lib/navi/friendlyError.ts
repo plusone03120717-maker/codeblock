@@ -179,16 +179,28 @@ function nearWord(a: string, b: string): boolean {
   return Math.max(a.length, b.length) - i - j <= 1
 }
 
-// ステップ41：エラーの行が入っている def（左はしの行を上へたどって、さいしょが def なら その def）。なければ undefined
-function ownerDef(err: PyError): RegExpMatchArray | undefined {
+// a と b が、となりあう2文字を入れかえただけか（you と yuo）
+function swappedPair(a: string, b: string): boolean {
+  if (a.length !== b.length || a === b) return false
+  const d = [...a].map((c, i) => (c === b[i] ? -1 : i)).filter((i) => i >= 0)
+  return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]
+}
+
+// エラーの行が入っている def の行（左はしの行を上へたどって、さいしょが def なら その行）。なければ undefined
+function ownerDefLine(err: PyError): string | undefined {
   if (!/^\s/.test(err.lineText ?? '')) return undefined
   const lines = (err.aboveText ?? '').split('\n')
   for (let i = lines.length - 1; i >= 0; i--) {
     const t = lines[i]
     if (!t.trim() || /^\s*#/.test(t) || /^\s/.test(t)) continue
-    return t.match(/^def\s+(\w+)\s*\(\s*(\w*)\s*\)/) ?? undefined
+    return /^def\s/.test(t) ? t : undefined
   }
   return undefined
+}
+
+// ステップ41：エラーの行が入っている、箱が0〜1つの def。なければ undefined
+function ownerDef(err: PyError): RegExpMatchArray | undefined {
+  return ownerDefLine(err)?.match(/^def\s+(\w+)\s*\(\s*(\w*)\s*\)/) ?? undefined
 }
 
 export function friendlyError(err: PyError): string {
@@ -203,6 +215,9 @@ export function friendlyError(err: PyError): string {
     // × ÷ には半角がないので、「半角で」ではなく、パイソンの記号を教える
     if (full && full[1] === '×') return `${where}の × は、パイソンではつかえないよ。かけ算は * で書こう`
     if (full && full[1] === '÷') return `${where}の ÷ は、パイソンではつかえないよ。わり算は / で書こう`
+    // otsuri(500、120) のように、日本語の「、」「。」で区切ったとき（ステップ43）。「、」には半角がないので、カンマを教える
+    if (full && (full[1] === '、' || full[1] === '。'))
+      return `${where}の「${full[1]}」は、日本語の${full[1] === '、' ? 'てん' : 'まる'}だよ。かっこの中を区切るときは、半角のカンマ（,）にしよう`
     if (full) return `${where}に、全角の「${full[1]}」が入っているよ。半角（英数字モード）で打ち直そう`
     if (message.includes('was never closed')) return `${where}のカッコ ( が閉じていないよ。 ) を足そう`
     // print(i, "は偶数”) のように、文字のおわりを全角の ” でとじたとき（ステップ35）。" の中なので、実行前の全角チェックでは見つからない
@@ -283,6 +298,9 @@ export function friendlyError(err: PyError): string {
     // if ten => 80: のように、= を左に書いたとき（ステップ35・ステップ17 と同じ説明）
     if (message.includes('invalid syntax') && /=\s*[<>]/.test(bare))
       return `${where}：= は いつも 右がわ。>= や <= と書こう（ステップ17）`
+    // def otsuri(okane nedan): のように、def のかっこの中の箱をカンマで区切らなかったとき（ステップ43）
+    if (/^\s*def\s+\w+\s*\(\s*\w+\s+\w+/.test(err.lineText ?? ''))
+      return `${where}：def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）`
     if (message.includes('invalid syntax')) return `${where}の書き方がPythonのきまりと合っていないよ。動画のコードと1文字ずつ見くらべよう`
     return `${where}の書き方をもう一度見てみよう（${message}）`
   }
@@ -322,11 +340,28 @@ export function friendlyError(err: PyError): string {
     if (jp) return `${where}：${jp} は文字だから、" " でかこもう`
     // ouen() を def より上で呼び出したとき・つづりがちがうとき（ステップ40）。エラーの行で その名前を ( つきで呼び出していて、
     // 上の行に def その名前 がないとき。print・input などの つづりまちがい（prnt( など）は いつもの文のまま
-    // def のかっこの箱の名前を、def の外で使った（print(kumi)）・def の中で つづりがちがう（kumu）とき（ステップ41）
+    // 箱が2つの def の中で、箱の名前のつづりがちがうとき（ステップ43 チャレンジ③：ninzuu を ninzu）
+    // エラーの行が入っている def の箱が、カンマで2つ以上のときだけ（ほかの def の箱は見ない）
+    if (name && /^[a-z_]/.test(name[1])) {
+      const owner = ownerDefLine(err)?.match(/^def\s+(\w+)\s*\(([^)]*,[^)]*)\)/)
+      const box = owner?.[2].split(',').map((b) => b.trim()).find((b) => b && b !== name[1] && nearWord(name[1], b))
+      if (owner && box) return `${where}：${name[1]} のつづりを、def ${owner[1]}( ) のかっこの中の ${box} と同じにしよう`
+    }
+    // def のかっこの箱の名前を、def の外で使った（print(kumi)・ステップ43 は print(okane)）・def の中で つづりがちがう（kumu）とき（ステップ41）
     if (name && /^[a-z_]/.test(name[1])) {
       const inDef = ownerDef(err)
-      const own = [...(err.aboveText ?? '').matchAll(/^def\s+(\w+)\s*\(\s*(\w+)\s*\)/gm)].find((d) => d[2] === name[1])
-      if (own && !inDef) return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ`
+      const own = [...(err.aboveText ?? '').matchAll(/^def\s+(\w+)\s*\(([^)]*)\)/gm)]
+        .find((d) => d[2].split(',').some((b) => b.trim() === name[1]))
+      // 箱が2つ以上の def（ステップ43〜）：外でも同じ名前の箱を使う形（ステップ48 の you・com）があるので、
+      // 上の行に1字ちがい（入れかえも）の箱があれば つづりの文を先に、なければ 外で作る書き方も足す
+      const many = own && own[2].includes(',')
+      if (own && many && !ownerDefLine(err)) {
+        const made = [...(err.aboveText ?? '').matchAll(/^[ \t]*(?:for\s+)?([A-Za-z_]\w*)\s*(?:[-+*/]?=(?!=)|\s+in\b)/gm)].map((m) => m[1])
+        const typo = made.find((b) => b !== name[1] && (nearWord(name[1], b) || swappedPair(name[1], b)))
+        if (typo) return `${where}：${name[1]} のつづりを、上の行で作った ${typo} と同じにしよう`
+        return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ。外で使うなら、上の行で ${name[1]} = … と作ろう`
+      }
+      if (own && !ownerDefLine(err)) return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ`
       if (inDef && inDef[2] && inDef[2] !== name[1] && nearWord(name[1], inDef[2]))
         return `${where}：def ${inDef[1]}(${inDef[2]}): のかっこの中の名前と、同じつづりにしよう`
     }
@@ -445,6 +480,10 @@ export function friendlyError(err: PyError): string {
     // def ouen(): のまま ouen("あかぐみ") と呼んだとき（ステップ41）
     const noBox = message.match(/(\w+)\(\) takes 0 positional arguments but/)
     if (noBox) return `${where}：def ${noBox[1]}(): のかっこの中に、箱の名前を書こう（れい：def ouen(kumi):）`
+    // otsuri(500, 120, 30) のように、わたすものが多すぎるとき（ステップ43）
+    const tooMany = message.match(/(\w+)\(\) takes (\d+) positional arguments? but (\d+) (?:were|was) given/)
+    if (tooMany && Number(tooMany[3]) > Number(tooMany[2]))
+      return `${where}：${tooMany[1]}( ) にわたすものは ${tooMany[2]}つ だよ。いまは ${tooMany[3]}つ わたしているよ。def の行のかっこの中と、数をそろえよう`
     if (message.includes('takes') && message.includes('positional argument'))
       return `${where}：関数に渡すもの（引数）の数が合っていないよ`
     if (message.includes('not callable')) return `${where}：( ) をつけて呼べないものに ( ) がついているよ`

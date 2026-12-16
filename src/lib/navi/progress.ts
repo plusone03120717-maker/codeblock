@@ -29,6 +29,9 @@ export type NaviState = {
   typeQuiz?: TypeQuizProgress // データ型のミニテスト（ステップ9のあと）
   kentei?: KenteiProgress // 単元1〜4 検定（ステップ39 のあと・kentei.ts）
   v?: number // 記録の版。2＝55ステップ（2026-10-25 に25ステップから組みかえ）
+  // 58ステップの番号に直した印（2026-12-16 に 44 より後を +3）。v は 2 のまま（v をかえると、デプロイ前から開いていたタブの
+  // 古い migrate が、25ステップのころの記録とみなして進み具合を消してしまうため）
+  n58?: boolean
 }
 
 // データ型のミニテスト：ステップ9をクリアしたあと、来るたびにホームで3問。
@@ -63,14 +66,32 @@ export function recordTypeQuiz(allRight: boolean): boolean {
   return state.typeQuiz.mastered
 }
 
-// 25ステップのころの記録を、55ステップの番号に直す（分けたステップは前の部分へ）。
+// 25ステップのころの記録を、今のステップの番号に直す（分けたステップは前の部分へ）。
+// 2026-12-16 に関数の単元を厚くして58ステップにしたので、44 より後は +3 してある（そのとき 44 より先の生徒はいなかった）
 // ステップ1はそのまま。ほかは見出しの番号が変わったので、進み具合は消して、いまのステップの番号だけ直す
 const OLD_TO_NEW: Record<number, number> = {
   1: 1, 2: 4, 3: 8, 4: 9, 5: 10, 6: 11, 7: 13, 8: 15, 9: 17, 10: 21, 11: 24, 12: 26, 13: 30,
-  14: 34, 15: 36, 16: 38, 17: 40, 18: 41, 19: 43, 20: 45, 21: 47, 22: 50, 23: 51, 24: 52, 25: 54,
+  14: 34, 15: 36, 16: 38, 17: 40, 18: 41, 19: 43, 20: 48, 21: 50, 22: 53, 23: 54, 24: 55, 25: 57,
+}
+// 55ステップのころ（v2・印なし）の記録を、58ステップの番号に直す。44 より後を +3（44〜46 は新しく足したステップ）。
+// 組みかえのとき 44 より先の生徒はいなかったが、ブラウザに残った記録のための保険。印をつけるので、+3 は1回だけ
+const shift44 = (n: number) => (n >= 44 ? n + 3 : n)
+function from55(state: NaviState): NaviState {
+  const keys = <T,>(r: Record<number, T>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [shift44(Number(k)), v]))
+  return {
+    ...state,
+    current: shift44(state.current),
+    steps: keys(state.steps),
+    sessions: state.sessions.map((s) => ({ ...s, step: shift44(s.step) })),
+    reviewAnswered: keys(state.reviewAnswered),
+    ...(state.skipped ? { skipped: state.skipped.map(shift44) } : {}),
+    v: 2,
+    n58: true,
+  }
 }
 function migrate(state: NaviState): NaviState {
-  if (state.v === 2) return state
+  if (state.v === 2) return state.n58 ? state : from55(state)
+  // OLD_TO_NEW は 58ステップの番号なので、印をつける
   const map = (n: number) => OLD_TO_NEW[n] ?? n
   return {
     current: map(state.current),
@@ -78,18 +99,19 @@ function migrate(state: NaviState): NaviState {
     sessions: state.sessions.map((s) => ({ ...s, step: map(s.step) })),
     reviewAnswered: Object.fromEntries(Object.entries(state.reviewAnswered).map(([k, v]) => [map(Number(k)), v])),
     v: 2,
+    n58: true,
   }
 }
 
 const KEY = 'codeblock_navi_progress'
 
-const empty = (): NaviState => ({ current: 1, steps: {}, sessions: [], reviewAnswered: {}, v: 2 })
+const empty = (): NaviState => ({ current: 1, steps: {}, sessions: [], reviewAnswered: {}, v: 2, n58: true })
 
 export function loadNavi(): NaviState {
   if (typeof window === 'undefined') return empty()
   try {
     const raw = localStorage.getItem(KEY)
-    return raw ? migrate({ ...empty(), v: undefined, ...JSON.parse(raw) }) : empty()
+    return raw ? migrate({ ...empty(), v: undefined, n58: undefined, ...JSON.parse(raw) }) : empty()
   } catch {
     return empty()
   }
