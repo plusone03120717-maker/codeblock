@@ -179,6 +179,13 @@ function nearWord(a: string, b: string): boolean {
   return Math.max(a.length, b.length) - i - j <= 1
 }
 
+// a と b が、となりあう2文字を入れかえただけか（you と yuo）
+function swappedPair(a: string, b: string): boolean {
+  if (a.length !== b.length || a === b) return false
+  const d = [...a].map((c, i) => (c === b[i] ? -1 : i)).filter((i) => i >= 0)
+  return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]
+}
+
 // エラーの行が入っている def の行（左はしの行を上へたどって、さいしょが def なら その行）。なければ undefined
 function ownerDefLine(err: PyError): string | undefined {
   if (!/^\s/.test(err.lineText ?? '')) return undefined
@@ -345,6 +352,15 @@ export function friendlyError(err: PyError): string {
       const inDef = ownerDef(err)
       const own = [...(err.aboveText ?? '').matchAll(/^def\s+(\w+)\s*\(([^)]*)\)/gm)]
         .find((d) => d[2].split(',').some((b) => b.trim() === name[1]))
+      // 箱が2つ以上の def（ステップ43〜）：外でも同じ名前の箱を使う形（ステップ48 の you・com）があるので、
+      // 上の行に1字ちがい（入れかえも）の箱があれば つづりの文を先に、なければ 外で作る書き方も足す
+      const many = own && own[2].includes(',')
+      if (own && many && !ownerDefLine(err)) {
+        const made = [...(err.aboveText ?? '').matchAll(/^[ \t]*(?:for\s+)?([A-Za-z_]\w*)\s*(?:[-+*/]?=(?!=)|\s+in\b)/gm)].map((m) => m[1])
+        const typo = made.find((b) => b !== name[1] && (nearWord(name[1], b) || swappedPair(name[1], b)))
+        if (typo) return `${where}：${name[1]} のつづりを、上の行で作った ${typo} と同じにしよう`
+        return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ。外で使うなら、上の行で ${name[1]} = … と作ろう`
+      }
       if (own && !ownerDefLine(err)) return `${where}：${name[1]} は、${own[1]}( ) の中だけで使える箱だよ`
       if (inDef && inDef[2] && inDef[2] !== name[1] && nearWord(name[1], inDef[2]))
         return `${where}：def ${inDef[1]}(${inDef[2]}): のかっこの中の名前と、同じつづりにしよう`
