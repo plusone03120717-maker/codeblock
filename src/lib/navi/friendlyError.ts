@@ -203,6 +203,9 @@ export function friendlyError(err: PyError): string {
     // × ÷ には半角がないので、「半角で」ではなく、パイソンの記号を教える
     if (full && full[1] === '×') return `${where}の × は、パイソンではつかえないよ。かけ算は * で書こう`
     if (full && full[1] === '÷') return `${where}の ÷ は、パイソンではつかえないよ。わり算は / で書こう`
+    // otsuri(500、120) のように、日本語の「、」「。」で区切ったとき（ステップ43）。「、」には半角がないので、カンマを教える
+    if (full && (full[1] === '、' || full[1] === '。'))
+      return `${where}の「${full[1]}」は、日本語のてんだよ。かっこの中を区切るときは、半角のカンマ（,）にしよう`
     if (full) return `${where}に、全角の「${full[1]}」が入っているよ。半角（英数字モード）で打ち直そう`
     if (message.includes('was never closed')) return `${where}のカッコ ( が閉じていないよ。 ) を足そう`
     // print(i, "は偶数”) のように、文字のおわりを全角の ” でとじたとき（ステップ35）。" の中なので、実行前の全角チェックでは見つからない
@@ -283,6 +286,9 @@ export function friendlyError(err: PyError): string {
     // if ten => 80: のように、= を左に書いたとき（ステップ35・ステップ17 と同じ説明）
     if (message.includes('invalid syntax') && /=\s*[<>]/.test(bare))
       return `${where}：= は いつも 右がわ。>= や <= と書こう（ステップ17）`
+    // def otsuri(okane nedan): のように、def のかっこの中の箱をカンマで区切らなかったとき（ステップ43）
+    if (/^\s*def\s+\w+\s*\(\s*\w+\s+\w+/.test(err.lineText ?? ''))
+      return `${where}：def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）`
     if (message.includes('invalid syntax')) return `${where}の書き方がPythonのきまりと合っていないよ。動画のコードと1文字ずつ見くらべよう`
     return `${where}の書き方をもう一度見てみよう（${message}）`
   }
@@ -322,6 +328,13 @@ export function friendlyError(err: PyError): string {
     if (jp) return `${where}：${jp} は文字だから、" " でかこもう`
     // ouen() を def より上で呼び出したとき・つづりがちがうとき（ステップ40）。エラーの行で その名前を ( つきで呼び出していて、
     // 上の行に def その名前 がないとき。print・input などの つづりまちがい（prnt( など）は いつもの文のまま
+    // 箱が2つの def の中で、箱の名前のつづりがちがうとき（ステップ43 チャレンジ③：ninzuu を ninzu）
+    if (name && /^[a-z_]/.test(name[1]) && /^\s/.test(err.lineText ?? '')) {
+      const defs = [...(err.aboveText ?? '').matchAll(/^def\s+(\w+)\s*\(([^)]*,[^)]*)\)/gm)]
+      const last = defs[defs.length - 1]
+      const box = last?.[2].split(',').map((b) => b.trim()).find((b) => b && b !== name[1] && nearWord(name[1], b))
+      if (last && box) return `${where}：${name[1]} のつづりを、def ${last[1]}( ) のかっこの中の ${box} と同じにしよう`
+    }
     // def のかっこの箱の名前を、def の外で使った（print(kumi)）・def の中で つづりがちがう（kumu）とき（ステップ41）
     if (name && /^[a-z_]/.test(name[1])) {
       const inDef = ownerDef(err)
@@ -445,6 +458,10 @@ export function friendlyError(err: PyError): string {
     // def ouen(): のまま ouen("あかぐみ") と呼んだとき（ステップ41）
     const noBox = message.match(/(\w+)\(\) takes 0 positional arguments but/)
     if (noBox) return `${where}：def ${noBox[1]}(): のかっこの中に、箱の名前を書こう（れい：def ouen(kumi):）`
+    // otsuri(500, 120, 30) のように、わたすものが多すぎるとき（ステップ43）
+    const tooMany = message.match(/(\w+)\(\) takes (\d+) positional arguments? but (\d+) (?:were|was) given/)
+    if (tooMany && Number(tooMany[3]) > Number(tooMany[2]))
+      return `${where}：${tooMany[1]}( ) にわたすものは ${tooMany[2]}つ だよ。いまは ${tooMany[3]}つ わたしているよ。def の行のかっこの中と、数をそろえよう`
     if (message.includes('takes') && message.includes('positional argument'))
       return `${where}：関数に渡すもの（引数）の数が合っていないよ`
     if (message.includes('not callable')) return `${where}：( ) をつけて呼べないものに ( ) がついているよ`

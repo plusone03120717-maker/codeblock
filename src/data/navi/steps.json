@@ -7992,60 +7992,282 @@
   "fileName": "step43.py",
   "sections": [
    {
-    "title": "引数が2つの関数",
-    "start": 50,
-    "code": "def menseki(tate, yoko):\n    menseki_kekka = tate * yoko\n    return menseki_kekka",
-    "expected": [],
-    "mustUse": [
-     "def menseki(tate, yoko):",
-     "return"
+    "title": "2つ わたす",
+    "start": 60,
+    "code": "def otsuri(okane, nedan):\n    return okane - nedan\npan = otsuri(500, 120)\nprint(pan)",
+    "expected": [
+     "380"
     ],
-    "note": "作っただけでは何も出ない。変数名 menseki_kekka は推測（字幕は「面積結果」）"
+    "outputPattern": "^380$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*500\\s*,\\s*120\\s*\\)",
+    "pauseAt": 168,
+    "note": "def otsuri(okane, nedan): と打って Enter（かっこの中は カンマ と スペース で区切る）。字下げしたまま return okane - nedan。Backspace で左はしにもどして pan = otsuri(500, 120)、print(pan)。380 が出れば OK",
+    "hints": [
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w*\\s*\\)\\s*:",
+      "text": "こんどは箱を2つ作るよ。def otsuri(okane, nedan): のように、かっこの中をカンマ（,）で区切って2つ書こう"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w+\\s+\\w+\\s*\\)",
+      "text": "def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）"
+     },
+     {
+      "match": "\\(\\s*120\\s*,\\s*500\\s*\\)",
+      "text": "-380 は「380円足りない」という意味。1つめの箱は okane（出したお金）だから、otsuri(500, 120) の順番でわたそう"
+     },
+     {
+      "match": "^[ \\t]+return\\s*\\(?\\s*nedan\\s*-\\s*okane",
+      "text": "おつりは 出したお金 ひく ねだん。return okane - nedan の順番でひこう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return で答えを返そう（れい：return okane - nedan）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(pan) を書いて出そう"
+     },
+     {
+      "match": "print\\s*\\(\\s*[\\\"']\\w+[\\\"']\\s*\\)",
+      "text": "箱の名前は \" \" でかこまないよ（れい：print(pan)）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*500\\s*,\\s*120\\s*\\))",
+      "text": "def otsuri(okane, nedan): の中に return okane - nedan。そのあと左はしに pan = otsuri(500, 120) ／ print(pan) を書こう"
+     }
+    ]
    },
    {
-    "title": "面積の関数を使う",
-    "start": 97,
-    "code": "print(menseki(12, 8))",
+    "title": "順番に わたす",
+    "start": 169,
+    "code": "def otsuri(okane, nedan):\n    return okane - nedan\npan = otsuri(500, 120)\nprint(pan)\nbento = otsuri(1000, 450)\nprint(bento)",
     "expected": [
-     "96"
+     "380",
+     "550"
     ],
-    "mustUse": [
-     "menseki(12, 8)"
-    ],
-    "note": "推測：わたす数は推測（CodeBlock 8-3 の area(12, 8) にそろえた）"
+    "outputPattern": "^380\\n550$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*500\\s*,\\s*120\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*1000\\s*,\\s*450\\s*\\)",
+    "pauseAt": 233,
+    "note": "450円の おべんとうを、1000円さつで 買うよ。いちばん下の行のおわりで Enter。def の行を見て、1つめ（okane＝出したお金）に 1000、2つめ（nedan）に 450。bento = otsuri(1000, 450)、print(bento)。380 ／ 550 が出れば OK",
+    "hints": [
+     {
+      "match": "\\(\\s*450\\s*,\\s*1000\\s*\\)",
+      "text": "550円足りない？ 1000円出したよね。1つめの箱は okane（出したお金）だよ。otsuri(1000, 450) にしよう"
+     },
+     {
+      "match": "\\(\\s*120\\s*,\\s*500\\s*\\)",
+      "text": "-380 は「380円足りない」という意味。1つめの箱は okane（出したお金）だから、otsuri(500, 120) の順番でわたそう"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w*\\s*\\)\\s*:",
+      "text": "こんどは箱を2つ作るよ。def otsuri(okane, nedan): のように、かっこの中をカンマ（,）で区切って2つ書こう"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w+\\s+\\w+\\s*\\)",
+      "text": "def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）"
+     },
+     {
+      "match": "^[ \\t]+return\\s*\\(?\\s*nedan\\s*-\\s*okane",
+      "text": "おつりは 出したお金 ひく ねだん。return okane - nedan の順番でひこう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return で答えを返そう（れい：return okane - nedan）"
+     },
+     {
+      "match": "print\\s*\\(\\s*[\\\"']\\w+[\\\"']\\s*\\)",
+      "text": "箱の名前は \" \" でかこまないよ（れい：print(pan)）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*500\\s*,\\s*120\\s*\\)[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*1000\\s*,\\s*450\\s*\\))",
+      "text": "pan の2行はそのまま。いちばん下に bento = otsuri(1000, 450) と print(bento) を足そう"
+     }
+    ]
    },
    {
-    "title": "数を変えてもう一度",
-    "start": 107,
-    "code": "print(menseki(3, 4))",
+    "title": "チャレンジ① おもちゃの おつり",
+    "start": 295,
+    "pauseAt": 403,
+    "challenge": true,
+    "starterFromMain": true,
+    "code": "def otsuri(okane, nedan):\n    return okane - nedan\npan = otsuri(500, 120)\nprint(pan)\nbento = otsuri(1000, 450)\nprint(bento)\nomocha = otsuri(5000, 3800)\nprint(omocha)",
     "expected": [
-     "12"
+     "380",
+     "550",
+     "1200"
     ],
-    "note": "推測：動画にはない練習。何回でも、ちがう数で使える",
-    "optional": true
+    "outputPattern": "^380\\n550\\n1200$",
+    "mustMatch": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*5000\\s*,\\s*3800\\s*\\))",
+    "note": "きょうのコードから。いちばん下に2行足して、3800円の おもちゃを 5000円さつで 買ったときの おつりを出そう。答えの箱は omocha。3行出て、さいごが 1200 なら OK",
+    "answerNote": "omocha = otsuri(5000, 3800)。1つめの箱 okane には出したお金の 5000、2つめの nedan には 3800 が入るよ",
+    "hints": [
+     {
+      "match": "\\(\\s*3800\\s*,\\s*5000\\s*\\)",
+      "text": "-1200 は「1200円足りない」という意味。1つめは出したお金（5000円さつ）だよ。otsuri(5000, 3800) にしよう"
+     },
+     {
+      "match": "^print\\s*\\(\\s*1200\\s*\\)",
+      "text": "答えを書かずに、otsuri(5000, 3800) を呼び出して計算しよう"
+     },
+     {
+      "match": "5000\\s*-\\s*3800",
+      "text": "ひき算を自分で書かずに、関数 otsuri に 5000 と 3800 をわたそう"
+     },
+     {
+      "match": "\\(\\s*120\\s*,\\s*500\\s*\\)",
+      "text": "-380 は「380円足りない」という意味。1つめの箱は okane（出したお金）だから、otsuri(500, 120) の順番でわたそう"
+     },
+     {
+      "match": "\\(\\s*450\\s*,\\s*1000\\s*\\)",
+      "text": "550円足りない？ 1000円出したよね。1つめの箱は okane（出したお金）だよ。otsuri(1000, 450) にしよう"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return で答えを返そう（れい：return okane - nedan）"
+     },
+     {
+      "match": "print\\s*\\(\\s*[\\\"']\\w+[\\\"']\\s*\\)",
+      "text": "箱の名前は \" \" でかこまないよ（れい：print(pan)）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*(?<![\\s\\S])(?=[\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*-\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$)(?=[\\s\\S]*^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*5000\\s*,\\s*3800\\s*\\)))",
+      "text": "いちばん下の左はしに omocha = otsuri(5000, 3800) と print(omocha) を足そう"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ② 花だんの 広さ",
+    "start": 323,
+    "pauseAt": 403,
+    "challenge": true,
+    "code": "def menseki(tate, yoko):\n    return tate * yoko\nkadan = menseki(3, 5)\nprint(kadan)",
+    "expected": [
+     "15"
+    ],
+    "outputPattern": "^15$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*\\3|\\3\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?(?:^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*3\\s*,\\s*5\\s*\\)|^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*5\\s*,\\s*3\\s*\\))",
+    "note": "新しいファイルに書こう。関数の名前は menseki（めんせき）、かっこの中は tate と yoko。たて3・よこ5の 長方形の 花だんの 広さを返す関数を作って、答えを kadan（かだん）に入れて出そう。15 が出れば OK",
+    "answerNote": "広さは たて × よこ。return tate * yoko で返すよ。かけ算は入れかえても同じだけど、ひき算・わり算は答えがかわるので、いつも def の行と同じ順番でわたそう",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s)",
+      "text": "def menseki(tate, yoko): で関数を作ろう。中で tate * yoko を return で返すよ"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w*\\s*\\)\\s*:",
+      "text": "こんどは箱を2つ作るよ。def otsuri(okane, nedan): のように、かっこの中をカンマ（,）で区切って2つ書こう"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w+\\s+\\w+\\s*\\)",
+      "text": "def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return で答えを返そう（れい：return okane - nedan）"
+     },
+     {
+      "match": "^[ \\t]+return\\s*\\(?\\s*\\w+\\s*\\+\\s*\\w+",
+      "text": "広さは たて かける よこ。+ ではなく * でかけ算しよう"
+     },
+     {
+      "match": "return\\s+15\\b|\\(\\s*15\\s*\\)",
+      "text": "答えの 15 を書かずに、関数の中で tate * yoko を計算して返そう。呼び出すときは menseki(3, 5)"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(kadan) を書いて出そう"
+     },
+     {
+      "match": "print\\s*\\(\\s*[\\\"']\\w+[\\\"']\\s*\\)",
+      "text": "箱の名前は \" \" でかこまないよ（れい：print(pan)）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*\\*\\s*\\3|\\3\\s*\\*\\s*\\2)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?(?:^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*3\\s*,\\s*5\\s*\\)|^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*5\\s*,\\s*3\\s*\\)))",
+      "text": "def menseki(tate, yoko): の中に return tate * yoko。左はしで kadan = menseki(3, 5)、print(kadan)"
+     }
+    ]
+   },
+   {
+    "title": "チャレンジ③ 1人 いくら",
+    "start": 361,
+    "pauseAt": 403,
+    "challenge": true,
+    "code": "def wakeru(zenbu, ninzuu):\n    return zenbu // ninzuu\nhitori = wakeru(1000, 4)\nprint(hitori)",
+    "expected": [
+     "250"
+    ],
+    "outputPattern": "^250(?:\\.0)?$",
+    "mustMatch": "^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*//?\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*1000\\s*,\\s*4\\s*\\)",
+    "note": "新しいファイルに書こう。関数の名前は wakeru（わける）、かっこの中は zenbu（ぜんぶの お金）と ninzuu（にんずう）。1000円を 4人で 分けると 1人 いくらかを、答えの箱 hitori（ひとり）に入れて出そう。わり算の答えの整数は //（ステップ3）。250 が出れば OK",
+    "answerNote": "return zenbu // ninzuu。// を使うと 250、/ だと 250.0 になるよ。順番を入れかえて wakeru(4, 1000) にすると、4 // 1000 で 0。エラーは出ないので、答えを見て気づこう",
+    "hints": [
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s)",
+      "text": "def wakeru(zenbu, ninzuu): で関数を作ろう。中で zenbu // ninzuu を return で返すよ"
+     },
+     {
+      "match": "\\bninzu\\b",
+      "text": "ninzuu のつづりは u が2つ（n・i・n・z・u・u）。def の行と同じつづりにそろえよう"
+     },
+     {
+      "match": "\\(\\s*4\\s*,\\s*1000\\s*\\)",
+      "text": "0円？ 1000円を4人で分けるから、1つめの箱 zenbu に 1000、2つめの ninzuu に 4 だよ。wakeru(1000, 4) にしよう"
+     },
+     {
+      "match": "^[ \\t]+return\\s*\\(?\\s*ninzuu\\s*//?\\s*zenbu",
+      "text": "わり算の順番に気をつけよう。ぜんぶの お金 ÷ にんずう で return zenbu // ninzuu"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w*\\s*\\)\\s*:",
+      "text": "こんどは箱を2つ作るよ。def otsuri(okane, nedan): のように、かっこの中をカンマ（,）で区切って2つ書こう"
+     },
+     {
+      "match": "^def\\s+\\w+\\s*\\(\\s*\\w+\\s+\\w+\\s*\\)",
+      "text": "def のかっこの中の箱2つは、カンマ（,）で区切ろう（れい：def otsuri(okane, nedan):）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]+return\\b)",
+      "text": "関数の中に return がないよ。return で答えを返そう（れい：return okane - nedan）"
+     },
+     {
+      "match": "return\\s+250\\b|\\(\\s*250\\s*\\)",
+      "text": "答えの 250 を書かずに、関数の中で zenbu // ninzuu を計算して返そう。呼び出すときは wakeru(1000, 4)"
+     },
+     {
+      "match": "(?<![\\s\\S])(?=[\\s\\S]*^def\\s)(?![\\s\\S]*^[ \\t]*print\\s*\\()",
+      "text": "return は答えを返すだけで、画面には出さないよ。左はしに print(hitori) を書いて出そう"
+     },
+     {
+      "match": "print\\s*\\(\\s*[\\\"']\\w+[\\\"']\\s*\\)",
+      "text": "箱の名前は \" \" でかこまないよ（れい：print(pan)）"
+     },
+     {
+      "match": "(?<![\\s\\S])(?![\\s\\S]*^def\\s+(\\w+)\\s*\\(\\s*(\\w+)\\s*,\\s*(\\w+)\\s*\\)\\s*:[ \\t]*(?:#[^\\n]*)?$\\n(?:[ \\t]*(?:#[^\\n]*)?\\n)*[ \\t]+return(?:\\s+|\\s*\\(\\s*)(?:\\2\\s*//?\\s*\\3)\\s*\\)?[ \\t]*(?:#[^\\n]*)?$[\\s\\S]*?^(?:\\w+\\s*=\\s*|print\\s*\\(\\s*)\\1\\s*\\(\\s*1000\\s*,\\s*4\\s*\\))",
+      "text": "def wakeru(zenbu, ninzuu): の中に return zenbu // ninzuu。左はしで hitori = wakeru(1000, 4)、print(hitori)"
+     }
+    ]
    }
   ],
   "video": {
-   "no": "#16.1",
-   "id": "WnPA59Hs7ls",
-   "length": 217,
-   "end": 110
+   "no": "㊸",
+   "id": "ewkmeNzOmuk",
+   "length": 470,
+   "end": 464
   },
   "learn": [
-   "引数は、カンマで区切って2つ以上にできる",
-   "def menseki(tate, yoko): で、たてとよこを受け取る",
-   "return で、面積の答えを外にわたす",
-   "menseki(12, 8) のように、わたす数もカンマで区切る"
+   "かっこの中をカンマで区切ると、引数を2つにできる",
+   "わたした順番に、def のかっこの中の箱に入る。順番は def の行を見てきめる",
+   "数を2つわたすとき、順番をまちがえてもエラーは出ない。答えを見て気づこう"
   ],
   "codeblock": [
    "31-43"
   ],
   "review": {
-   "question": "def menseki(tate, yoko): に menseki(5, 3) とわたすと、tate に入るのは？",
+   "question": "def otsuri(okane, nedan): に otsuri(1000, 450) とわたすと、okane に入るのは？",
    "choices": [
-    "5",
-    "3",
-    "15"
+    "1000",
+    "450",
+    "550"
    ],
    "answer": 0
   }
@@ -8053,7 +8275,7 @@
  {
   "step": 44,
   "unit": 5,
-  "title": "関数を組み合わせる",
+  "title": "場合で答えを変える",
   "fileName": "step44.py",
   "video": null,
   "planned": true,
@@ -8064,8 +8286,41 @@
  {
   "step": 45,
   "unit": 5,
-  "title": "作品：じゃんけん関数版",
+  "title": "関数の中の箱・外の箱",
   "fileName": "step45.py",
+  "video": null,
+  "planned": true,
+  "sections": [],
+  "learn": [],
+  "codeblock": []
+ },
+ {
+  "step": 46,
+  "unit": 5,
+  "title": "答えをそのまま使う",
+  "fileName": "step46.py",
+  "video": null,
+  "planned": true,
+  "sections": [],
+  "learn": [],
+  "codeblock": []
+ },
+ {
+  "step": 47,
+  "unit": 5,
+  "title": "関数から関数を呼ぶ",
+  "fileName": "step47.py",
+  "video": null,
+  "planned": true,
+  "sections": [],
+  "learn": [],
+  "codeblock": []
+ },
+ {
+  "step": 48,
+  "unit": 5,
+  "title": "作品：じゃんけん関数版",
+  "fileName": "step48.py",
   "sections": [
    {
     "title": "judge( ) を作ってためす",
@@ -8108,7 +8363,7 @@
    "関数だけを先にためすと、まちがいが見つけやすい"
   ],
   "codeblock": [
-   "31-45"
+   "31-48"
   ],
   "review": {
    "question": "judge(\"パー\", \"グー\") の戻り値は？",
@@ -8121,10 +8376,10 @@
   }
  },
  {
-  "step": 46,
+  "step": 49,
   "unit": 5,
   "title": "アレンジ：計算アプリを関数で作り直す",
-  "fileName": "step46.py",
+  "fileName": "step49.py",
   "video": null,
   "planned": true,
   "sections": [],
@@ -8132,10 +8387,10 @@
   "codeblock": []
  },
  {
-  "step": 47,
+  "step": 50,
   "unit": 6,
   "title": "窓を出す",
-  "fileName": "step47.py",
+  "fileName": "step50.py",
   "sections": [
    {
     "title": "tkinter で窓を出す",
@@ -8163,10 +8418,10 @@
   "appWindow": true
  },
  {
-  "step": 48,
+  "step": 51,
   "unit": 6,
   "title": "ラベルとボタン",
-  "fileName": "step48.py",
+  "fileName": "step51.py",
   "sections": [
    {
     "title": "ラベルとボタンを作る",
@@ -8206,10 +8461,10 @@
   "starter": "import tkinter as tk\nroot = tk.Tk()\nroot.geometry(\"200x100\")\ntk.mainloop()"
  },
  {
-  "step": 49,
+  "step": 52,
   "unit": 6,
   "title": "ボタンで動かす",
-  "fileName": "step49.py",
+  "fileName": "step52.py",
   "sections": [
    {
     "title": "ボタンで「こんにちは」に変える",
@@ -8234,7 +8489,7 @@
    "command= で、ボタンを押したときに動く関数を決める"
   ],
   "codeblock": [
-   "31-49"
+   "31-52"
   ],
   "review": {
    "question": "root.geometry(\"200x100\") の 200 は何？",
@@ -8253,10 +8508,10 @@
   "starter": "import tkinter as tk\nroot = tk.Tk()\nroot.geometry(\"200x100\")\nlbl = tk.Label(text=\"ラベル\")\nbtn = tk.Button(text=\"プッシュ\")\nlbl.pack()\nbtn.pack()\ntk.mainloop()"
  },
  {
-  "step": 50,
+  "step": 53,
   "unit": 6,
   "title": "おみくじアプリ",
-  "fileName": "step50.py",
+  "fileName": "step53.py",
   "sections": [
    {
     "title": "窓を作る（400×300）",
@@ -8315,7 +8570,7 @@
    "前の回の書き方を組み合わせると、新しいアプリが作れる"
   ],
   "codeblock": [
-   "31-50"
+   "31-53"
   ],
   "review": {
    "question": "ボタンを押すと uranau 関数が動くようにするには？",
@@ -8329,10 +8584,10 @@
   "appWindow": true
  },
  {
-  "step": 51,
+  "step": 54,
   "unit": 6,
   "title": "画像を開く",
-  "fileName": "step51.py",
+  "fileName": "step54.py",
   "sections": [
    {
     "title": "モジュールを読みこむ（# でメモ）",
@@ -8409,7 +8664,7 @@
    "dispPhoto で画像を読みこんで、窓に表示する"
   ],
   "codeblock": [
-   "31-51"
+   "31-54"
   ],
   "review": {
    "question": "# のあとに書いた文は、どうなる？",
@@ -8427,10 +8682,10 @@
   "appWindow": true
  },
  {
-  "step": 52,
+  "step": 55,
   "unit": 6,
   "title": "白黒にする",
-  "fileName": "step52.py",
+  "fileName": "step55.py",
   "sections": [
    {
     "title": "convert(\"L\") で白黒に",
@@ -8456,10 +8711,10 @@
   "appWindow": true
  },
  {
-  "step": 53,
+  "step": 56,
   "unit": 6,
   "title": "モザイク",
-  "fileName": "step53.py",
+  "fileName": "step56.py",
   "sections": [
    {
     "title": "resize を2回でモザイク",
@@ -8506,7 +8761,7 @@
    "数を変えると、モザイクの細かさが変わる"
   ],
   "codeblock": [
-   "31-53"
+   "31-56"
   ],
   "review": {
    "question": "モザイクは、どうやって作った？",
@@ -8524,10 +8779,10 @@
   "appWindow": true
  },
  {
-  "step": 54,
+  "step": 57,
   "unit": 6,
   "title": "作品：画像加工アプリ",
-  "fileName": "step54.py",
+  "fileName": "step57.py",
   "sections": [
    {
     "title": "見本を動かす：ボタンで切りかえ",
@@ -8559,7 +8814,7 @@
    "数を変えて、自分の好きなモザイクにできる"
   ],
   "codeblock": [
-   "31-54"
+   "31-57"
   ],
   "review": {
    "question": "作品6で「もとにもどす」ができるのはなぜ？",
@@ -8573,10 +8828,10 @@
   "appWindow": true
  },
  {
-  "step": 55,
+  "step": 58,
   "unit": 6,
   "title": "アレンジ：ボタンを足す",
-  "fileName": "step55.py",
+  "fileName": "step58.py",
   "video": null,
   "planned": true,
   "sections": [],

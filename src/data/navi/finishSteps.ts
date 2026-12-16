@@ -1,4 +1,4 @@
-// Python ナビの「仕上げ5問」。31-N はステップ N の仕上げ（55ステップ。番号は build-navi-finish.py の NEW_STEP）。
+// Python ナビの「仕上げ5問」。31-N はステップ N の仕上げ（58ステップ。番号は build-navi-finish.py の NEW_STEP）。
 // このファイルは scripts/build-navi-finish.py で作る。直すときはそちらを直して作り直す（手で直さない）。
 // 答えは scripts/build-navi-finish.py --check と scripts/verify-missions.ts で Python を動かして確かめてある。
 import type { Lesson, Mission } from "@/types";
@@ -338,39 +338,23 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 43,
     "title": "ステップ43の仕上げ",
-    "description": "引数を2つにした関数",
+    "description": "関数に、2つわたそう（引数を2つに）",
     "difficulty": "ふつう"
   },
   {
-    "id": "31-45",
+    "id": "31-48",
     "unitNumber": 31,
-    "subNumber": 45,
-    "title": "ステップ45の仕上げ",
+    "subNumber": 48,
+    "title": "ステップ48の仕上げ",
     "description": "じゃんけんの判定を judge( ) 関数に",
     "difficulty": "ふつう"
   },
   {
-    "id": "31-49",
+    "id": "31-52",
     "unitNumber": 31,
-    "subNumber": 49,
-    "title": "ステップ49の仕上げ",
+    "subNumber": 52,
+    "title": "ステップ52の仕上げ",
     "description": "tkinter で、窓・ラベル・ボタンのアプリ",
-    "difficulty": "ふつう"
-  },
-  {
-    "id": "31-50",
-    "unitNumber": 31,
-    "subNumber": 50,
-    "title": "ステップ50の仕上げ",
-    "description": "ボタンでくじを引く、おみくじアプリ",
-    "difficulty": "ふつう"
-  },
-  {
-    "id": "31-51",
-    "unitNumber": 31,
-    "subNumber": 51,
-    "title": "ステップ51の仕上げ",
-    "description": "ファイルをえらんで、画像を窓に出すアプリ",
     "difficulty": "ふつう"
   },
   {
@@ -378,7 +362,7 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 53,
     "title": "ステップ53の仕上げ",
-    "description": "convert と resize で、白黒とモザイク",
+    "description": "ボタンでくじを引く、おみくじアプリ",
     "difficulty": "ふつう"
   },
   {
@@ -386,6 +370,22 @@ export const finishStepLessons: Lesson[] = [
     "unitNumber": 31,
     "subNumber": 54,
     "title": "ステップ54の仕上げ",
+    "description": "ファイルをえらんで、画像を窓に出すアプリ",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-56",
+    "unitNumber": 31,
+    "subNumber": 56,
+    "title": "ステップ56の仕上げ",
+    "description": "convert と resize で、白黒とモザイク",
+    "difficulty": "ふつう"
+  },
+  {
+    "id": "31-57",
+    "unitNumber": 31,
+    "subNumber": 57,
+    "title": "ステップ57の仕上げ",
     "description": "ボタンで切りかえる、画像加工アプリ",
     "difficulty": "ふつう"
   }
@@ -8163,60 +8163,77 @@ export const finishStepMissions: Record<string, Mission[]> = {
     {
       "id": 1,
       "type": "quiz",
-      "title": "面積の関数",
+      "title": "わたす順番",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "def menseki(tate, yoko):\n    return tate * yoko\nprint(menseki(6, 7))",
+      "codeToRead": "def hiku(a, b):\n    return a - b\nkotae = hiku(10, 3)\nprint(kotae)",
       "choices": [
-        "13",
-        "42",
-        "67"
+        "7",
+        "-7",
+        "13"
       ],
-      "correctAnswer": 1,
-      "expectedOutput": "42",
-      "hint": "tate と yoko には何が入る？",
-      "explanation": "tate に 6、yoko に 7。6 × 7 = 42 だよ。",
+      "correctAnswer": 0,
+      "expectedOutput": "7",
+      "hint": "1つめの 10 は a、2つめの 3 は b に入るよ。",
+      "explanation": "わたした順番に箱に入る。a に 10、b に 3 が入るので、10 - 3 で 7 が出るよ。",
       "availableBlocks": []
     },
     {
       "id": 2,
       "type": "quiz",
-      "title": "わたす順番",
+      "title": "見えないまちがい",
       "description": "このコードを実行すると、何が出る？",
-      "codeToRead": "def hiku(a, b):\n    return a - b\nprint(hiku(3, 10))",
+      "codeToRead": "def wakeru(zenbu, ninzuu):\n    return zenbu // ninzuu\nhitori = wakeru(4, 1000)\nprint(hitori)",
       "choices": [
-        "-7",
-        "7",
-        "エラーになる"
+        "250",
+        "エラーになる",
+        "0"
       ],
-      "correctAnswer": 0,
-      "expectedOutput": "-7",
-      "hint": "a と b に入るのは、どっちの数？",
-      "explanation": "順番どおり a に 3、b に 10。3 - 10 = -7 だよ。",
+      "correctAnswer": 2,
+      "expectedOutput": "0",
+      "hint": "zenbu と ninzuu に入るのは、それぞれどっちの数かな？",
+      "explanation": "1つめの 4 が zenbu、2つめの 1000 が ninzuu に入る。4 // 1000 で 0。順番をまちがえてもエラーは出ないので、答えを見て気づこう。",
       "availableBlocks": []
     },
     {
       "id": 3,
       "type": "quiz",
-      "title": "エラーを直そう",
-      "description": "実行したら「TypeError: menseki() missing 1 required positional argument: 'yoko'」と出た。どう直す？",
-      "codeToRead": "def menseki(tate, yoko):\n    return tate * yoko\nprint(menseki(4))",
+      "title": "文字を2つ",
+      "description": "このコードを実行すると、何が出る？",
+      "codeToRead": "def tsunagu(mae, ushiro):\n    return mae + ushiro\nkotae = tsunagu(\"ケーキ\", \"パン\")\nprint(kotae)",
       "choices": [
-        "return を print にする",
-        "def を消す",
-        "menseki(4) を menseki(4, 5) のように2つわたす"
+        "パンケーキ",
+        "ケーキパン",
+        "エラーになる"
       ],
-      "correctAnswer": 2,
-      "expectedOutput": "menseki(4) を menseki(4, 5) のように2つわたす",
-      "hint": "引数はいくつ必要かな？",
-      "explanation": "menseki は tate と yoko の2つを受け取る。カンマで区切って2つわたそう。",
+      "correctAnswer": 1,
+      "expectedOutput": "ケーキパン",
+      "hint": "1つめの \"ケーキ\" は mae、2つめの \"パン\" は ushiro に入るよ。",
+      "explanation": "文字も、わたした順番に箱に入る。mae + ushiro で「ケーキ」のうしろに「パン」がついて、ケーキパン。パンケーキにしたいなら tsunagu(\"パン\", \"ケーキ\") だよ。",
       "availableBlocks": []
     },
     {
       "id": 4,
-      "title": "たし算の関数",
-      "description": "a と b を受け取って足した答えを返す関数 tasu を作り、tasu(2, 3) を表示しよう！",
-      "expectedOutput": "5",
-      "correctCode": "def tasu(a, b):\n    return a + b\nprint(tasu(2, 3))",
+      "type": "quiz",
+      "title": "エラーを直そう",
+      "description": "実行したらエラーが出た。380 と出したい。どう直す？",
+      "codeToRead": "def otsuri(okane, nedan):\n    return okane - nedan\nkotae = otsuri(500)\nprint(kotae)",
+      "choices": [
+        "3行目を otsuri(500, 120) にする",
+        "1行目を def otsuri(okane): にする",
+        "print(kotae) を print(\"kotae\") にする"
+      ],
+      "correctAnswer": 0,
+      "expectedOutput": "3行目を otsuri(500, 120) にする",
+      "hint": "def の行の箱はいくつかな？ わたしている数はいくつかな？",
+      "explanation": "otsuri は箱が2つの関数。1つしかわたさないと「たりない」エラーになるよ。カンマで区切って otsuri(500, 120) と2つわたそう。",
+      "availableBlocks": []
+    },
+    {
+      "id": 5,
+      "title": "2つわたして返す",
+      "description": "nedan（ねだん）と ko（こ数）をかけて返す関数 daikin を作ろう。daikin(80, 3) の答えを kotae に入れて、表示しよう！",
+      "expectedOutput": "240",
+      "correctCode": "def daikin(nedan, ko):\n    return nedan * ko\nkotae = daikin(80, 3)\nprint(kotae)",
       "availableBlocks": [
         {
           "id": "b0",
@@ -8226,7 +8243,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b1",
-          "text": "tasu",
+          "text": "daikin",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -8238,7 +8255,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b3",
-          "text": "a",
+          "text": "nedan",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -8250,7 +8267,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b5",
-          "text": "b",
+          "text": "ko",
           "type": "variable",
           "color": "bg-sky-200"
         },
@@ -8286,112 +8303,65 @@ export const finishStepMissions: Record<string, Mission[]> = {
         },
         {
           "id": "b11",
-          "text": "+",
+          "text": "*",
           "type": "operator",
           "color": "bg-orange-200"
         },
         {
           "id": "b12",
-          "text": "print",
-          "type": "function",
-          "color": "bg-yellow-200"
+          "text": "kotae",
+          "type": "variable",
+          "color": "bg-sky-200"
         },
         {
           "id": "b13",
-          "text": "2",
-          "type": "number",
-          "color": "bg-yellow-100"
+          "text": "=",
+          "type": "operator",
+          "color": "bg-orange-200"
         },
         {
           "id": "b14",
-          "text": "3",
+          "text": "80",
           "type": "number",
           "color": "bg-yellow-100"
         },
         {
           "id": "b15",
-          "text": "*",
-          "type": "operator",
-          "color": "bg-orange-200"
-        }
-      ],
-      "rules": [
+          "text": "3",
+          "type": "number",
+          "color": "bg-yellow-100"
+        },
         {
-          "requires": [
-            "return "
-          ],
-          "message": "関数の答えは return で返そう！"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "title": "面積を表示",
-      "description": "menseki を使って、たて 12・よこ 8 の面積を表示しよう！",
-      "expectedOutput": "96",
-      "correctCode": "print(menseki(12, 8))",
-      "availableBlocks": [
-        {
-          "id": "b0",
+          "id": "b16",
           "text": "print",
           "type": "function",
           "color": "bg-yellow-200"
         },
         {
-          "id": "b1",
-          "text": "(",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b2",
-          "text": "menseki",
-          "type": "variable",
-          "color": "bg-sky-200"
-        },
-        {
-          "id": "b3",
-          "text": "12",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b4",
-          "text": ",",
-          "type": "separator",
-          "color": "bg-purple-200"
-        },
-        {
-          "id": "b5",
-          "text": "8",
-          "type": "number",
-          "color": "bg-yellow-100"
-        },
-        {
-          "id": "b6",
-          "text": ")",
-          "type": "bracket",
-          "color": "bg-gray-200"
-        },
-        {
-          "id": "b7",
-          "text": "×",
-          "type": "operator",
-          "color": "bg-orange-200"
+          "id": "b17",
+          "text": "\"kotae\"",
+          "type": "string",
+          "color": "bg-green-200"
         }
       ],
-      "prefixCode": "def menseki(tate, yoko):\n    return tate * yoko",
       "rules": [
         {
           "requires": [
-            "menseki(12, 8)"
+            "return",
+            ","
           ],
-          "message": "たて・よこの順に、カンマで区切ってわたそう！"
+          "message": "def のかっこの中をカンマで区切って箱を2つ作り、return で答えを返そう！"
+        },
+        {
+          "forbids": [
+            "\"kotae\""
+          ],
+          "message": "kotae は箱の名前だから、\" \" でかこまないよ！"
         }
       ]
     }
   ],
-  "31-45": [
+  "31-48": [
     {
       "id": 1,
       "type": "quiz",
@@ -8653,7 +8623,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       ]
     }
   ],
-  "31-49": [
+  "31-52": [
     {
       "id": 1,
       "type": "quiz",
@@ -8740,7 +8710,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "availableBlocks": []
     }
   ],
-  "31-50": [
+  "31-53": [
     {
       "id": 1,
       "type": "quiz",
@@ -8827,7 +8797,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "availableBlocks": []
     }
   ],
-  "31-51": [
+  "31-54": [
     {
       "id": 1,
       "type": "quiz",
@@ -8914,7 +8884,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "availableBlocks": []
     }
   ],
-  "31-53": [
+  "31-56": [
     {
       "id": 1,
       "type": "quiz",
@@ -9001,7 +8971,7 @@ export const finishStepMissions: Record<string, Mission[]> = {
       "availableBlocks": []
     }
   ],
-  "31-54": [
+  "31-57": [
     {
       "id": 1,
       "type": "quiz",
@@ -9758,13 +9728,13 @@ export const finishStepTutorials: LessonTutorial[] = [
         "content": "さっきの動画で習ったことを、5問でたしかめます。結果を予想する問題・まちがいを直す問題・ブロックをならべる問題があります。",
         "characterMessage": "わからなくなったら、ヒントを見てね。",
         "codeExample": {
-          "good": "def kakeru(a, b):\n    return a * b\nprint(kakeru(2, 5))  # 10"
+          "good": "def tasu(a, b):\n    return a + b\nkotae = tasu(2, 3)\nprint(kotae)  # 5"
         }
       }
     ]
   },
   {
-    "lessonId": "31-45",
+    "lessonId": "31-48",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
@@ -9780,7 +9750,7 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
-    "lessonId": "31-49",
+    "lessonId": "31-52",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
@@ -9796,7 +9766,7 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
-    "lessonId": "31-50",
+    "lessonId": "31-53",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
@@ -9812,7 +9782,7 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
-    "lessonId": "31-51",
+    "lessonId": "31-54",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
@@ -9828,7 +9798,7 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
-    "lessonId": "31-53",
+    "lessonId": "31-56",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
@@ -9844,7 +9814,7 @@ export const finishStepTutorials: LessonTutorial[] = [
     ]
   },
   {
-    "lessonId": "31-54",
+    "lessonId": "31-57",
     "characterName": "いちか",
     "characterEmoji": "🙂",
     "characterImage": "/navi/bob_smile.webp",
