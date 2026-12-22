@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
  * 必要な環境変数: ANTHROPIC_API_KEY（いちかに質問と同じ）
  */
 
-const MODEL = 'claude-sonnet-5-5'
+const MODEL = 'claude-sonnet-5-6'
 const FREE_PER_DAY = 3
 const PREMIUM_PER_DAY = 10
 const PREMIUM_PLANS = ['monthly', 'yearly', 'plusone']
@@ -138,7 +138,7 @@ ${clip(body.expected_answer, 1000)}
   let hint = ''
   try {
     const client = new Anthropic({ apiKey })
-    // Render のときと同じ：Sonnet 5.5・考える深さは low・断られたときは別のモデルが答え直す
+    // Sonnet 5.6・考える深さは low・断られたときは別のモデルが答え直す
     const res = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 1500,
