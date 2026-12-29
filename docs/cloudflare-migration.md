@@ -1,16 +1,16 @@
 # Cloudflare への引っ越し（Python ナビ / CodeBlock）
 
-2026-12-29 作成。**いまは下準備だけです。** 本番（codeblock.jp・Vercel・Render・Firebase の設定）は何も変えていません。
+2026-12-29 作成。同じ日に、新しい住所 `python.plus-one-naruse.com` への公開を依頼主が承認しました。前のサイト（codeblock.jp）も残しています。
 
 - 期限：`codeblock.jp` は 2027/1/31 に切れる。その前に移し、古い住所の許可を外す
-- 新しい住所の案：`https://python.plus-one-naruse.com`（決まったら `src/lib/sites.ts` と下の設定を直す）
+- 新しい住所：`https://python.plus-one-naruse.com`
 - 画面だけを Cloudflare Workers に移す。Python の実行（Render）と Firebase はそのまま
 
 ## 1. このブランチで足したもの
 
 | 場所 | 内容 |
 |---|---|
-| `open-next.config.ts`・`wrangler.jsonc`・`scripts/cf.mjs` | Workers 向けの組み立てと、手元で動かすための設定。本番に出す命令は入れていない |
+| `open-next.config.ts`・`wrangler.jsonc`・`scripts/cf.mjs` | Workers 向けの組み立てと設定。`cf.mjs` には本番に出す命令を入れていない |
 | `next.config.ts`・`src/lib/workers/firestore-client.ts` | Workers のサーバー側だけ `firebase/firestore` を lite にする（通常版は2回目の要求で止まる。PLUS Navi で確認済み）。Vercel の組み立ては変わらない |
 | `src/lib/execApiUrl.ts` | Python の実行先を1か所で決める（新しい住所でも Render を使う） |
 | `src/app/layout.tsx`・`next-sitemap.config.js` | 公開の住所を `SITE_URL` でまとめて指定する（指定しなければ今までどおり） |
@@ -33,8 +33,8 @@ npm run cf:preview                       # http://127.0.0.1:8790
 
 ### 本番に出すとき
 
-`npx opennextjs-cloudflare deploy` を使う（`wrangler deploy` だけだと、組み立てたページの置き場が空のままになる）。
-その前に `wrangler.jsonc` の `name` を本番用にし、`routes`（`custom_domain`）を足す。
+`npm run cf:build` のあと `npx opennextjs-cloudflare deploy` を使う（`wrangler deploy` だけだと、組み立てたページの置き場が空のままになる）。
+いまは自動では出ない。`main` を直したら、この2つを手で打つ。
 
 ## 3. 記録の引っ越し（/move）
 
