@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare（組み立ての結果と手元の値）
+/.open-next/
+/.wrangler/
+.cf-build.env
+!.cf-build.env.example
+.dev.vars
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

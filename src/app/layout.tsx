@@ -16,12 +16,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// 公開しているアドレス。新しいアドレスに移すときは SITE_URL を指定する（next-sitemap.config.js も同じ値を使う）
+const SITE_URL = (process.env.SITE_URL?.startsWith('http') ? process.env.SITE_URL : 'https://codeblock.jp').replace(/\/+$/, '');
+
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'CodeBlock',
   description: '小学生でも楽しくPythonが学べる！ドラッグ&ドロップでプログラミングの基礎を身につけよう。',
-  url: 'https://codeblock.jp',
+  url: SITE_URL,
   applicationCategory: 'EducationalApplication',
   operatingSystem: 'Web',
   offers: {
@@ -60,7 +63,7 @@ const courseJsonLd = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://codeblock.jp'),
+  metadataBase: new URL(SITE_URL),
   title: "CodeBlock - ブロックで学ぶはじめてのPython",
   description: "小学生向けプログラミング学習プラットフォーム。ドラッグ＆ドロップでPythonを学ぼう",
 };

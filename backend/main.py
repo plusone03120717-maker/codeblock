@@ -40,6 +40,8 @@ origins = [
     "https://codeblock-omega.vercel.app",
     "https://codeblock.jp",
     "https://www.codeblock.jp",
+    # 引っ越し先（2027年1月）。前のアドレスは、引っ越しが終わるまで残す
+    "https://python.plus-one-naruse.com",
 ]
 
 app.add_middleware(

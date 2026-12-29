@@ -7,6 +7,9 @@
     "dev:open": "concurrently \"next dev -p 3000\" \"wait-on http://localhost:3000 && open-cli http://localhost:3000\"",
     "build": "next build",
     "postbuild": "next-sitemap",
+    "build:worker": "next build --webpack && next-sitemap",
+    "cf:build": "node scripts/cf.mjs build",
+    "cf:preview": "node scripts/cf.mjs preview",
     "start": "next start",
     "lint": "eslint"
   },
@@ -36,6 +39,7 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -46,6 +50,7 @@
     "open-cli": "^8.0.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "wait-on": "^9.0.3"
+    "wait-on": "^9.0.3",
+    "wrangler": "4.177.0"
   }
 }

@@ -117,6 +117,17 @@ export function loadNavi(): NaviState {
   }
 }
 
+// 文字列で持っている記録を、今の形にして読む（引っ越しで2つの記録を合わせるときに使う）。読めなければ null
+export function parseNavi(raw: string): NaviState | null {
+  try {
+    const value = JSON.parse(raw)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    return migrate({ ...empty(), v: undefined, n58: undefined, ...value })
+  } catch {
+    return null
+  }
+}
+
 export function saveNavi(state: NaviState): void {
   if (typeof window === 'undefined') return
   localStorage.setItem(KEY, JSON.stringify(state))
