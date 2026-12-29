@@ -23,6 +23,9 @@ interface AuthContextType {
   refreshUserProfile: () => Promise<void>;
 }
 
+// 引っ越しの画面（/move）では、進み具合の読みこみも消去もしない。ブラウザーの記録をそのまま渡すため
+const isMovePath = () => typeof window !== "undefined" && /^\/move(\/|$)/.test(window.location.pathname);
+
 const AuthContext = createContext<AuthContextType>({
   user: null,
   userId: null,
@@ -74,8 +77,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      // /move で横に置いた記録は、画面を出す前に戻す
+      // （/move のときだけ読みこむ。ほかの画面を重くしない）
+      if (user && isMovePath()) (await import("@/lib/move/aside")).restoreAside(user.uid);
       setUser(user);
       setProgressLoaded(false);
+
+      if (isMovePath()) {
+        setLoading(false);
+        return;
+      }
       
       if (user) {
         const info = await getUserInfo(user.uid);

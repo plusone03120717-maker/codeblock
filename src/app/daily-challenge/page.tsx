@@ -1,6 +1,7 @@
 "use client";
 
 import { authHeader } from "@/lib/authHeader";
+import { execApiUrl } from "@/lib/execApiUrl";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -51,12 +52,8 @@ async function executePythonCode(
   code: string
 ): Promise<{ output: string | null; error: string | null }> {
   try {
-    const envApiUrl = process.env.NEXT_PUBLIC_API_URL;
-    const isProduction = typeof window !== 'undefined' && (
-      window.location.hostname === 'codeblock.jp' || 
-      window.location.hostname === 'www.codeblock.jp'
-    );
-    const API_URL = envApiUrl || (isProduction ? "https://codeblock-api.onrender.com" : "http://localhost:8000");
+    const API_URL = execApiUrl();
+    if (!API_URL) return { output: null, error: "実行先の設定がまちがっています。先生に伝えてね。" };
     const response = await fetch(`${API_URL}/api/execute`, {
       method: "POST",
       headers: {
